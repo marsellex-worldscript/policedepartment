@@ -27,8 +27,12 @@
   const richHost = document.getElementById('newsRichText');
   const toolbar = template.querySelector('[data-handbook-tools]').cloneNode(true);
   const description = template.querySelector('[data-handbook-editor]').cloneNode(true);
-  description.setAttribute('aria-label','Описание новости');
+  description.removeAttribute('aria-label');
+  description.setAttribute('aria-labelledby','newsRichTextLabel');
+  description.setAttribute('aria-placeholder','Введите текст новости…');
   description.contentEditable='true';
+  toolbar.querySelector('[data-command="foreColor"]').defaultValue='#ffffff';
+  toolbar.querySelector('[data-command="hiliteColor"]').defaultValue='#315b85';
   richHost.append(toolbar,description,template.querySelector('[data-handbook-keys]').cloneNode(true));
   const formatting = PoliceRichText.bind(toolbar,description,{
     markDirty(){},message(text){status.textContent=text;},escapeTarget:()=>save
