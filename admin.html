@@ -108,7 +108,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .pd-user-option:hover,.pd-user-option.active{background:#164063;border-color:#58afff}
 .pd-user-option img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#102d46}
 .pd-user-option strong{display:block;font-size:12px}.pd-user-option small{display:block;font-size:10px;color:#91b2c9;margin-top:2px}
-.pd-user-identity{display:flex;gap:15px;align-items:center;margin:0 0 18px}.pd-user-identity img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #5c9dcc}.pd-user-identity strong{display:block;font-size:20px}.pd-user-identity span{color:#98b7cc;font-size:11px}
+.pd-user-identity{display:flex;gap:15px;align-items:center;margin:0 0 18px}.pd-user-identity>img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #5c9dcc}.pd-user-identity strong{display:block;font-size:20px}.pd-user-identity span{color:#98b7cc;font-size:11px}
 .pd-admin-subcard{padding:18px;background:#081a2be6;border:1px solid #30516c;border-radius:12px;margin-top:13px;display:grid;gap:12px}
 .pd-admin-subcard h4{font-size:14px;margin:0;color:#f1f8ff}.pd-admin-subcard label{font-size:11px;font-weight:700;color:#a8c7dc}.pd-hint{font-size:11px;color:#9cb8d0;margin:0;line-height:1.6}
 .pd-admin-btn{border:1px solid #477399;border-radius:9px;background:#143a57;color:#e8f6ff;padding:10px 15px;font:700 12px Inter,Segoe UI,sans-serif;cursor:pointer;text-align:center}
@@ -214,14 +214,14 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 .pd-role-result{width:100%;display:flex;align-items:center;gap:12px;padding:12px;background:linear-gradient(120deg,#102b44,#071c30);border:1px solid #355b7c;border-radius:13px;cursor:pointer;color:#eef7ff;text-align:left;transition:background .2s,border-color .2s}
 .pd-role-result:hover,.pd-role-result:focus-visible{border-color:#79bcff;background:#153953}
 .pd-role-person-img{width:58px;height:58px;object-fit:cover;flex-shrink:0;border-radius:12px;border:1px solid #498bbd}
-.pd-role-result span{display:flex;min-width:0;flex-direction:column;gap:4px}.pd-role-result strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-role-result small{font-size:11px;color:#a0c8e6}.pd-role-result span img{height:26px;max-width:200px;object-fit:contain;object-position:left}
+.pd-role-result>span{display:flex;min-width:0;flex-direction:column;gap:4px}.pd-role-result strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd-role-result small{font-size:11px;color:#a0c8e6}.pd-role-result .pd-role-image{height:26px;max-width:200px;object-fit:contain;object-position:left}
 .pd-roles-empty,.pd-roles-status{color:#a3c5df;font-size:12px;line-height:1.6}.pd-roles-status.error{color:#ff9eab}
 .pd-roles-person{display:flex;align-items:center;gap:17px;border:1px solid #3b6688;background:#0b2135;border-radius:14px;padding:15px;margin:14px 0}
 .pd-roles-person>img{width:92px;height:92px;object-fit:cover;border-radius:13px;border:1px solid #609dd5}
-.pd-roles-person-meta{display:flex;flex-direction:column;gap:6px;min-width:0}.pd-roles-person-meta strong{font-size:19px;overflow-wrap:anywhere}.pd-roles-person-meta span{font-size:12px;color:#aac8e1}.pd-roles-current-badge{height:34px;width:auto;max-width:220px;object-fit:contain;object-position:left}
+.pd-roles-person-meta{display:flex;flex-direction:column;gap:6px;min-width:0}.pd-roles-person-meta strong{font-size:19px;overflow-wrap:anywhere}.pd-roles-person-meta>span{font-size:12px;color:#aac8e1}
 .pd-roles-control{display:grid;gap:6px;margin:13px 0}.pd-roles-control label{font-size:12px;font-weight:800;color:#b7dafa}
-.pd-roles-preview{display:flex;flex-direction:column;gap:9px;padding:17px;margin-top:16px;background:linear-gradient(130deg,#092b48,#0b1b31);border:1px solid #3e759c;border-radius:14px}
-.pd-roles-preview span{font-size:11px;color:#9bbad1}.pd-roles-preview strong{font-size:14px}.pd-roles-preview img{max-width:290px;width:auto;height:52px;object-fit:contain;object-position:left}
+.pd-roles-preview{display:flex;align-items:flex-start;flex-direction:column;gap:9px;padding:17px;margin-top:16px;background:linear-gradient(130deg,#092b48,#0b1b31);border:1px solid #3e759c;border-radius:14px}
+.pd-roles-preview .pd-role-image{height:26px;width:auto;max-width:100%;object-fit:contain}.pd-roles-revoke{margin-top:24px}
 .pd-roles-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.pd-roles-actions button:disabled,.pd-roles-searchbox button:disabled{opacity:.5;cursor:not-allowed}
 .pd-roles-entry{padding:15px 0}
 @media(max-width:850px){.pd-roles-layout{grid-template-columns:1fr}.pd-roles-person>img{width:74px;height:74px}}
@@ -278,7 +278,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=direct-20261128"></script>
+  <script src="role-ui.js?v=multiple-roles-1"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
 <link rel="stylesheet" href="site-versions-admin.css?v=20261202">
@@ -359,7 +359,7 @@ header.header a.brand.pd-unified-brand strong{
   <div id="pdAdminUsers" class="pd-admin-layout">
     <aside class="pd-admin-card pd-users-card"><div class="pd-admin-card-head"><h3>Пользователи <small id="pdUsersCount"></small></h3></div><input type="search" id="pdUserSearch" placeholder="Ник или логин" autocomplete="off" aria-label="Поиск пользователей"><div class="pd-users-list" id="pdUsersList"><p class="pd-empty">Загрузка...</p></div></aside>
     <section class="pd-admin-card"><div class="pd-admin-card-head"><h3>Управление профилем</h3></div><div id="pdUserEmpty" class="pd-empty">Выберите пользователя из списка.</div>
-    <div id="pdUserDetails" class="hidden"><div class="pd-user-identity"><img id="pdUserAvatar" alt="Аватар" src="png_police_site/profile.png"><div><strong id="pdUserNick"></strong><span id="pdUserMeta"></span></div></div>
+    <div id="pdUserDetails" class="hidden"><div class="pd-user-identity"><img id="pdUserAvatar" alt="Аватар" src="png_police_site/profile.png"><div><strong id="pdUserNick"></strong><span id="pdUserMeta"></span><div id="pdUserRoles"></div></div></div>
     <div class="pd-admin-subcard"><h4>Пароль пользователя</h4><p class="pd-hint">Старые сеансы будут завершены. Новый пароль появится после подтверждения.</p><button id="pdResetPassword" type="button" class="pd-admin-btn pd-admin-danger">Сменить пароль</button><div id="pdPasswordResult" class="pd-temp-password hidden"><label>Новый пароль</label><div class="pd-password-row"><code id="pdPasswordValue"></code><button type="button" id="pdCopyPassword" class="pd-admin-btn pd-admin-ghost">Копировать</button></div></div></div>
     <form id="pdVkForm" class="pd-admin-subcard"><h4>Привязка VK</h4><label for="pdVkUrl">Ссылка на страницу</label><input type="url" id="pdVkUrl" placeholder="https://vk.com/id123456" autocomplete="url"><button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить привязку</button></form>
     </div></section>
@@ -759,7 +759,6 @@ header.header a.brand.pd-unified-brand strong{
   <section id="pdAdminRoles" class="pd-roles-layout hidden" aria-label="Выдача ролей">
     <div class="pd-admin-card pd-roles-search-card">
       <div class="pd-admin-card-head"><h3>Поиск сотрудника</h3></div>
-      <p class="pd-roles-hint">Найди пользователя по логину World Script. Доступные роли зависят от твоих полномочий.</p>
       <div class="pd-roles-searchbox"><input id="pdRoleSearch" type="search" placeholder="Логин или ник сотрудника" maxlength="64" autocomplete="off"><button id="pdRolesFind" class="pd-admin-btn pd-admin-primary" type="button">Найти</button></div>
       <div id="pdRolesResults" class="pd-roles-results" aria-live="polite"></div>
     </div>
@@ -767,11 +766,15 @@ header.header a.brand.pd-unified-brand strong{
       <div class="pd-admin-card-head"><h3>Карточка и назначение роли</h3></div>
       <div id="pdRolesStatus" class="pd-roles-status" role="status" aria-live="polite"></div>
       <div id="pdRolesSelected" hidden>
-        <div class="pd-roles-person"><img id="pdRoleSelectAvatar" alt="Аватар"><div class="pd-roles-person-meta"><strong id="pdRoleSelectNick"></strong><span id="pdRoleSelectLogin"></span><span id="pdRoleSelectText"></span><img id="pdRoleCurrentImage" class="pd-roles-current-badge" alt="Текущая роль"></div></div>
+        <div class="pd-roles-person"><img id="pdRoleSelectAvatar" alt="Аватар"><div class="pd-roles-person-meta"><strong id="pdRoleSelectNick"></strong><span id="pdRoleSelectLogin"></span><div id="pdRoleCurrent"></div></div></div>
         <div class="pd-roles-control"><label for="pdAssignRole">Выдать роль</label><select id="pdAssignRole"></select></div>
         <div class="pd-roles-control"><label for="pdAssignDept">Департамент</label><select id="pdAssignDept"><option value="LSPD">LSPD</option><option value="SFPD">SFPD</option><option value="LVPD">LVPD</option></select></div>
-        <div class="pd-roles-preview"><span>Плашка после назначения</span><strong id="pdRolePreviewName"></strong><img id="pdRolePreviewImage" alt="Выбранная роль"></div>
-        <div class="pd-roles-actions"><button id="pdRoleApply" type="button" class="pd-admin-btn pd-admin-primary">Назначить роль</button><button id="pdRoleRevoke" type="button" class="pd-admin-btn pd-admin-danger">Снять роль</button></div>
+        <div id="pdRolePreview" class="pd-roles-preview"></div>
+        <div class="pd-roles-actions"><button id="pdRoleApply" type="button" class="pd-admin-btn pd-admin-primary">Выдать роль</button></div>
+        <div id="pdRevokeControls" class="pd-roles-revoke" hidden>
+          <div class="pd-roles-control"><label for="pdRevokeRole">Какую роль снять</label><select id="pdRevokeRole"></select></div>
+          <div class="pd-roles-actions"><button id="pdRoleRevoke" type="button" class="pd-admin-btn pd-admin-danger">Снять роль</button></div>
+        </div>
       </div>
       <p class="pd-roles-hint" id="pdRolesEmptyHint">Сначала найди и выбери пользователя слева.</p>
     </div>
@@ -928,7 +931,7 @@ restore();
 })();
 </script>
 
-<script src="role-manager.js?v=directory-1"></script>
+<script src="role-manager.js?v=multiple-roles-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="battle-pass-task-card.js?v=1"></script>
 <script src="battle-pass-admin.js?v=task-controls-1"></script>
@@ -949,7 +952,6 @@ restore();
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
 const escape=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={responsible:'Ответственный за PD',curator_lspd:'Куратор LSPD',curator_sfpd:'Куратор SFPD',curator_lvpd:'Куратор LVPD',minister:'Министр внутренних дел',leader_lspd:'Лидер LSPD',leader_sfpd:'Лидер SFPD',leader_lvpd:'Лидер LVPD',swat_deputy:'Заместитель SWAT',swat_commander:'Командир SWAT',swat_deputy_2:'Заместитель SWAT II',swat_director:'Директор SWAT',fbi_hrt_director:'Директор FBI & HRT'};
-const roleLabels={developer:'Разработчик',admin:'Администратор',minister:'Министр',leader:'Лидер',senior:'Старший состав'};
 const defaultAvatar='png_police_site/profile.png';
 let users=[],selected=null,leadership=[],chiefs=[],currentTab='users',adminUser=null;
 let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
@@ -1007,7 +1009,7 @@ $('pdUserSearch').addEventListener('input',renderUsers);
 function selectUser(login){
  selected=users.find(u=>u.login===login)||null;if(!selected)return;
  $('pdUserEmpty').classList.add('hidden');$('pdUserDetails').classList.remove('hidden');
- $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=selected.login+' · '+(roleLabels[selected.role]||'Пользователь')+' · '+selected.department;
+ $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=[selected.login,selected.department].filter(Boolean).join(' · ');PoliceRoleUI.renderBadges($('pdUserRoles'),selected);
  image($('pdUserAvatar'),selected.avatar_url);$('pdVkUrl').value=selected.vk_url||'';
  $('pdPasswordResult').classList.add('hidden');$('pdPasswordValue').textContent='';
  $('pdResetPassword').disabled=selected.role==='developer'||selected.login===adminUser?.login;
@@ -1227,6 +1229,7 @@ $('pdChiefCollectorKey').onclick=async()=>{
  }catch(error){status.textContent=error.message}
  finally{button.disabled=false}
 };
+window.addEventListener('pd-roles-updated',()=>{usersReady=false;});
 function setTab(tab){
  if(adminUser?.role==='leader')tab='quests';
  if(adminUser?.role==='minister'&&!['roles','quests','handbook','leadership','binder','news','registrations'].includes(tab))tab='quests';
@@ -1255,7 +1258,7 @@ function setTab(tab){
  $('pdAdminPersonnel').classList.toggle('hidden',tab!=='personnel');
  error('');
  if(tab==='users'&&adminUser&&!usersReady&&!usersLoad){
-   usersLoad=loadUsers().then(()=>{usersReady=true}).catch(e=>error(e.message)).finally(()=>{usersLoad=null});
+   usersLoad=loadUsers().then(()=>{usersReady=true;if(selected)selectUser(selected.login);}).catch(e=>error(e.message)).finally(()=>{usersLoad=null});
  }
  if(tab==='leadership'&&adminUser){
    if(!leadershipLayout)loadLeadership().catch(e=>error(e.message));

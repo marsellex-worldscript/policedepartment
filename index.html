@@ -104,7 +104,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .pd-user-option:hover,.pd-user-option.active{background:#164063;border-color:#58afff}
 .pd-user-option img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#102d46}
 .pd-user-option strong{display:block;font-size:12px}.pd-user-option small{display:block;font-size:10px;color:#91b2c9;margin-top:2px}
-.pd-user-identity{display:flex;gap:15px;align-items:center;margin:0 0 18px}.pd-user-identity img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #5c9dcc}.pd-user-identity strong{display:block;font-size:20px}.pd-user-identity span{color:#98b7cc;font-size:11px}
+.pd-user-identity{display:flex;gap:15px;align-items:center;margin:0 0 18px}.pd-user-identity>img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #5c9dcc}.pd-user-identity strong{display:block;font-size:20px}.pd-user-identity span{color:#98b7cc;font-size:11px}
 .pd-admin-subcard{padding:18px;background:#081a2be6;border:1px solid #30516c;border-radius:12px;margin-top:13px;display:grid;gap:12px}
 .pd-admin-subcard h4{font-size:14px;margin:0;color:#f1f8ff}.pd-admin-subcard label{font-size:11px;font-weight:700;color:#a8c7dc}.pd-hint{font-size:11px;color:#9cb8d0;margin:0;line-height:1.6}
 .pd-admin-btn{border:1px solid #477399;border-radius:9px;background:#143a57;color:#e8f6ff;padding:10px 15px;font:700 12px Inter,Segoe UI,sans-serif;cursor:pointer;text-align:center}
@@ -265,7 +265,7 @@ header.top a.brand.pd-unified-brand small {
   <script>window.pdHomePanelSettings = Promise.resolve().then(() => PolicePublicData.binder()).catch(() => null);</script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=direct-20261128"></script>
+  <script src="role-ui.js?v=multiple-roles-1"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
 <link rel="stylesheet" href="page-titles.css?v=2">
@@ -328,7 +328,7 @@ header.top a.brand.pd-unified-brand small {
   <div id="pdAdminUsers" class="pd-admin-layout">
     <aside class="pd-admin-card pd-users-card"><div class="pd-admin-card-head"><h3>Пользователи <small id="pdUsersCount"></small></h3></div><input type="search" id="pdUserSearch" placeholder="Ник или логин" autocomplete="off" aria-label="Поиск пользователей"><div class="pd-users-list" id="pdUsersList"><p class="pd-empty">Загрузка...</p></div></aside>
     <section class="pd-admin-card"><div class="pd-admin-card-head"><h3>Управление профилем</h3></div><div id="pdUserEmpty" class="pd-empty">Выберите пользователя из списка.</div>
-    <div id="pdUserDetails" class="hidden"><div class="pd-user-identity"><img id="pdUserAvatar" alt="Аватар" src="png_police_site/profile.png"><div><strong id="pdUserNick"></strong><span id="pdUserMeta"></span></div></div>
+    <div id="pdUserDetails" class="hidden"><div class="pd-user-identity"><img id="pdUserAvatar" alt="Аватар" src="png_police_site/profile.png"><div><strong id="pdUserNick"></strong><span id="pdUserMeta"></span><div id="pdUserRoles"></div></div></div>
     <div class="pd-admin-subcard"><h4>Пароль пользователя</h4><p class="pd-hint">Старые сеансы будут завершены. Новый пароль появится после подтверждения.</p><button id="pdResetPassword" type="button" class="pd-admin-btn pd-admin-danger">Сменить пароль</button><div id="pdPasswordResult" class="pd-temp-password hidden"><label>Новый пароль</label><div class="pd-password-row"><code id="pdPasswordValue"></code><button type="button" id="pdCopyPassword" class="pd-admin-btn pd-admin-ghost">Копировать</button></div></div></div>
     <form id="pdVkForm" class="pd-admin-subcard"><h4>Привязка VK</h4><label for="pdVkUrl">Ссылка на страницу</label><input type="url" id="pdVkUrl" placeholder="https://vk.com/id123456" autocomplete="url"><button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить привязку</button></form>
     </div></section>
@@ -487,7 +487,6 @@ window.PolicePublicData.staffOnline().then(data=>{onlineStaff=data;}).catch(()=>
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
 const escape=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={responsible:'Ответственный за PD',curator_lspd:'Куратор LSPD',curator_sfpd:'Куратор SFPD',curator_lvpd:'Куратор LVPD',minister:'Министр внутренних дел',leader_lspd:'Лидер LSPD',leader_sfpd:'Лидер SFPD',leader_lvpd:'Лидер LVPD',swat_deputy:'Заместитель SWAT',swat_commander:'Командир SWAT',swat_deputy_2:'Заместитель SWAT II',swat_director:'Директор SWAT',fbi_hrt_director:'Директор FBI & HRT'};
-const roleLabels={developer:'Разработчик',admin:'Администратор',minister:'Министр',leader:'Лидер',senior:'Старший состав'};
 const defaultAvatar='png_police_site/profile.png';
 let users=[],selected=null,leadership=[],chiefs=[],currentTab='users';
 const error=msg=>$('pdAdminError').textContent=msg||'';
@@ -521,7 +520,7 @@ $('pdUserSearch').addEventListener('input',renderUsers);
 function selectUser(login){
  selected=users.find(u=>u.login===login)||null;if(!selected)return;
  $('pdUserEmpty').classList.add('hidden');$('pdUserDetails').classList.remove('hidden');
- $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=selected.login+' · '+(roleLabels[selected.role]||'Пользователь')+' · '+selected.department;
+ $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=[selected.login,selected.department].filter(Boolean).join(' · ');PoliceRoleUI.renderBadges($('pdUserRoles'),selected);
  image($('pdUserAvatar'),selected.avatar_url);$('pdVkUrl').value=selected.vk_url||'';
  $('pdPasswordResult').classList.add('hidden');$('pdPasswordValue').textContent='';
  $('pdResetPassword').disabled=selected.role==='developer';
