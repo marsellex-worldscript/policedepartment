@@ -1,124 +1,7 @@
 (() => {
   'use strict';
-  function createEditor(root,options) {
-    root.append(document.getElementById('richDocumentFields').content.cloneNode(true));
-    const keys = root.querySelector('[data-handbook-keys]');
-    keys.id = root.id + 'Keys';
-    const sectionPicker = root.querySelector('[data-handbook-section]');
-    const title = root.querySelector('[data-handbook-title]');
-    const important = root.querySelector('[data-handbook-important]');
-    const toolbar = root.querySelector('[data-handbook-tools]');
-    const editor = root.querySelector('[data-handbook-editor]');
-    editor.setAttribute('aria-describedby',keys.id);
-    const status = root.querySelector('[data-handbook-status]');
-    const save = root.querySelector('[data-handbook-save]');
-    const reload = root.querySelector('[data-handbook-reload]');
-    const fields = root.querySelector('[data-handbook-fields]');
-    if (options.label) {
-      sectionPicker.parentElement.firstChild.textContent = options.label;
-      sectionPicker.setAttribute('aria-label',options.label);
-    }
-    if (options.saveLabel) save.textContent = options.saveLabel;
-    if (options.editorLabel) editor.setAttribute('aria-label',options.editorLabel);
-    let current;
-    let directory;
-    let busy = false;
-    let dirty = false;
+  function bindFormatting(toolbar, editor, {markDirty, message, escapeTarget}) {
     let savedRange;
-    let request;
-
-    function message(text, error = false) {
-      status.textContent = text;
-      status.dataset.kind = error ? 'error' : '';
-    }
-
-    function controls() {
-      sectionPicker.disabled = busy || !directory;
-      title.disabled = busy || !current;
-      important.disabled = title.disabled;
-      toolbar.disabled = busy || !current;
-      editor.contentEditable = String(!busy && Boolean(current));
-      save.disabled = busy || !current || !dirty;
-      reload.disabled = busy;
-    }
-
-    function markDirty() {
-      dirty = true;
-      if (!busy) message('Есть несохранённые изменения');
-      controls();
-    }
-
-    function applyRow(row, preserveDetails = false) {
-      const open = preserveDetails ? [...editor.querySelectorAll('details')].map(node => node.open) : [];
-      current = row;
-      title.value = row.title;
-      important.checked = row.is_important === true;
-      editor.innerHTML = row.body_html;
-      if (open.length) editor.querySelectorAll('details').forEach((node, i) => { node.open = Boolean(open[i]); });
-      savedRange = null;
-      dirty = false;
-    }
-
-    function renderOptions() {
-      sectionPicker.replaceChildren(...directory.map(row => new Option(options.label ? row.label : row.title, row.slug)));
-    }
-
-    async function load(slug, confirmChanges = true, refresh = false) {
-      if (busy || (confirmChanges && dirty && !window.confirm('Сбросить несохранённые изменения?'))) {
-        if (current) sectionPicker.value = current.slug;
-        return;
-      }
-      busy = true;
-      controls();
-      message('Загрузка…');
-      try {
-        if (!directory || refresh) {
-          directory = await options.list();
-          renderOptions();
-          fields.hidden = !directory.length;
-        }
-        if (!directory.length) {
-          current = null;
-          dirty = false;
-          message(options.empty);
-          return;
-        }
-        const selected = directory.find(row => row.slug === slug)?.slug ||
-          directory.find(row => row.slug === options.initial)?.slug || directory[0].slug;
-        applyRow(await options.read(selected));
-        sectionPicker.value = selected;
-        message('');
-      } catch (error) {
-        if (current) sectionPicker.value = current.slug;
-        message(error.message || 'Не удалось загрузить материал', true);
-      } finally {
-        busy = false;
-        controls();
-      }
-    }
-
-    async function publish() {
-      if (busy || !dirty || !current || !title.reportValidity()) return;
-      busy = true;
-      controls();
-      message('Публикация…');
-      try {
-        const result = await request(options.path + current.slug,'PUT',{
-          title:title.value.trim(),body_html:editor.innerHTML,version:current.version,is_important:important.checked
-        });
-        applyRow(result.section, true);
-        directory.find(row => row.slug === current.slug).title = current.title;
-        renderOptions();
-        sectionPicker.value = current.slug;
-        message(options.published);
-      } catch (error) {
-        message(error.message || 'Не удалось опубликовать материал', true);
-      } finally {
-        busy = false;
-        controls();
-      }
-    }
-
     function rememberSelection() {
       const selection = window.getSelection();
       if (selection.rangeCount && editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
@@ -184,7 +67,7 @@
     }
 
     function tool(command, value) {
-      if (busy || !current) return;
+      if (editor.contentEditable !== 'true') return;
       if (command === 'link') {
         const href = httpsUrl('Адрес ссылки');
         if (!href) return;
@@ -252,7 +135,7 @@
     editor.addEventListener('keydown',event => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        (save.disabled ? reload : save).focus();
+        escapeTarget()?.focus();
         return;
       }
       if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -267,6 +150,129 @@
     });
     editor.addEventListener('drop',event => event.preventDefault());
     editor.addEventListener('input',markDirty);
+    return {reset(){savedRange=null;}};
+  }
+  window.PoliceRichText = Object.freeze({bind:bindFormatting});
+
+  function createEditor(root,options) {
+    root.append(document.getElementById('richDocumentFields').content.cloneNode(true));
+    const keys = root.querySelector('[data-handbook-keys]');
+    keys.id = root.id + 'Keys';
+    const sectionPicker = root.querySelector('[data-handbook-section]');
+    const title = root.querySelector('[data-handbook-title]');
+    const important = root.querySelector('[data-handbook-important]');
+    const toolbar = root.querySelector('[data-handbook-tools]');
+    const editor = root.querySelector('[data-handbook-editor]');
+    editor.setAttribute('aria-describedby',keys.id);
+    const status = root.querySelector('[data-handbook-status]');
+    const save = root.querySelector('[data-handbook-save]');
+    const reload = root.querySelector('[data-handbook-reload]');
+    const fields = root.querySelector('[data-handbook-fields]');
+    if (options.label) {
+      sectionPicker.parentElement.firstChild.textContent = options.label;
+      sectionPicker.setAttribute('aria-label',options.label);
+    }
+    if (options.saveLabel) save.textContent = options.saveLabel;
+    if (options.editorLabel) editor.setAttribute('aria-label',options.editorLabel);
+    let current;
+    let directory;
+    let busy = false;
+    let dirty = false;
+    let request;
+
+    function message(text, error = false) {
+      status.textContent = text;
+      status.dataset.kind = error ? 'error' : '';
+    }
+
+    function controls() {
+      sectionPicker.disabled = busy || !directory;
+      title.disabled = busy || !current;
+      important.disabled = title.disabled;
+      toolbar.disabled = busy || !current;
+      editor.contentEditable = String(!busy && Boolean(current));
+      save.disabled = busy || !current || !dirty;
+      reload.disabled = busy;
+    }
+
+    function markDirty() {
+      dirty = true;
+      if (!busy) message('Есть несохранённые изменения');
+      controls();
+    }
+
+    function applyRow(row, preserveDetails = false) {
+      const open = preserveDetails ? [...editor.querySelectorAll('details')].map(node => node.open) : [];
+      current = row;
+      title.value = row.title;
+      important.checked = row.is_important === true;
+      editor.innerHTML = row.body_html;
+      if (open.length) editor.querySelectorAll('details').forEach((node, i) => { node.open = Boolean(open[i]); });
+      formatting.reset();
+      dirty = false;
+    }
+
+    function renderOptions() {
+      sectionPicker.replaceChildren(...directory.map(row => new Option(options.label ? row.label : row.title, row.slug)));
+    }
+
+    async function load(slug, confirmChanges = true, refresh = false) {
+      if (busy || (confirmChanges && dirty && !window.confirm('Сбросить несохранённые изменения?'))) {
+        if (current) sectionPicker.value = current.slug;
+        return;
+      }
+      busy = true;
+      controls();
+      message('Загрузка…');
+      try {
+        if (!directory || refresh) {
+          directory = await options.list();
+          renderOptions();
+          fields.hidden = !directory.length;
+        }
+        if (!directory.length) {
+          current = null;
+          dirty = false;
+          message(options.empty);
+          return;
+        }
+        const selected = directory.find(row => row.slug === slug)?.slug ||
+          directory.find(row => row.slug === options.initial)?.slug || directory[0].slug;
+        applyRow(await options.read(selected));
+        sectionPicker.value = selected;
+        message('');
+      } catch (error) {
+        if (current) sectionPicker.value = current.slug;
+        message(error.message || 'Не удалось загрузить материал', true);
+      } finally {
+        busy = false;
+        controls();
+      }
+    }
+
+    async function publish() {
+      if (busy || !dirty || !current || !title.reportValidity()) return;
+      busy = true;
+      controls();
+      message('Публикация…');
+      try {
+        const result = await request(options.path + current.slug,'PUT',{
+          title:title.value.trim(),body_html:editor.innerHTML,version:current.version,is_important:important.checked
+        });
+        applyRow(result.section, true);
+        directory.find(row => row.slug === current.slug).title = current.title;
+        renderOptions();
+        sectionPicker.value = current.slug;
+        message(options.published);
+      } catch (error) {
+        message(error.message || 'Не удалось опубликовать материал', true);
+      } finally {
+        busy = false;
+        controls();
+      }
+    }
+
+    const formatting = bindFormatting(toolbar, editor, {markDirty, message, escapeTarget:()=>save.disabled ? reload : save});
     title.addEventListener('input',markDirty);
     important.addEventListener('change',markDirty);
     sectionPicker.addEventListener('change',() => load(sectionPicker.value));

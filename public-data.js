@@ -4,7 +4,7 @@
   const rest = 'https://pbwgvyhchpzmgqjyqxzv.supabase.co/rest/v1/';
   const headers = Object.freeze({Accept: 'application/json', apikey: 'sb_publishable_l6R3hT6T4mygoHEy_-kAaw_ZGNevOhN'});
   const newsPreview = 'id,category,category_color,title,image_url';
-  const newsPost = newsPreview + ',body,created_at';
+  const newsPost = newsPreview + ',body,body_html,created_at';
   const registryColumns = 'id,department,nickname,account_number,punishment_type,article,reason,evidence_url,issued_by,redemption_type,redemption_proof_url,redemption_proof_label,status,issued_at,paid_at,paid_by,created_at,updated_at,version';
 
   function url(resource, query) {

@@ -30,17 +30,31 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   const ranked=rows=>[...rows].sort((a,b)=>Number(b.balance)-Number(a.balance)||a.nickname.localeCompare(b.nickname,'ru'));
   const timeKey=row=>row.event_date||row.created_at||'';
 
+  function proofEntries(value) {
+    if(!value)return [];
+    try{
+      const data=JSON.parse(value);
+      if(Array.isArray(data)&&data.every(entry=>entry&&typeof entry.label==='string'&&typeof entry.url==='string'))return data;
+    }catch{}
+    return String(value).split(/[\n|]+/).map(x=>x.trim()).filter(Boolean).map((text,index)=>
+      text.startsWith('https://')?{label:'Ссылка '+(index+1),url:text}:{label:text,url:''});
+  }
+
   function proof(value) {
-    if(!value)return '—';
-    const entries=String(value).split(/[\n|]+/).map(link=>link.trim()).filter(Boolean);
-    return entries.map((entry,index)=>{
+    return proofEntries(value).map(({label,url})=>{
       try{
-        const url=new URL(entry);
-        if(url.protocol==='https:'&&!url.username&&!url.password)
-          return `<a class="text-link" href="${h(url.href)}" target="_blank" rel="noopener noreferrer">Ссылка ${index+1}</a>`;
+        const parsed=new URL(url);
+        if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password)
+          return `<a class="text-link" href="${h(parsed.href)}" target="_blank" rel="noopener noreferrer">${h(label)}</a>`;
       }catch{}
-      return h(entry);
-    }).join(' | ');
+      return h(label);
+    }).join(', ')||'—';
+  }
+  function proofRow({label='',url=''}={}){
+    return `<div class="quest-proof-row" data-proof-row>
+      <input name="proof_label" placeholder="Текст" aria-label="Текст ссылки" value="${h(label)}" maxlength="80">
+      <input name="proof_url" placeholder="https://" aria-label="Ссылка на наказание" value="${h(url)}" type="url" maxlength="850">
+      <button type="button" class="btn-secondary" data-proof-remove aria-label="Убрать ссылку">×</button></div>`;
   }
 
   function punishment(value) {
@@ -82,15 +96,6 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     return visualsRead;
   }
 
-  function chiefAvatar(department){
-    const src=values.get('chief-visuals')?.get('leader_'+department.toLowerCase())?.avatar_url;
-    try{
-      const url=new URL(src);
-      if(url.protocol==='https:'&&!url.username&&!url.password)return url.href;
-    }catch{}
-    return 'png_police_site/profile.png';
-  }
-
   function read(resource) {
     if(values.has(resource))return Promise.resolve();
     if(!reads.has(resource)){
@@ -102,14 +107,27 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     return reads.get(resource);
   }
 
+  function rewardForm(track,row){
+    return `<details class="quest-edit"><summary>${row?'Ред.':'＋'}</summary>
+      <form class="quest-editor" data-action="reward-save" data-track="${track}" data-id="${h(row?.id||'')}">
+        ${field('Название','title',row?.title,'maxlength="160" required')}
+        ${field('Баллы','cost',row?.cost,'type="number" step="0.01" min="0" max="1000000"')}
+        <label class="field">Условия<textarea name="conditions" maxlength="1400">${h(row?.conditions||'')}</textarea></label>
+        ${save(row?'Сохранить':'Добавить')}
+        ${row?`<button type="button" class="btn-secondary" data-reward-delete="${h(row.id)}">Удалить</button>`:''}
+      </form></details>`;
+  }
   function exchange(rows) {
     return `<div class="quest-exchange-grid">${[['senior','Старший состав'],['leader','Шефы']].map(([track,title])=>{
       const list=rows.filter(row=>row.audience===track);
       const eligible=canApply()&&me().track===track;
-      const body=list.map(row=>`<tr><td class="reason">${h(['leader_14','senior_14'].includes(row.id)?'Виртуальная валюта · до 1 500 000 $':row.title)}${row.conditions?`<small>${h(row.conditions)}</small>`:''}</td><td class="quest-score">${h(['leader_14','senior_14'].includes(row.id)?fmt(row.cost)+' / 100 000 $':row.cost_label|| (row.cost==null?'По согласованию':fmt(row.cost)))}</td>
-      ${eligible?`<td>${row.cost==null||row.active===false?'—':`<button class="btn-secondary" type="button" data-reward="${h(row.id)}">Обменять</button>`}</td>`:''}</tr>`);
+      const cash=row=>['leader_14','senior_14'].includes(row.id);
+      const body=list.map(row=>`<tr><td class="reason">${h(cash(row)&&row.title.startsWith('Получение виртуальной валюты')?'Виртуальная валюта · до 1 500 000 $':row.title)}
+      ${row.conditions?`<small>${h(row.conditions)}</small>`:''}${managing()?rewardForm(track,row):''}</td>
+      <td class="quest-score">${h(cash(row)&&row.cost!=null?fmt(row.cost)+' / 100 000 $':row.cost_label||(row.cost==null?'По согласованию':fmt(row.cost)))}</td>
+      ${eligible?`<td>${row.cost==null?'—':`<button class="btn-secondary" type="button" data-reward="${h(row.id)}">Обменять</button>`}</td>`:''}</tr>`);
       return `<section class="quest-subpanel" data-track="${track}"><div class="quest-section-title"><h3>${title}</h3><span class="tiny-tag">${list.length}</span></div>
-        ${body.length?table(['Вариант обмена','Баллы',...(eligible?['Действие']:[])],body,'quest-exchange-table'):empty('Вариантов обмена пока нет.')}</section>`;
+        ${body.length?table(['Вариант обмена','Баллы',...(eligible?['Действие']:[])],body,'quest-exchange-table'):empty('Вариантов обмена пока нет.')}${managing()?rewardForm(track):''}</section>`;
     }).join('')}</div>`;
   }
 
@@ -124,7 +142,9 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
         ${black?field('Причина','warnings',row.warnings,'required maxlength="180"'):
           field('Выговоры',chief?'reprimands':'warnings',chief?row.reprimands:row.warnings,'maxlength="180" placeholder="Например, 0/3"')}
         ${chief?field('Предупреждения','warnings',row.warnings,'maxlength="180"'):''}
-        ${!black?`<label class="field">Ссылки на наказания, по одной на строку<textarea name="proof_links" rows="3" maxlength="8600">${h(row.proof||'')}</textarea></label>`:''}
+        ${!black?`<fieldset class="quest-proof-fields"><legend>Ссылки на наказания</legend><div data-proof-list>
+          ${(proofEntries(row.proof).length?proofEntries(row.proof):[{}]).map(proofRow).join('')}</div>
+          <button type="button" class="btn-secondary" data-proof-add aria-label="Добавить ссылку">＋</button></fieldset>`:''}
         ${field('Примечание','note',row.note,'maxlength="500"')}
         ${save()}
       </form>
@@ -143,8 +163,11 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     const editors=managing();
     const rows=departments.map(dept=>{
       const chiefs=leadership().filter(row=>row.department===dept);
-      const list=render=>chiefs.map(row=>`<div>${render(row)}</div>`).join('')||'—';
-      return `<tr><td><span class="tiny-tag">${dept}</span></td><td>${list(row=>`<span class="quest-chief-identity"><img src="${h(chiefAvatar(dept))}" width="36" height="36" alt="" loading="lazy"><strong>${h(row.nickname)}</strong></span>`)}</td>
+      const normalize=value=>String(value||'').trim().toLowerCase().replace(/[\s_]+/g,' ');
+      const assigned=values.get('chief-visuals')?.get('leader_'+dept.toLowerCase())?.nickname;
+      const chief=chiefs.find(row=>normalize(row.nickname)===normalize(assigned))||chiefs[0];
+      const list=render=>chief?render(chief):'—';
+      return `<tr><td><span class="tiny-tag">${dept}</span></td><td>${list(row=>`<strong>${h(row.nickname)}</strong>`)}</td>
         <td class="quest-score">${list(row=>fmt(row.balance))}</td><td>${list(row=>punishment(row.reprimands))}</td>
         <td>${list(row=>punishment(row.warnings))}</td><td>${list(row=>proof(row.proof))}</td>
         ${editors?`<td>${list(edit)}</td>`:''}</tr>`;
@@ -168,6 +191,15 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     </details>`;
   }
 
+  function addSeniorForm() {
+    return `<details class="quest-edit"><summary>＋ Сотрудник</summary>
+      <form class="quest-editor" data-action="add-senior">
+        ${field('Игровой ник','nickname','','required minlength="3" maxlength="80"')}
+        ${field('Номер аккаунта','account_number','','maxlength="30"')}
+        ${save('Добавить')}
+      </form></details>`;
+  }
+
   function seniors() {
     const selected=selectedDepartment();
     const rows=(values.get('rankings')||[]).filter(row=>row.department===selected);
@@ -179,7 +211,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       (staff.length?table(['#','Сотрудник','Баллы','Выговоры','Доказательства',...(editable?['Действия']:[])],
        staff.map((row,index)=>`<tr><td class="quest-muted">${index+1}</td><td class="who">${h(row.nickname)}</td>
         <td class="quest-score">${fmt(row.balance)}</td><td>${punishment(row.warnings)}</td><td>${proof(row.proof)}</td>
-        ${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):empty('Сотрудников в этом департаменте пока нет.'))+
+        ${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):empty('Сотрудников в этом департаменте пока нет.'))+(editable?addSeniorForm():'')+
       (visibleBlacklist?`<section class="quest-blacklist"><div class="quest-section-title"><h3>Чёрный список старшего состава</h3></div>
       ${blacklist.length?table(['Сотрудник','Причина',...(editable?['Действия']:[])],blacklist.map(row=>
         `<tr><td class="who">${h(row.nickname)}</td><td class="reason">${h(row.warnings||row.note||'—')}</td>${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):
@@ -301,14 +333,20 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     if(control.isConnected)control.disabled=false;
   }
 
-  panel('chiefs').addEventListener('error',event=>{
-    const image=event.target;
-    if(image.matches('.quest-chief-identity img')&&!image.src.endsWith('/png_police_site/profile.png'))
-      image.src='png_police_site/profile.png';
-  },true);
-
   document.querySelector('.content-area').addEventListener('click',event=>{
     if(event.target.closest('[data-reload]'))load(active);
+    const add=event.target.closest('[data-proof-add]');
+    if(add){
+      const list=add.parentElement.querySelector('[data-proof-list]');
+      if(list.children.length<10){
+        list.insertAdjacentHTML('beforeend',proofRow());
+        list.lastElementChild.querySelector('input').focus();
+      }else announce('До 10 ссылок на запись.',true);
+    }
+    event.target.closest('[data-proof-remove]')?.closest('[data-proof-row]').remove();
+    const rewardDelete=event.target.closest('[data-reward-delete]');
+    if(rewardDelete&&confirm('Удалить пункт обмена?'))
+      change(rewardDelete,()=>auth(base+'rewards/'+encodeURIComponent(rewardDelete.dataset.rewardDelete),'DELETE'),['rewards']);
     const dept=event.target.closest('[data-dept]');
     if(dept){seniorDept=dept.dataset.dept;render('seniors');panel('seniors').querySelector('[aria-pressed="true"]')?.focus();}
     const pager=event.target.closest('[data-page]');
@@ -341,12 +379,25 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     const id=form.dataset.id;
     const member=(values.get('rankings')||[]).find(row=>row.id===id);
     const submit=event.submitter||form.querySelector('button');
-    if(action==='history-edit'){
+    if(action==='reward-save'){
+      const path=base+'rewards'+(id?'/'+encodeURIComponent(id):'');
+      const original=(values.get('rewards')||[]).find(row=>row.id===id);
+      change(submit,()=>auth(path,id?'PUT':'POST',{...data,audience:form.dataset.track,reset_cost_label:original?.cost!=data.cost}),['rewards']);
+    }else if(action==='add-senior'){
+      change(submit,()=>auth(base+'members','POST',{...data,department:selectedDepartment(),track:'senior'}),['rankings']);
+    }else if(action==='history-edit'){
       change(submit,()=>auth(base+'history/'+encodeURIComponent(form.dataset.source)+'/'+encodeURIComponent(id),'PUT',data),[active]);
     }else if(action==='delete-member'){
       if(confirm('Удалить сотрудника из состава?'))change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'DELETE'),['rankings']);
     }else if(action==='member'){
-      if(form.elements.proof_links?.defaultValue===data.proof_links)delete data.proof_links;
+      if(form.querySelector('[data-proof-list]')){
+        data.proof_entries=[...form.querySelectorAll('[data-proof-row]')].map(row=>({
+          label:row.querySelector('[name="proof_label"]').value.trim(),url:row.querySelector('[name="proof_url"]').value.trim()
+        })).filter(row=>row.label||row.url);
+        if(data.proof_entries.some(row=>!row.label)){announce('Добавьте текст для каждой ссылки.',true);return;}
+        delete data.proof_label;
+        delete data.proof_url;
+      }
       change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',data),['rankings']);
     }else if(action==='adjust'&&member){
       change(submit,()=>auth(base+'adjust','POST',{...data,member_id:member.id}),['rankings']);
