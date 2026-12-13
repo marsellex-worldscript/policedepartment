@@ -167,7 +167,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       const assigned=values.get('chief-visuals')?.get('leader_'+dept.toLowerCase())?.nickname;
       const chief=chiefs.find(row=>normalize(row.nickname)===normalize(assigned))||chiefs[0];
       const list=render=>chief?render(chief):'—';
-      return `<tr><td><span class="tiny-tag">${dept}</span></td><td>${list(row=>`<strong>${h(row.nickname)}</strong>`)}</td>
+      return `<tr><td><span class="tiny-tag quest-dept-badge" data-department="${dept}">${dept}</span></td><td>${list(row=>`<strong>${h(row.nickname)}</strong>`)}</td>
         <td class="quest-score">${list(row=>fmt(row.balance))}</td><td>${list(row=>punishment(row.reprimands))}</td>
         <td>${list(row=>punishment(row.warnings))}</td><td>${list(row=>proof(row.proof))}</td>
         ${editors?`<td>${list(edit)}</td>`:''}</tr>`;
@@ -177,7 +177,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
 
   function departmentButtons(selected) {
     return `<div class="quest-dept-switch" aria-label="Департамент">${departments.map(dept=>
-      `<button type="button" class="btn-secondary" data-dept="${dept}" aria-pressed="${dept===selected}">${dept}</button>`).join('')}</div>`;
+      `<button type="button" class="btn-secondary quest-dept-badge" data-department="${dept}" data-dept="${dept}" aria-pressed="${dept===selected}">${dept}</button>`).join('')}</div>`;
   }
 
   function blacklistForm() {

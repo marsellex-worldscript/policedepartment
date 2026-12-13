@@ -1,11 +1,28 @@
 /* Shared role identity UI for Police Department. */
 (()=>{'use strict';
  const IMG='png_police_site/profile.png';
- const CONFIG={developer:['Разработчик','developer.png','#68b9ff'],admin:['Администратор','administrator.png','#ff788c'],minister:['Министр','minister.png','#f9c66b'],leader_lspd:['Лидер LSPD','leader_lspd.png','#70b7ff'],leader_sfpd:['Лидер SFPD','leader_sfpd.png','#67e6c9'],leader_lvpd:['Лидер LVPD','leader_lvpd.png','#cd99ff'],senior:['Старший состав','senior_staff.png','#f4b968'],user:['Пользователь','user.png','#adbed4']};
- function type(user){if(!user)return 'user';const role=user.role||'user',dep=String(user.role_department||user.department||'').toUpperCase();if(role==='leader')return 'leader_'+(dep==='SFPD'?'sfpd':dep==='LVPD'?'lvpd':'lspd');return CONFIG[role]?role:'user';}
- function meta(user){const [title,file,color]=CONFIG[type(user)];return {title,src:'role_badges/'+file,color};}
+ const CONFIG={developer:['Разработчик','developer.png','#68b9ff'],admin:['Администратор','administrator.png','#ff788c'],minister:['Министр','minister.png','#f9c66b'],leader_lspd:['Лидер LSPD','leader_lspd.png','#70b7ff'],leader_sfpd:['Лидер SFPD','leader_sfpd.png','#67e6c9'],leader_lvpd:['Лидер LVPD','leader_lvpd.png','#cd99ff'],senior:['Старший состав','senior_staff.png','#f4b968'],swat_commander:['Командир SWAT',null,'#d8b2ff'],fbi_hrt_director:['Директор FBI & HRT',null,'#a1deff'],user:['Пользователь','user.png','#adbed4']};
+ function type(user){if(!user)return 'user';const role=user.role||'user',dep=String(user.role_department||user.department||'').toUpperCase();if(role==='leader')return 'leader_'+(dep==='SFPD'?'sfpd':dep==='LVPD'?'lvpd':'lspd');return Object.hasOwn(CONFIG,role)?role:'user';}
+ function meta(user){
+   const key=type(user),[title,file,color]=CONFIG[key];
+   return {key,title,src:file?'role_badges/'+file:null,color};
+ }
+ function assignments(user){
+   if(Array.isArray(user?.roles)&&user.roles.length)return user.roles;
+   return user?.role&&user.role!=='user'?[{role:user.role,department:user.role_department||user.department}]:[];
+ }
+ function badge(role){
+   const {key,title,src,color}=meta(role);
+   return src?`<img class="pd-role-image" alt="${escape(title)}" title="${escape(title)}" src="${escape(src)}">`:
+     `<span class="pd-role-chip" style="--pd-chip-color:${color}"><img src="leadership_police/insignia/${key}.png" alt="">${escape(title)}</span>`;
+ }
+ function badges(user){
+   const roles=assignments(user);
+   return `<span class="pd-role-badges">${(roles.length?roles:[null]).map(badge).join('')}</span>`;
+ }
+ function renderBadges(node,user){if(node)node.innerHTML=badges(user);}
  const style=document.createElement('style');style.textContent=`
- /* Transparent, compact profile: only avatar, white nickname and PNG role. */
+ /* Transparent profile with an avatar, nickname and role badges. */
  .pd-role-shell{position:relative;min-width:0;max-width:100%;z-index:2}
  .pd-role-identity,
  .pd-profile.pd-role-identity{
@@ -49,6 +66,17 @@
    display:block;width:auto;height:23px;max-width:165px;object-fit:contain;
    object-position:left center;margin:0;filter:drop-shadow(0 0 4px #0007);
  }
+ .pd-role-badges{
+   display:flex!important;flex-flow:row wrap!important;align-items:center;gap:4px!important;
+   max-width:100%;min-width:0;
+ }
+ .pd-role-chip,.pd-profile.pd-role-identity .pd-role-chip{
+   display:inline-flex!important;flex-direction:row!important;align-items:center;
+   color:var(--pd-chip-color);border:1px solid currentColor;border-radius:5px;
+   background:color-mix(in srgb,var(--pd-chip-color) 15%,#0a1626);
+   padding:.19em .45em;white-space:nowrap;font:800 11px/1.3 Inter,'Segoe UI',sans-serif;
+ }
+ .pd-role-chip>img{width:1.35em!important;height:1.35em!important;object-fit:contain}
  .pd-role-menu,.pd-profile-menu{z-index:150!important}
  .pd-role-menu[hidden]{display:none!important}
  .pd-role-menu{
@@ -91,7 +119,9 @@
      width:30px!important;height:30px!important;flex-basis:30px!important;
    }
    .pd-role-nick,.pd-profile.pd-role-identity .pd-profile-copy strong{font-size:10px!important;max-width:84px}
-   .pd-role-image,.pd-profile.pd-role-identity .pd-role-image{height:16px;max-width:88px}
+   .pd-role-image,.pd-profile.pd-role-identity .pd-role-image{height:15px;max-width:76px}
+   .pd-role-chip,.pd-profile.pd-role-identity .pd-role-chip{font-size:9px}
+   header .pd-role-chip>img{display:none}
  }
  `;document.head.appendChild(style);
  function brokenAvatar(e){e.currentTarget.onerror=null;e.currentTarget.src=IMG}
@@ -103,13 +133,14 @@
    if(!btn||!nick||!role)return;
    let copy=btn.querySelector('.pd-profile-copy');
    if(!copy){copy=document.createElement('span');copy.className='pd-profile-copy';copy.append(nick,role);btn.prepend(copy);}
-   // Keep the hidden text node for existing permission checks; show just the badge.
+   // Keep the legacy role label for the existing profile controls.
    role.textContent=m.title;
    const legacyCaret=Array.from(btn.children).find(x=>x.tagName==='SPAN'&&x!==copy);
    if(legacyCaret)legacyCaret.remove();
-   let badge=document.getElementById('pdRoleBadge');
-   if(!badge){badge=document.createElement('img');badge.id='pdRoleBadge';badge.className='pd-role-image';badge.alt='Плашка роли';copy.append(badge);}
-   badge.src=m.src;
+   let badgesHost=document.getElementById('pdRoleBadge');
+   if(!badgesHost){badgesHost=document.createElement('span');badgesHost.id='pdRoleBadge';copy.append(badgesHost);}
+   renderBadges(badgesHost,user);
+   renderProfileBadges(user);
    const avatar=document.getElementById('pdAvatar');
    if(avatar){
      avatar.onclick=()=>btn.click();
@@ -126,10 +157,10 @@
      const link=document.createElement('a');link.className='pd-role-login';
      link.href='entrance.html#login';link.textContent='Войти';node.append(link);return;
    }
-   const m=meta(user),shell=document.createElement('div');shell.className='pd-role-shell';
+   const shell=document.createElement('div');shell.className='pd-role-shell';
    const canAdmin=['developer','admin','minister'].includes(user.role);
    const adminHref=user.role==='minister'?'admin.html#roles':'admin.html';
-   shell.innerHTML=`<div class="pd-role-identity"><button type="button" class="pd-role-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Открыть меню профиля"><img class="pd-role-avatar" alt="Аватар" src="${escape(user.avatar_url||IMG)}"><span class="pd-role-text"><strong class="pd-role-nick">${escape(user.nickname||user.login)}</strong><img class="pd-role-image" alt="${escape(m.title)}" src="${escape(m.src)}"></span></button></div><div class="pd-role-menu" hidden><a href="profile.html">Профиль</a><a href="profile.html#settings">Настройки</a>${canAdmin?`<a href="${adminHref}">⚙ Админка</a>`:''}<button type="button" data-logout>Выйти</button></div>`;
+   shell.innerHTML=`<div class="pd-role-identity"><button type="button" class="pd-role-trigger" aria-haspopup="true" aria-expanded="false" aria-label="Открыть меню профиля"><img class="pd-role-avatar" alt="Аватар" src="${escape(user.avatar_url||IMG)}"><span class="pd-role-text"><strong class="pd-role-nick">${escape(user.nickname||user.login)}</strong>${badges(user)}</span></button></div><div class="pd-role-menu" hidden><a href="profile.html">Профиль</a><a href="profile.html#settings">Настройки</a>${canAdmin?`<a href="${adminHref}">⚙ Админка</a>`:''}<button type="button" data-logout>Выйти</button></div>`;
    shell.querySelector('.pd-role-avatar').onerror=brokenAvatar;
    const trigger=shell.querySelector('.pd-role-trigger'),menu=shell.querySelector('.pd-role-menu');
    trigger.onclick=()=>{
@@ -158,19 +189,29 @@
      menu.closest('.pd-role-shell')?.querySelector('.pd-role-trigger')?.setAttribute('aria-expanded','false');
    });
  });
+ function renderProfileBadges(user){
+   document.querySelectorAll('[data-police-role-badges]').forEach(node=>{
+     if(user)renderBadges(node,user);
+     else node.replaceChildren();
+   });
+ }
+ function renderSession(nodes,user){
+   nodes.forEach(node=>buildSlot(node,user));
+   renderProfileBadges(user);
+ }
  let lastToken=null;
- async function refresh(){const nodes=document.querySelectorAll('[data-police-user-slot]');if(!nodes.length)return;const token=window.PoliceSession?.get?.();lastToken=token;if(!token){nodes.forEach(x=>buildSlot(x,null));return;}
+ async function refresh(){const nodes=document.querySelectorAll('[data-police-user-slot]');if(!nodes.length)return;const token=window.PoliceSession?.get?.();lastToken=token;if(!token){renderSession(nodes,null);return;}
  try {
    const data=await window.PolicePublicData.session(token);
-   if(lastToken===token && window.PoliceSession?.get()===token) nodes.forEach(x=>buildSlot(x,data.user));
+   if(lastToken===token && window.PoliceSession?.get()===token) renderSession(nodes,data.user);
  } catch(e) {
    if(lastToken!==token || window.PoliceSession?.get()!==token) return;
-   if(e.status===401){window.PoliceSession.clear();nodes.forEach(x=>buildSlot(x,null));}
+   if(e.status===401){window.PoliceSession.clear();renderSession(nodes,null);}
    else console.warn('[Police] Временная ошибка профиля',e.message);
  }
  }
  document.addEventListener('DOMContentLoaded',refresh);
  window.addEventListener('pageshow',()=>{const token=window.PoliceSession?.get?.();if(token!==lastToken)refresh()});
  window.addEventListener('storage',e=>{if(e.key==='pd_site_token'||e.key==='pd_site_token_expires_at')refresh()});
- window.PoliceRoleUI=Object.freeze({meta,decorateExisting,buildSlot,refresh,escape});
+ window.PoliceRoleUI=Object.freeze({meta,assignments,badge,badges,renderBadges,decorateExisting,buildSlot,refresh,escape});
 })();

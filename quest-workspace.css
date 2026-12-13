@@ -43,7 +43,16 @@
 .quest-chief dt{color:#a7bfd5;font-size:.86rem}
 .quest-chief dd{margin:0;text-align:right}
 .quest-dept-switch,.quest-log-tools{display:flex;align-items:end;gap:11px;flex-wrap:wrap;margin-bottom:16px}
-.quest-dept-switch [aria-pressed=true]{border-color:#6ecbff;background:#173651}
+.quest-dept-badge[data-department=LSPD]{--quest-dept-color:#8aeac1;--quest-dept-fill:#123f33}
+.quest-dept-badge[data-department=SFPD]{--quest-dept-color:#a8d5ff;--quest-dept-fill:#163854}
+.quest-dept-badge[data-department=LVPD]{--quest-dept-color:#ffb2bf;--quest-dept-fill:#4a2633}
+.quest-rank-table .quest-dept-badge,.quest-dept-switch .quest-dept-badge{
+  color:var(--quest-dept-color);background:var(--quest-dept-fill);
+  border-color:color-mix(in srgb,var(--quest-dept-color) 55%,transparent);
+}
+.quest-dept-switch .quest-dept-badge:is(:hover,[aria-pressed=true]){
+  border-color:var(--quest-dept-color);box-shadow:inset 0 -2px var(--quest-dept-color);
+}
 .quest-log-tools .field{margin:0 0 8px}
 .quest-log-tools .field:last-child{flex:1;min-width:min(100%,210px)}
 .quest-edit{margin-top:10px}

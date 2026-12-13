@@ -101,7 +101,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="site-session.js?v=signin-1"></script>
   <script src="public-data.js?v=catalog-20261201"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=direct-20261128"></script>
+  <script src="role-ui.js?v=multiple-roles-1"></script>
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
 </head>
 <body><div class="grid-noise" aria-hidden="true"></div><header class="header"><div class="wrap top-inner"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><nav class="nav"><a href="reestr.html">Реестр</a><a href="#login" id="topAccount">Войти</a></nav><div data-police-user-slot class="pd-header-user-slot"></div></div></header><div class="police-ribbon" aria-hidden="true"></div>
@@ -111,7 +111,6 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 const API='https://police-api-b2y4.onrender.com';const $=id=>document.getElementById(id);const KEY='pd_site_token';
 let token=PoliceSession.get(),user=null,selected=null,searchItems=[];
 const escapeHtml=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const roleLabels={developer:'Разработчик',admin:'Администратор',minister:'Министр',leader:'Лидер',senior:'Старший состав'};
 function toast(message,bad=false){const root=$('toastZone');if(!root)return;const node=document.createElement('div');node.className='toast'+(bad?' bad':'');node.textContent=message;root.appendChild(node);requestAnimationFrame(()=>node.classList.add('show'));setTimeout(()=>{node.classList.remove('show');node.classList.add('hide');setTimeout(()=>node.remove(),260);},3600);}
 async function api(path,options={}){const h={'Accept':'application/json'};if(options.body!==undefined)h['Content-Type']='application/json';if(options.auth!==false&&token)h.Authorization='Bearer '+token;const res=await fetch(API+path,{method:options.method||'GET',headers:h,body:options.body!==undefined?JSON.stringify(options.body):undefined,cache:'no-store'});const data=await res.json().catch(()=>({}));if(!res.ok)throw Object.assign(new Error(data.error||'Ошибка'),{status:res.status});return data;}
 function error(id,text){$(id).textContent=text;}function clear(){['authError','authSuccess','actionError','actionSuccess'].forEach(x=>error(x,''));}
@@ -189,7 +188,7 @@ async function refreshMe(){
     }
   }
 }
-function renderCabinet(){clear();$('authBox').classList.add('hide');$('cabinet').classList.remove('hide');$('topAccount').hidden=true;$('topAccount').textContent='Кабинет';$('topAccount').href='#manage';$('displayNick').textContent=user.nickname||user.login;$('displayRole').textContent=(roleLabels[user.role]||'Пользователь')+(user.role_department&&user.role_department!=='ALL'?' · '+user.role_department:'');const manager=['developer','admin','minister'].includes(user.role);$('developerBootstrap').classList.toggle('hide',user.role!=='admin');$('noRole').classList.toggle('hide',manager||!!user.role);$('manager').classList.toggle('hide',!manager);}
+function renderCabinet(){clear();$('authBox').classList.add('hide');$('cabinet').classList.remove('hide');$('topAccount').hidden=true;$('topAccount').textContent='Кабинет';$('topAccount').href='#manage';$('displayNick').textContent=user.nickname||user.login;PoliceRoleUI.renderBadges($('displayRole'),user);const manager=['developer','admin','minister'].includes(user.role);$('developerBootstrap').classList.toggle('hide',user.role!=='admin');$('noRole').classList.toggle('hide',manager||!!user.role);$('manager').classList.toggle('hide',!manager);}
 $('developerBootstrapForm').onsubmit=async event=>{
 event.preventDefault();clear();const code=$('developerBootstrapToken').value;$('developerBootstrapToken').value='';
 try{await api('/api/site/developer-bootstrap',{method:'POST',body:{bootstrap_token:code}});await refreshMe();toast('Роль разработчика активирована');}
