@@ -122,7 +122,12 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="role-ui.js?v=direct-20261128"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
 <style>
-#landing .exam-title-block h1.pd-page-title.pd-page-title { font-size:clamp(28px,5vw,66px); }
+#landing .exam-title-block h1.pd-page-title.pd-page-title {
+  flex-wrap:nowrap;
+  column-gap:clamp(10px,2.4vw,36px);
+  font-size:clamp(1rem,6vw,66px);
+  white-space:nowrap;
+}
 .exam-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
 .exam-card { height:235px; }
 .exam-card .card-title { font-size:clamp(16px,1.8vw,22px); }
@@ -136,7 +141,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 </style>
 </head>
 <body><header class="top"><div class="shell topin"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><div class="headright"><div data-police-user-slot class="pd-header-user-slot"></div><button type="button" class="btn ghost hidden" id="manageBtn">⚙ Управление</button></div></div></header>
-<main class="shell page"><section id="landing"><div class="exam-title-block"><h1 class="pd-page-title pd-page-title--stacked"><span class="pd-page-title__part">ЭЛЕКТРОННЫЕ</span> <span class="pd-page-title__part pd-page-title__part--pink">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
+<main class="shell page"><section id="landing"><div class="exam-title-block"><h1 class="pd-page-title"><span class="pd-page-title__part">ЭЛЕКТРОННЫЕ</span> <span class="pd-page-title__part pd-page-title__part--pink">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
 <button class="exam-card" data-open="private"><img src="exams_assets/private_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/private_avatar.webp" alt=""><strong class="card-title">Электронный зачёт рядового</strong></span><span class="card-bottom"><span id="count-private">Подготовка</span><span class="arrow">→</span></span></span></button>
 <button class="exam-card attestation" data-open="attestation"><img src="exams_assets/attestation_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="png_police_site/exams.png" alt=""><strong class="card-title">Повышение квалификации (аттестация)</strong></span><span class="card-bottom"><span id="count-attestation">Подготовка</span><span class="arrow">→</span></span></span></button>
 <button class="exam-card captain" data-open="captain"><img src="exams_assets/captain_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/captain_avatar.webp" alt=""><strong class="card-title">Экзамен капитана</strong></span><span class="card-bottom"><span id="count-captain">Подготовка</span><span class="arrow">→</span></span></span></button></div>
