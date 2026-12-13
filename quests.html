@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="quest-workspace.css?v=freeze-colors-1">
 <link rel="stylesheet" href="leadership-scenes.css?v=1">
 <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script><script src="site-session.js?v=signin-1"></script>
-<script src="public-data.js?v=quest-guest-1" defer></script>
+<script src="public-data.js?v=quest-audit-1" defer></script>
 <script src="role-ui.js?v=direct-20261128" defer></script>
 <script src="quests-guide.js" defer></script>
-<script src="quest-workspace.js?v=freeze-colors-1" defer></script>
-<script src="quests.js?v=admin-parity-1" defer></script>
+<script src="quest-workspace.js?v=quest-audit-1" defer></script>
+<script src="quests.js?v=balance-audit-1" defer></script>
 </head>
 <body><a class="skip-link" href="#panel-shop">К обмену баллов</a>
 
@@ -34,6 +34,7 @@
     <button type="button" data-tab="chiefs"><img class="nav-icon" src="quest_cyber_assets/icon_rank.png" alt="">Баллы и наказания шефов</button>
     <button type="button" data-tab="seniors"><img class="nav-icon" src="quest_cyber_assets/icon_staff.png" alt="">Баллы и наказания ст. состава</button>
     <button type="button" data-tab="senior-exchange"><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена ст. состава</button>
+    <button type="button" data-tab="balance-audit" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История изменения баллов</button>
     <button type="button" data-tab="chief-work" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_activity.png" alt="">Учёт работы шефов</button>
     <button type="button" data-tab="leader-exchange" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена шефов</button>
    </nav>
@@ -51,6 +52,7 @@
      <section class="game-panel main-panel" id="panel-chiefs" data-panel="chiefs" hidden><div class="content-head"><h2 class="content-title">Баллы и наказания шефов</h2></div><div class="content-body" id="questChiefs"><p class="empty-state loading">Загружаем данные</p></div></section>
      <section class="game-panel main-panel" id="panel-seniors" data-panel="seniors" hidden><div class="content-head"><h2 class="content-title">Баллы и наказания ст. состава</h2></div><div class="content-body" id="questSeniors"><p class="empty-state loading">Загружаем данные</p></div></section>
      <section class="game-panel main-panel" id="panel-senior-exchange" data-panel="senior-exchange" hidden><div class="content-head"><h2 class="content-title">История обмена ст. состава</h2></div><div class="content-body" id="questSeniorExchange"><p class="empty-state loading">Загружаем данные</p></div></section>
+     <section class="game-panel main-panel" data-panel="balance-audit" hidden><div class="content-head"><h2 class="content-title">История изменения баллов</h2></div><div class="content-body" id="questBalanceAudit" aria-live="polite"></div></section>
      <section class="game-panel main-panel" id="panel-chief-work" data-panel="chief-work" hidden><div class="content-head"><h2 class="content-title">Учёт работы шефов</h2></div><div class="content-body" id="questChiefWork"><p class="empty-state loading">Загружаем данные</p></div></section>
      <section class="game-panel main-panel" id="panel-leader-exchange" data-panel="leader-exchange" hidden><div class="content-head"><h2 class="content-title">История обмена шефов</h2></div><div class="content-body" id="questLeaderExchange"><p class="empty-state loading">Загружаем данные</p></div></section>
      <div class="game-panel main-panel" id="panel-requests" data-panel="requests" hidden><div class="content-head"><h2 class="content-title"><img src="quest_cyber_assets/icon_quests.png" alt="">МОИ ЗАЯВКИ</h2><div class="head-controls"><button id="refreshRequests" class="btn-secondary" type="button">Обновить</button></div></div><div class="content-body"><div class="request-list" id="requestList"></div></div></div>

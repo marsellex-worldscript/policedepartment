@@ -65,7 +65,8 @@
     avatar.referrerPolicy = 'no-referrer';
     avatar.src = typeof record.avatar_url === 'string' && record.avatar_url.startsWith('https://') ? record.avatar_url : fallbackAvatar;
     avatar.addEventListener('error',() => {avatar.src = fallbackAvatar;},{once:true});
-    author.append(avatar,element('strong',record.created_by));
+    author.title='@'+record.created_by;
+    author.append(avatar,element('strong',record.author_nickname||record.created_by));
 
     const state = element('select',null,'site-version-state');
     state.setAttribute('aria-label','Статус записи');

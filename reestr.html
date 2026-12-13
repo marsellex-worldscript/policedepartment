@@ -921,7 +921,7 @@ header.top .headright > #manageBtn {display:none!important}
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=portal-20261213"></script>
+  <script src="public-data.js?v=quest-audit-1"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
@@ -1355,7 +1355,7 @@ function filtered(){
     (state.dept==='ALL'||x.department===state.dept) &&
     (state.status==='all'||x.status===state.status) &&
     (!state.query ||
-      [x.nickname,x.account_number,x.punishment_type,x.article,x.reason,x.issued_by,x.department,x.redemption_type]
+      [x.nickname,x.account_number,x.punishment_type,x.article,x.reason,x.issuer_nickname,x.issued_by,x.department,x.redemption_type]
       .some(v=>String(v??'').toLowerCase().includes(state.query))
     )
   ).sort((a,b)=>priority[a.status]-priority[b.status]);
@@ -1425,7 +1425,7 @@ function draw(){
         </td>
         <td><span class="work">${esc(workNames[x.redemption_type]||'Не требуется')}</span></td>
         <td>${evidence}</td>
-        <td>${esc(x.issued_by)}</td>
+        <td>${esc(x.issuer_nickname||x.issued_by)}${x.issuer_nickname?`<br><small>@${esc(x.issued_by)}</small>`:''}</td>
         <td><span class="status ${esc(x.status)}">${esc(statuses[x.status]||'—')}</span></td>
         <td>${esc(dateText(x.issued_at))}</td>
         ${controls}
@@ -1482,7 +1482,14 @@ async function load(){
       if(data.next_offset==null) break;
       offset = data.next_offset;
     }
-    state.items = items;
+    const issuers=[...new Set(items.map(item=>item.issued_by).filter(Boolean))];
+    const names=new Map();
+    for(let i=0;i<issuers.length;i+=200){
+      const users=await PolicePublicData.registryAuthorNames(issuers.slice(i,i+200)).catch(()=>[]);
+      for(const user of users)names.set(user.login,user.nickname);
+    }
+    if(id!==state.requestId)return;
+    state.items = items.map(item=>({...item,issuer_nickname:names.get(String(item.issued_by||'').toLowerCase())}));
      load.failures=0;
      state.page = 0;
     setCounts();

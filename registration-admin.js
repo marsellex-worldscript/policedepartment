@@ -40,7 +40,7 @@
       card.append(element('h4', row.nickname), details, contact,
         element('p', 'Подана ' + date.format(new Date(row.created_at)), 'pd-hint'));
       if (row.status !== 'pending') {
-        card.append(element('p', `Проверил: ${row.reviewed_by} · ${date.format(new Date(row.reviewed_at))}`, 'pd-hint'));
+        card.append(element('p', `Проверил: ${row.reviewer_nickname?row.reviewer_nickname+' (@'+row.reviewed_by+')':row.reviewed_by} · ${date.format(new Date(row.reviewed_at))}`, 'pd-hint'));
         return card;
       }
       const actions = element('div', '', 'bonus-tools');
