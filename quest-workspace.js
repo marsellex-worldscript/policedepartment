@@ -32,12 +32,15 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
 
   function proof(value) {
     if(!value)return '—';
-    try{
-      const url=new URL(value);
-      if(url.protocol==='https:'&&!url.username&&!url.password)
-        return `<a class="text-link" href="${h(url.href)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>`;
-    }catch{}
-    return h(value);
+    const entries=String(value).split(/[\n|]+/).map(link=>link.trim()).filter(Boolean);
+    return entries.map((entry,index)=>{
+      try{
+        const url=new URL(entry);
+        if(url.protocol==='https:'&&!url.username&&!url.password)
+          return `<a class="text-link" href="${h(url.href)}" target="_blank" rel="noopener noreferrer">Ссылка ${index+1}</a>`;
+      }catch{}
+      return h(entry);
+    }).join(' | ');
   }
 
   function punishment(value) {
@@ -116,15 +119,16 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     return `<details class="quest-edit"><summary>Редактировать</summary>
 
       <form class="quest-editor" data-action="member" data-id="${h(row.id)}">
-        ${row.track==='senior'?field('Игровой ник','nickname',row.nickname,'required minlength="3" maxlength="80"'):''}
+        ${field('Игровой ник','nickname',row.nickname,'required minlength="3" maxlength="80"')}
         ${field('Номер аккаунта','account_number',row.account_number,'maxlength="30"')}
         ${black?field('Причина','warnings',row.warnings,'required maxlength="180"'):
           field('Выговоры',chief?'reprimands':'warnings',chief?row.reprimands:row.warnings,'maxlength="180" placeholder="Например, 0/3"')}
         ${chief?field('Предупреждения','warnings',row.warnings,'maxlength="180"'):''}
-        ${!chief&&!black?field('Доказательства','proof',row.proof,'maxlength="300"'):''}
+        ${!black?`<label class="field">Ссылки на наказания, по одной на строку<textarea name="proof_links" rows="3" maxlength="8600">${h(row.proof||'')}</textarea></label>`:''}
         ${field('Примечание','note',row.note,'maxlength="500"')}
         ${save()}
       </form>
+      ${!black?`<form class="quest-editor" data-action="delete-member" data-id="${h(row.id)}"><button type="submit" class="btn-secondary">Удалить из состава</button></form>`:''}
       ${black?`<form class="quest-editor" data-action="remove-blacklist" data-id="${h(row.id)}">
         <button type="submit" class="btn-secondary">Снять с ЧС</button></form>`:`
         <form class="quest-editor" data-action="adjust" data-id="${h(row.id)}">
@@ -136,13 +140,16 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   }
 
   function chiefs() {
-    const rows=ranked(leadership());
-    return rows.length?`<div class="quest-chief-grid">${rows.map((row,index)=>`<article class="quest-chief quest-dept-${h(row.department.toLowerCase())}" data-slot="leader_${h(row.department.toLowerCase())}">
-      <header><span class="quest-rank">${index+1}</span><span class="tiny-tag">${h(row.department)}</span></header>
-      <div class="quest-chief-identity"><img src="${h(chiefAvatar(row.department))}" width="48" height="48" alt="" loading="lazy" referrerpolicy="no-referrer"><h3>${h(row.nickname)}</h3></div>
-      <p class="quest-chief-score">${fmt(row.balance)} <small>баллов</small></p>
-      <dl><div><dt>Выговоры</dt><dd>${punishment(row.reprimands)}</dd></div><div><dt>Предупреждения</dt><dd>${punishment(row.warnings)}</dd></div></dl>
-      ${edit(row)}</article>`).join('')}</div>`:empty('Шефы пока не назначены.');
+    const editors=managing();
+    const rows=departments.map(dept=>{
+      const chiefs=leadership().filter(row=>row.department===dept);
+      const list=render=>chiefs.map(row=>`<div>${render(row)}</div>`).join('')||'—';
+      return `<tr><td><span class="tiny-tag">${dept}</span></td><td>${list(row=>`<span class="quest-chief-identity"><img src="${h(chiefAvatar(dept))}" width="36" height="36" alt="" loading="lazy"><strong>${h(row.nickname)}</strong></span>`)}</td>
+        <td class="quest-score">${list(row=>fmt(row.balance))}</td><td>${list(row=>punishment(row.reprimands))}</td>
+        <td>${list(row=>punishment(row.warnings))}</td><td>${list(row=>proof(row.proof))}</td>
+        ${editors?`<td>${list(edit)}</td>`:''}</tr>`;
+    });
+    return table(['PD','Шеф','Баллы','Выговоры','Предупреждения','Ссылки',...(editors?['Действия']:[])],rows,'quest-rank-table');
   }
 
   function departmentButtons(selected) {
@@ -195,7 +202,8 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     return `<details class="quest-edit quest-work-form"><summary>Добавить начисление</summary>
       <form class="quest-editor" data-action="chief-work">
         <label class="field">Шеф<select required name="member_id">${rows.map(row=>`<option value="${h(row.id)}">${h(row.department)} · ${h(row.nickname)}</option>`).join('')}</select></label>
-        ${field('Дата','event_date',today,`type="date" max="${today}" required`)}
+        ${field('Период с','event_date',today,`type="date" max="${today}" required`)}
+        ${field('Период по','period_end',today,`type="date" max="${today}" required`)}
         ${field('Баллы','amount','','type="number" step="0.01" min="0.01" max="100000" required')}
         ${field('Причина','description','','required maxlength="500" placeholder="Отчёт, допзадание или РП-ситуация"')}
         ${save('Начислить')}
@@ -222,6 +230,19 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       </form></details>`;
   }
 
+  function editHistory(row,work){
+    if(!row.editable||!row.source||!row.id)return '';
+    return `<details class="quest-edit"><summary aria-label="Редактировать запись">Ред.</summary>
+      <form class="quest-editor" data-action="history-edit" data-source="${h(row.source)}" data-id="${h(row.id)}">
+        ${field('Игровой ник','nickname',row.nickname,'required maxlength="80"')}
+        ${field(work?'Период с':'Дата','event_date',row.event_date,'type="date" required')}
+        ${work?field('Период по','period_end',row.period_end||row.event_date,'type="date" required'):field('Баллы до обмена','before_points',row.before_points,'type="number" min="0" step="0.01"')}
+        ${field('Баллы','amount',row.amount,'type="number" step="0.01" required')}
+        ${field('Причина','description',row.description,'required maxlength="500"')}
+        ${save()}
+      </form></details>`;
+  }
+
   function log(view) {
     const work=view==='chief-work';
     const current=filters.get(view)||{department:'all',query:'',page:1};
@@ -234,11 +255,12 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     current.page=Math.min(pages,current.page);
     filters.set(view,current);
     const slice=rows.slice((current.page-1)*size,current.page*size);
+    const editable=managing()||(view==='senior-exchange'&&me().role==='leader');
     const body=slice.map(row=>`<tr class="${row.thawed&&row.freeze?'quest-thawed-row':''}"><td><span class="tiny-tag">${h(row.department||'—')}</span></td>
       <td class="who">${h(row.nickname||'—')}</td>${work?'':`<td>${score(row.before_points)}</td>`}
       <td class="quest-score">${score(row.amount)}</td>${work?'':`<td>${score(row.after_points)}</td>`}
       <td class="reason">${h(row.description||'—')}</td>
-      <td>${h(work&&row.date_text?row.date_text:niceDate(row.event_date||row.date_text))}</td>${work?'':`<td>${thaw(row)}</td>`}</tr>`);
+      <td>${h(work&&row.date_text?row.date_text:niceDate(row.event_date||row.date_text))}${work&&row.period_end&&row.period_end!==row.event_date?' — '+h(niceDate(row.period_end)):''}</td>${work?'':`<td>${thaw(row)}</td>`}${editable?`<td>${editHistory(row,work)}</td>`:''}</tr>`);
     return `${work?chiefWorkForm():exchangeForm(view)}
       <div class="quest-log-tools">
         <label class="field">Департамент<select data-log-dept><option value="all">Все PD</option>
@@ -246,7 +268,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
         <label class="field">Поиск<input type="search" data-log-query maxlength="100" value="${h(current.query)}" placeholder="Ник, причина или дата"></label>
       </div>
       <div data-log-results>${body.length?table(['PD',work?'Шеф':'Сотрудник',...(work?['Баллы']:['До обмена','Обмен','После обмена']),
-         work?'Причина':'Операция',work?'Дата / период':'Дата',...(work?[]:['Разморозка'])],body,'quest-log-table'):empty('Записей пока нет.')}
+         work?'Причина':'Операция',work?'Дата / период':'Дата',...(work?[]:['Разморозка']),...(editable?['Действия']:[])],body,'quest-log-table'):empty('Записей пока нет.')}
         ${pages>1?`<div class="pager"><span>Записей: ${rows.length}</span><button type="button" data-page="-1" ${current.page===1?'disabled':''} aria-label="Назад">‹</button><span>${current.page} / ${pages}</span>
         <button type="button" data-page="1" ${current.page===pages?'disabled':''} aria-label="Вперёд">›</button></div>`:''}</div>`;
   }
@@ -319,7 +341,12 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     const id=form.dataset.id;
     const member=(values.get('rankings')||[]).find(row=>row.id===id);
     const submit=event.submitter||form.querySelector('button');
-    if(action==='member'){
+    if(action==='history-edit'){
+      change(submit,()=>auth(base+'history/'+encodeURIComponent(form.dataset.source)+'/'+encodeURIComponent(id),'PUT',data),[active]);
+    }else if(action==='delete-member'){
+      if(confirm('Удалить сотрудника из состава?'))change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'DELETE'),['rankings']);
+    }else if(action==='member'){
+      if(form.elements.proof_links?.defaultValue===data.proof_links)delete data.proof_links;
       change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',data),['rankings']);
     }else if(action==='adjust'&&member){
       change(submit,()=>auth(base+'adjust','POST',{...data,member_id:member.id}),['rankings']);
