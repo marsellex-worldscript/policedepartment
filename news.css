@@ -179,3 +179,7 @@
   }
   .home-news-strip .news-card { scroll-snap-align: start; }
 }
+
+#newsRichText { display: grid; gap: 8px; }
+#newsRichText [data-handbook-editor] { min-height: 160px; padding: 14px; white-space: pre-wrap; border-radius: 9px; }
+.news-post-body > .handbook-prose { white-space: normal; }

@@ -13,13 +13,7 @@
 .personal-page .shell { width: min(1320px,calc(100% - 34px)); margin-inline: auto; }
 .personal-page a { color: #b7dfff; text-decoration: none; }
 .personal-wrap { flex: 1; width: min(1040px,calc(100% - 30px)); margin: 24px auto 42px; }
-.personal-cover {
-  height: clamp(155px,26vw,300px);
-  border: 1px solid #335875;
-  border-radius: 16px;
-  background: linear-gradient(0deg,#07132191,transparent),url("png_police_site/hero_night.webp") 65% center/cover;
-}
-.personal-identity { display: flex; align-items: flex-start; gap: 14px; padding: 0 18px 14px; margin-top: -28px; position: relative; }
+.personal-identity { display: flex; align-items: flex-start; gap: 14px; padding: 15px 18px 14px; position: relative; }
 .personal-identity > div { min-width: 0; }
 .personal-avatar-button {
   position: relative;
@@ -78,13 +72,14 @@
   .personal-identity { padding-inline: 8px; }
   .personal-avatar-button img { width: 64px; }
 }
-.personal-cover { position:relative; isolation:isolate; overflow:hidden; }
-.personal-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; }
-.personal-cover button { position:absolute; right:12px; bottom:12px; background:#0b1c2dbd; backdrop-filter:blur(8px); font-weight:750; }
-.personal-cover-dialog { width:min(440px,calc(100vw - 28px)); box-sizing:border-box; padding:16px; border:1px solid #47779b; border-radius:14px; background:#101f30; color:#e8f4ff; }
-.personal-cover-dialog::backdrop { background:#04101bc7; }
-.personal-cover-dialog h2 { margin:0 0 12px; }
-.personal-cover-dialog fieldset { display:grid; gap:12px; border:0; margin:0; padding:0; min-width:0; }
-.personal-cover-dialog label { display:grid; gap:5px; }
-.personal-cover-dialog input { box-sizing:border-box; max-width:100%; padding:6px; border:1px solid #47779b; border-radius:6px; background:#0b1c2d; color:inherit; }
-.personal-cover-dialog p:empty { display:none; }
+
+.personal-page { isolation: isolate; }
+.personal-page::before {
+  content: "";
+  position: fixed;
+  inset: -18px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(135deg,#07132294,#071322d4), url("quests_assets/command-room.webp") center / cover no-repeat;
+  filter: blur(9px);
+}

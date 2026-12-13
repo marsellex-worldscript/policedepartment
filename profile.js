@@ -76,7 +76,6 @@
     get('personalLogin').textContent = '@' + profile.login;
     get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
     get('personalJoined').textContent = 'Дата регистрации · ' + showDate(profile.created_at);
-    window.PoliceProfileCover.set(profile.cover_url);
     vkForm.elements.vk_url.value = profile.vk_url || '';
     get('personalRewardTotal').textContent = 'Подтверждённые награды · ' + virts(reward_total);
     const stats = get('personalStats');

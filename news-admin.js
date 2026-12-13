@@ -22,7 +22,17 @@
   const reload = document.getElementById('newsReload');
   const pageSize = 15;
   const path = '/api/portal/admin/news';
-  const contentFields = ['category', 'title', 'image_url', 'body'];
+  const contentFields = ['category', 'title', 'image_url'];
+  const template = document.getElementById('richDocumentFields').content;
+  const richHost = document.getElementById('newsRichText');
+  const toolbar = template.querySelector('[data-handbook-tools]').cloneNode(true);
+  const description = template.querySelector('[data-handbook-editor]').cloneNode(true);
+  description.setAttribute('aria-label','Описание новости');
+  description.contentEditable='true';
+  richHost.append(toolbar,description,template.querySelector('[data-handbook-keys]').cloneNode(true));
+  const formatting = PoliceRichText.bind(toolbar,description,{
+    markDirty(){},message(text){status.textContent=text;},escapeTarget:()=>save
+  });
   let request;
   let posts = [];
   let images = [];
@@ -37,6 +47,7 @@
 
   function setBusy(value) {
     busy = value;
+    description.contentEditable=String(!value);
     for (const control of [fieldset, create, previous, next, reload, ...list.children]) control.disabled = value;
   }
 
@@ -123,6 +134,9 @@
     selected = post;
     if (!post) newId = crypto.randomUUID();
     editor.reset();
+    formatting.reset();
+    if(post?.body_html)description.innerHTML=post.body_html;
+    else description.textContent=post?.body||'';
     for (const name of contentFields) fields[name].value = post?.[name] || '';
     fields.category_color.value = post?.category_color || '#155795';
     fields.mirror_to_vk.checked = post?.mirror_to_vk === true;
@@ -286,6 +300,13 @@
     if (busy || !request) return;
     const edit = Boolean(selected);
     const payload = Object.fromEntries(contentFields.map(name => [name, fields[name].value.trim()]));
+    payload.body = description.innerText.trim();
+    if(!payload.body||payload.body.length>20000){
+      status.textContent='Введите описание новости до 20 000 символов.';
+      description.focus();
+      return;
+    }
+    payload.body_html = description.innerHTML;
     payload.category_color = fields.category_color.value;
     payload.id = selected?.id || newId;
     payload.version = selected?.version;

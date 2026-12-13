@@ -78,7 +78,13 @@
     link.href = permalink(post.id);
     title.append(link);
     heading.append(category(post, 'news-category'), title);
-    article.append(heading, image(post, eager), element('p', 'news-post-body', post.body));
+    const copy=element('div','news-post-body');
+    if(post.body_html){
+      const formatted=element('div','handbook-prose');
+      formatted.innerHTML=post.body_html;
+      copy.append(formatted);
+    }else copy.textContent=post.body;
+    article.append(heading, image(post, eager), copy);
     return article;
   }
 
