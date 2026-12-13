@@ -183,9 +183,9 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   function thaw(row) {
     if(!row.freeze)return '—';
     if(row.thawed)return '<span class="quest-tag quest-tag-clear">Разморожено</span>';
-    if(row.registered)return '<a class="text-link" href="frozen-points.html">В реестре ↗</a>';
-    if(!row.editable)return '<span class="quest-muted">Заморожено</span>';
-    return `<label class="quest-thaw"><input type="checkbox" data-thaw="${h(row.id)}"> Разморожено</label>`;
+    if(row.registered)return '<a class="quest-tag quest-tag-frozen" href="frozen-points.html">Заморожено ↗</a>';
+    if(!row.editable)return '<span class="quest-tag quest-tag-frozen">Заморожено</span>';
+    return `<label class="quest-thaw quest-tag quest-tag-frozen" title="Отметить разморозку"><input type="checkbox" data-thaw="${h(row.id)}" aria-label="Отметить разморозку"> Заморожено</label>`;
   }
 
   function chiefWorkForm() {

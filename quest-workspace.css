@@ -85,3 +85,6 @@
 }
 .quest-chief-identity{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .quest-chief-identity img{width:48px;height:48px;flex:none;border-radius:12px;object-fit:cover;border:1px solid #6799c1;background:#0a1c2a}
+
+.quest-tag-frozen { color: #ffe3a1; background: #4a391c; }
+.quest-thaw.quest-tag-frozen input { accent-color: #efc46d; }
