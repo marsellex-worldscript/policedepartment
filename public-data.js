@@ -85,6 +85,8 @@
 
   window.PolicePublicData = Object.freeze({
     admin,
+    registryAuthorNames: logins => callRpc('pd_registry_author_names',{p_logins:logins}),
+    questBalanceAudit: offset => callRpc('pd_quest_balance_audit',{p_token:requireSession(),p_offset:offset}),
     async roleDirectory(offset = 0) {
       const data = await callRpc('pd_role_directory',{p_token:requireSession(),p_offset:offset});
       return {...data,items:data.items.map(avatarItem)};

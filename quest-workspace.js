@@ -103,7 +103,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     return `<div class="quest-exchange-grid">${[['senior','Старший состав'],['leader','Шефы']].map(([track,title])=>{
       const list=rows.filter(row=>row.audience===track);
       const eligible=canApply()&&me().track===track;
-      const body=list.map(row=>`<tr><td class="reason">${h(row.title)}${row.conditions?`<small>${h(row.conditions)}</small>`:''}</td><td class="quest-score">${h(row.cost_label|| (row.cost==null?'По согласованию':fmt(row.cost)))}</td>
+      const body=list.map(row=>`<tr><td class="reason">${h(['leader_14','senior_14'].includes(row.id)?'Виртуальная валюта · до 1 500 000 $':row.title)}${row.conditions?`<small>${h(row.conditions)}</small>`:''}</td><td class="quest-score">${h(['leader_14','senior_14'].includes(row.id)?fmt(row.cost)+' / 100 000 $':row.cost_label|| (row.cost==null?'По согласованию':fmt(row.cost)))}</td>
       ${eligible?`<td>${row.cost==null||row.active===false?'—':`<button class="btn-secondary" type="button" data-reward="${h(row.id)}">Обменять</button>`}</td>`:''}</tr>`);
       return `<section class="quest-subpanel" data-track="${track}"><div class="quest-section-title"><h3>${title}</h3><span class="tiny-tag">${list.length}</span></div>
         ${body.length?table(['Вариант обмена','Баллы',...(eligible?['Действие']:[])],body,'quest-exchange-table'):empty('Вариантов обмена пока нет.')}</section>`;
