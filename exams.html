@@ -114,20 +114,35 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
+<style>
+#landing .exam-title-block h1.pd-page-title.pd-page-title { font-size:clamp(28px,5vw,66px); }
+.exam-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.exam-card { height:235px; }
+.exam-card .card-title { font-size:clamp(16px,1.8vw,22px); }
+.exam-card.attestation { border-color:#4ca992; }
+.exam-card.attestation img:not(.exam-avatar) { object-position:center 42%; }
+.exam-card .exam-avatar { width:46px!important; height:46px!important; }
+.exam-chapter-label { margin:12px 0 5px; font-size:13px; color:#b5dbf5; }
+.exam-manual-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+.exam-rp-step { margin:8px 0 12px; }
+@media(max-width:720px){.exam-grid{grid-template-columns:1fr}.exam-card{height:180px}}
+</style>
 </head>
 <body><header class="top"><div class="shell topin"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><div class="headright"><div data-police-user-slot class="pd-header-user-slot"></div><button type="button" class="btn ghost hidden" id="manageBtn">⚙ Управление</button></div></div></header>
 <main class="shell page"><section id="landing"><div class="exam-title-block"><h1 class="pd-page-title pd-page-title--stacked"><span class="pd-page-title__part">ЭЛЕКТРОННЫЕ</span> <span class="pd-page-title__part pd-page-title__part--pink">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
 <button class="exam-card" data-open="private"><img src="exams_assets/private_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/private_avatar.webp" alt=""><strong class="card-title">Электронный зачёт рядового</strong></span><span class="card-bottom"><span id="count-private">Подготовка</span><span class="arrow">→</span></span></span></button>
-<button class="exam-card captain" data-open="captain"><img src="exams_assets/captain_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/captain_avatar.webp" alt=""><strong class="card-title">Экзамен капитана</strong></span><span class="card-bottom"><span id="count-captain">Подготовка</span><span class="arrow">→</span></span></span></button></div>
+<button class="exam-card captain" data-open="captain"><img src="exams_assets/captain_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/captain_avatar.webp" alt=""><strong class="card-title">Экзамен капитана</strong></span><span class="card-bottom"><span id="count-captain">Подготовка</span><span class="arrow">→</span></span></span></button>
+<button class="exam-card attestation" data-open="attestation"><img src="png_police_site/02_exams.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="png_police_site/exams.png" alt=""><strong class="card-title">Повышение квалификации (аттестация)</strong></span><span class="card-bottom"><span id="count-attestation">Подготовка</span><span class="arrow">→</span></span></span></button></div>
 </section>
 <section id="startView" class="hidden"><div class="crumb"><button data-back="landing">← К выбору экзаменов</button></div><div class="panel"><div class="panel-body exam-start"><div class="icon-circle">✧</div><div class="eyelabel">Начало аттестации</div><h2 id="startTitle">Экзамен</h2><p id="startDesc"></p><form id="nickForm"><div class="field"><label for="playerNick">Игровой ник *</label><input id="playerNick" maxlength="32" minlength="3" required autocomplete="off" placeholder="Например, Marsello_Nelson" pattern="[A-Za-z0-9_]{3,32}"><small>Латинские буквы, цифры и нижнее подчёркивание; от 3 до 32 символов.</small></div><button class="btn primary" type="submit">Начать экзамен →</button></form></div></div></section>
 <section id="takingView" class="hidden"><div class="crumb"><button data-back="landing">← К списку экзаменов</button> · <span id="takingTitle"></span></div><div class="test-layout"><aside class="panel test-list"><h3>Список вопросов</h3><div id="testNumbers" class="test-numbers"></div><p class="status" id="testPlayer" style="margin:16px 0 0"></p></aside><section class="panel"><div class="panel-head"><div><h2 id="progressName">Вопрос</h2><p id="progressCaption"></p></div><div class="status" id="stepNum"></div></div><div class="panel-body"><div class="progressbar"><div id="progressFill" style="width:0%"></div></div><h2 class="question-title" id="questionTitle"></h2><p class="question-desc" id="questionDescription"></p><div id="answerChoices" class="choices"></div><div class="test-footer"><button class="btn ghost" id="prevQ">← Назад</button><button class="btn primary" id="nextQ">Далее →</button></div></div></section></div></section>
 <section id="resultView" class="hidden"><div class="panel result"><div id="resultSymbol" class="symbol"></div><h2 id="resultTitle"></h2><div id="resultScore" class="score"></div><p id="resultInfo"></p><button class="btn primary" id="backHome">← К экзаменам</button></div></section>
 <section id="manageView" class="hidden"><div class="heading"><div><div class="eyelabel">Администрирование</div><h2 id="manageTitle">Результаты экзаменов</h2></div><button class="btn ghost" data-back="landing">← Назад</button></div><div class="manage-switch" role="tablist" aria-label="Управление экзаменами"><button type="button" id="viewAttempts" class="active" role="tab">История сдач</button><button type="button" id="viewQuestions" role="tab">Вопросы и настройки</button></div>
-<div class="manage-layout hidden" id="manageEditor"><aside class="panel manage-list"><div class="manage-tabs"><button data-adminslug="private" class="active">Электронный зачёт рядового</button><button data-adminslug="captain">Экзамен капитана</button></div><button id="addQuestion" class="btn primary" style="width:100%;margin-bottom:15px">＋ Добавить вопрос</button><div id="adminQuestionList" class="item-list"></div></aside><section class="panel"><div class="panel-head"><div><h2 id="editHeader">Настройки экзамена</h2><p id="adminSubTitle"></p></div></div><div class="panel-body"><div class="eyelabel">Параметры экзамена</div><div class="meta-grid"><div class="field"><label for="examName">Название</label><input id="examName" maxlength="160"></div><div class="field"><label for="examPass">Проходной балл (%)</label><input id="examPass" type="number" min="1" max="100"></div></div><div class="field"><label for="examDesc">Описание</label><textarea id="examDesc" maxlength="2000" rows="2"></textarea></div><div class="row between" style="margin-bottom:17px"><label class="checkbox-line"><input type="checkbox" id="examActive"> Экзамен доступен</label><button class="btn sm" id="saveExam">Сохранить настройки</button></div><div style="height:1px;background:#30506b;margin:24px 0"></div><div class="eyelabel" id="editEyebrow">Новый вопрос</div><form id="questionForm"><div class="field"><label for="qTitle">Заголовок вопроса *</label><input id="qTitle" required minlength="3" maxlength="500" placeholder="Введите формулировку вопроса"></div><div class="field"><label for="qDesc">Описание (необязательно)</label><textarea id="qDesc" maxlength="3000" placeholder="Дополнительный контекст или инструкция"></textarea></div><div class="meta-grid"><div class="field"><label for="qMode">Тип ответа</label><select id="qMode"><option value="single">Один вариант</option><option value="multiple">Несколько вариантов</option><option value="text">Свободный ответ</option></select></div><div class="field"><label for="qOrder">Порядок</label><input id="qOrder" type="number" min="0" max="10000" value="0"></div></div><div id="optionEditor"><label class="field" style="font-size:12px;color:#aac8db">Варианты ответа <small>(отметьте правильные)</small></label><div id="optionRows"></div><button type="button" id="addOption" class="btn sm">＋ Добавить вариант</button><label class="checkbox-line" style="margin:17px 0"><input type="checkbox" id="allowCustom"> Разрешить «Свой ответ» вместе с вариантами</label></div><div class="field" id="acceptedSection"><label for="qAccepted">Допустимые свободные ответы</label><textarea id="qAccepted" placeholder="По одному правильному ответу на строку"></textarea><small>При свободном ответе и включённом «Свой ответ» укажи правильные формулировки. Сравнение без учёта регистра.</small></div><div class="buttonrow"><button class="btn primary" type="submit" id="saveQuestion">Сохранить вопрос</button><button class="btn red hidden" type="button" id="deleteQuestion">Удалить вопрос</button><button class="btn ghost" type="button" id="resetQuestion">Сбросить</button></div></form></div></section></div>
+<div class="manage-layout hidden" id="manageEditor"><aside class="panel manage-list"><div class="manage-tabs"><button data-adminslug="private" class="active">Электронный зачёт рядового</button><button data-adminslug="captain">Экзамен капитана</button><button data-adminslug="attestation">Повышение квалификации (аттестация)</button></div><button id="addQuestion" class="btn primary" style="width:100%;margin-bottom:15px">＋ Добавить вопрос</button><div id="adminQuestionList" class="item-list"></div></aside><section class="panel"><div class="panel-head"><div><h2 id="editHeader">Настройки экзамена</h2><p id="adminSubTitle"></p></div></div><div class="panel-body"><div class="eyelabel">Параметры экзамена</div><div class="meta-grid"><div class="field"><label for="examName">Название</label><input id="examName" maxlength="160"></div><div class="field"><label for="examPass">Проходной балл (%)</label><input id="examPass" type="number" min="1" max="100"></div></div><div class="field"><label for="examDesc">Описание</label><textarea id="examDesc" maxlength="2000" rows="2"></textarea></div><div class="row between" style="margin-bottom:17px"><label class="checkbox-line"><input type="checkbox" id="examActive"> Экзамен доступен</label><button class="btn sm" id="saveExam">Сохранить настройки</button></div><div style="height:1px;background:#30506b;margin:24px 0"></div><div class="eyelabel" id="editEyebrow">Новый вопрос</div><form id="questionForm"><div class="field"><label for="qChapter">Глава</label><select id="qChapter" required></select></div>
+<div class="field hidden" id="rpFields"><label for="qRpSteps">Новые условия RP</label><textarea id="qRpSteps" maxlength="5100" rows="4" placeholder="Одно новое условие на строку"></textarea><small>Первое условие вводится в описании вопроса. Следующие открываются после ответа на текущий этап.</small></div><div class="field"><label for="qTitle">Заголовок вопроса *</label><input id="qTitle" required minlength="3" maxlength="500" placeholder="Введите формулировку вопроса"></div><div class="field"><label for="qDesc">Описание (необязательно)</label><textarea id="qDesc" maxlength="3000" placeholder="Дополнительный контекст или инструкция"></textarea></div><div class="meta-grid"><div class="field"><label for="qMode">Тип ответа</label><select id="qMode"><option value="single">Один вариант</option><option value="multiple">Несколько вариантов</option><option value="text">Свободный ответ</option></select></div><div class="field"><label for="qOrder">Порядок</label><input id="qOrder" type="number" min="0" max="10000" value="0"></div></div><div id="optionEditor"><label class="field" style="font-size:12px;color:#aac8db">Варианты ответа <small>(отметьте правильные)</small></label><div id="optionRows"></div><button type="button" id="addOption" class="btn sm">＋ Добавить вариант</button><label class="checkbox-line" style="margin:17px 0"><input type="checkbox" id="allowCustom"> Разрешить «Свой ответ» вместе с вариантами</label></div><div class="field" id="acceptedSection"><label for="qAccepted">Ориентиры для проверки</label><textarea id="qAccepted" placeholder="По одному правильному ответу на строку"></textarea><small>Необязательно. Эти формулировки увидит проверяющий при ручной оценке.</small></div><div class="buttonrow"><button class="btn primary" type="submit" id="saveQuestion">Сохранить вопрос</button><button class="btn red hidden" type="button" id="deleteQuestion">Удалить вопрос</button><button class="btn ghost" type="button" id="resetQuestion">Сбросить</button></div></form></div></section></div>
 <section id="manageHistory" class="panel attempts-panel">
  <div class="attempts-header"><div><div class="eyelabel">ЖУРНАЛ АТТЕСТАЦИЙ</div><h2>История сдачи экзаменов</h2><p>Сначала самые новые результаты</p></div><button type="button" class="btn sm ghost" id="refreshAttempts">↻ Обновить</button></div>
- <div class="attempts-controls"><label for="attemptExam">Экзамен</label><select id="attemptExam"><option value="">Все экзамены</option><option value="private">Электронный зачёт рядового</option><option value="captain">Экзамен капитана</option></select><label for="attemptStatus">Результат</label><select id="attemptStatus"><option value="">Любой</option><option value="passed">Сдан</option><option value="failed">Не сдан</option></select></div>
+ <div class="attempts-controls"><label for="attemptExam">Экзамен</label><select id="attemptExam"><option value="">Все экзамены</option><option value="private">Электронный зачёт рядового</option><option value="captain">Экзамен капитана</option><option value="attestation">Повышение квалификации (аттестация)</option></select><label for="attemptStatus">Результат</label><select id="attemptStatus"><option value="">Любой</option><option value="passed">Сдан</option><option value="failed">Не сдан</option></select></div>
  <div id="attemptsList" class="attempts-list" aria-live="polite"><div class="empty">Загрузка...</div></div>
  <div class="attempts-pagination"><button type="button" class="btn sm ghost" id="attemptPrev" disabled>← Назад</button><span id="attemptPage">Страница 1</span><button type="button" class="btn sm ghost" id="attemptNext" disabled>Далее →</button></div>
 </section></section>
@@ -144,6 +159,7 @@ function readSharedSession(){return PoliceSession.get();}
 
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let attemptSession=null,chapterRules=[];
 let user=null,token=readSharedSession(),examList=[],activeExam=null,questions=[],answers={},position=0,nickname='',adminSlug='private',adminQuestionId=null,adminQuestions=[],optionDraft=[];
 const views=['landing','startView','takingView','resultView','manageView'];
 function show(id){views.forEach(k=>$(k).classList.toggle('hidden',k!==id));scrollTo({top:0,behavior:'smooth'});}
@@ -174,61 +190,147 @@ window.addEventListener('pageshow',()=>{if(readSharedSession()!==token)initAuth(
 window.addEventListener('storage',event=>{if(event.key===KEY||event.key===AUTH_EXPIRES)initAuth();});
 setInterval(()=>{if(token&&!readSharedSession()){token=null;user=null;refreshExamProfile();if(!$('manageView').classList.contains('hidden'))show('landing');}},60000);
 $('privacyBtn').onclick=()=>$('privacyDialog').showModal();$('closePrivacy').onclick=()=>$('privacyDialog').close();
-async function loadExams(){try{const r=await window.PolicePublicData.exams();examList=r.exams;for(const slug of ['private','captain']){const exam=examList.find(x=>x.slug===slug);$('count-'+slug).textContent=exam?`${exam.question_count} вопросов`:'Временно недоступен';} $('loadStatus').textContent='';}catch(e){$('loadStatus').textContent='Нет связи с сервером';toast(e.message);}}
-async function selectExam(slug){try{const data=await window.PolicePublicData.exam(slug);activeExam=data.exam;questions=data.questions||[];if(!questions.length){toast('Вопросы для этого экзамена пока не добавлены');return;}$('startTitle').textContent=activeExam.title;$('startDesc').textContent=`${questions.length} вопросов`;answers={};nickname='';position=0;$('playerNick').value='';show('startView');}catch(e){toast(e.message);}}
+async function loadExams(){
+ try{
+  const result=await PolicePublicData.exams();
+  examList=result.exams;
+  for(const slug of ['private','captain','attestation']){
+   const exam=examList.find(row=>row.slug===slug);
+   $('count-'+slug).textContent=exam?.ready?`${exam.question_count} вопросов · ${exam.chapters.length} глав`:
+     exam?`${exam.question_count} вопросов · готовится`:'Временно недоступен';
+  }
+  $('loadStatus').textContent='';
+ }catch(error){$('loadStatus').textContent='Нет связи с сервером';toast(error.message);}
+}
+function selectExam(slug){
+ activeExam=examList.find(row=>row.slug===slug);
+ if(!activeExam?.ready){toast('Этот экзамен откроется, когда будут заполнены все главы');return;}
+ $('startTitle').textContent=activeExam.title;
+ $('startDesc').textContent=`${activeExam.question_count} вопросов · ${activeExam.chapters.length} глав`;
+ $('playerNick').value='';
+ show('startView');
+}
 function isAnswered(q){const a=answers[q.id];return !!(a && (a.free_text?.trim()||a.choice_ids?.length));}
-function saveCurrent(){const q=questions[position],box=$('answerChoices');const free=box.querySelector('textarea[data-free]');const picked=[...box.querySelectorAll('input[data-choice]:checked')].map(x=>x.dataset.choice);
+function saveCurrent(){const q=questions[position],box=$('answerChoices');const free=box.querySelector('textarea[data-free]');if(q.rp_stage||q.rp_done){if(q.rp_stage)q.rpDraft=free?.value||'';return;}
+ const picked=[...box.querySelectorAll('input[data-choice]:checked')].map(x=>x.dataset.choice);
  const own=box.querySelector('input[data-custom]');const useFree=q.answer_mode==='text'||(own&&own.checked);
  answers[q.id]={choice_ids:useFree?[]:picked,free_text:useFree?(free?.value||'').trim():''};
 }
 function renderQuestion(){const q=questions[position];$('takingTitle').textContent=activeExam.title;$('testPlayer').textContent='Игровой ник: '+nickname;
  $('progressName').textContent=activeExam.title;$('progressCaption').textContent=q.answer_mode==='multiple'?'Выбери все правильные варианты':q.answer_mode==='text'?'Введи свободный ответ':'Выбери один правильный вариант';
- $('stepNum').textContent=`Вопрос ${position+1} из ${questions.length}`;$('progressFill').style.width=((position+1)/questions.length*100)+'%';
- $('questionTitle').textContent=q.title;$('questionDescription').textContent=q.description||'';
+ $('stepNum').textContent=`Глава ${q.chapter} · вопрос ${position+1} из ${questions.length}`;$('progressFill').style.width=((position+1)/questions.length*100)+'%';
+ $('questionTitle').textContent=q.title;$('questionDescription').textContent=q.rp_stage?.prompt||q.description||'';
  const a=answers[q.id]||{choice_ids:[],free_text:''},cho=a.choice_ids||[],hasFree=!!a.free_text;
- let html='';if(q.answer_mode!=='text'){
+ let html='';if(q.rp_stage||q.rp_done){
+  const previous=(q.rpTranscript||[]).map((entry,index)=>`<details class="exam-rp-step"><summary>Этап ${index+1} · твой ответ</summary>
+    <p>${esc(entry.prompt)}</p><div class="attempt-free">${esc(entry.answer)}</div></details>`).join('');
+  html=previous+(q.rp_done?'<p>Ответы на все этапы сохранены.</p>':`<div class="field">
+    <label for="rpAnswer">RP · этап ${q.rp_stage.index+1} из ${q.rp_stage.total}</label>
+    <textarea id="rpAnswer" data-free maxlength="1000" placeholder="Опиши действия сотрудника">${esc(q.rpDraft||'')}</textarea></div>`);
+ }else if(q.answer_mode!=='text'){
   const type=q.answer_mode==='multiple'?'checkbox':'radio';
   html=q.options.map(o=>`<label class="choice"><input type="${type}" name="answerChoice" data-choice="${esc(o.id)}" ${cho.includes(o.id)?'checked':''}><span>${esc(o.text)}</span></label>`).join('');
   if(q.allow_custom)html+=`<label class="choice"><input type="${type}" name="ownChoice" data-custom ${hasFree?'checked':''}><span>Свой ответ</span></label><div id="freeChoice" class="field ${hasFree?'':'hidden'}"><textarea data-free maxlength="1000" placeholder="Введите свой ответ">${esc(a.free_text)}</textarea></div>`;
  } else html=`<div class="field"><label>Твой ответ</label><textarea data-free maxlength="1000" placeholder="Напиши ответ здесь">${esc(a.free_text)}</textarea></div>`;
  $('answerChoices').innerHTML=html;
  const custom=$('answerChoices').querySelector('[data-custom]');if(custom){custom.onchange=()=>{const selected=custom.checked;$('freeChoice').classList.toggle('hidden',!selected);if(selected)$('answerChoices').querySelectorAll('[data-choice]').forEach(x=>x.checked=false);};$('answerChoices').querySelectorAll('[data-choice]').forEach(x=>x.onchange=()=>{custom.checked=false;$('freeChoice').classList.add('hidden');if(q.answer_mode==='single')$('answerChoices').querySelectorAll('[data-choice]').forEach(y=>{if(y!==x)y.checked=false});});}
- $('prevQ').disabled=position===0;$('nextQ').textContent=position===questions.length-1?'Завершить экзамен ✓':'Следующий вопрос →';
+ $('prevQ').disabled=position===0;$('nextQ').textContent=q.rp_stage?'Отправить ответ этапа →':position===questions.length-1?'Завершить экзамен ✓':'Следующий вопрос →';
  $('testNumbers').innerHTML=questions.map((x,i)=>`<button type="button" class="${i===position?'active':isAnswered(x)?'done':''}" data-jump="${i}" title="Вопрос ${i+1}">${i+1}</button>`).join('');
  $('testNumbers').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{saveCurrent();position=Number(b.dataset.jump);renderQuestion()});
 }
-async function nextQuestion(){saveCurrent();if(!isAnswered(questions[position])){toast('Сначала ответь на вопрос');return;}
+async function nextQuestion(){
+ saveCurrent();
+ const question=questions[position],button=$('nextQ');
+ if(question.rp_stage){
+  const answer=(question.rpDraft||'').trim();
+  if(!answer){toast('Сначала опиши свои действия');return;}
+  button.disabled=true;
+  try{
+   const result=await api(`/api/exams/${activeExam.slug}/step`,{method:'POST',
+    data:{session_id:attemptSession,question_id:question.id,index:question.rp_stage.index,answer}});
+   question.rpTranscript=[...(question.rpTranscript||[]),{prompt:question.rp_stage.prompt,answer}];
+   question.rp_stage=result.stage;
+   question.rpDraft='';
+   if(!result.stage){question.rp_done=true;answers[question.id]={free_text:'RP завершено'};}
+   if(questions[position]===question)renderQuestion();
+  }catch(error){toast(error.message);}
+  finally{button.disabled=false;}
+  return;
+ }
+ if(!isAnswered(question)){toast('Сначала ответь на вопрос');return;}
  if(position<questions.length-1){position++;renderQuestion();return;}
- if(questions.some(q=>!isAnswered(q))){toast('Необходимо ответить на все вопросы');const first=questions.findIndex(q=>!isAnswered(q));position=first;renderQuestion();return;}
- const button=$('nextQ');button.disabled=true;button.textContent='Отправка...';
- try{const r=await api(`/api/exams/${activeExam.slug}/submit`,{method:'POST',data:{nickname,answers}});const result=r.result;const passed=result.status==='passed';$('resultSymbol').textContent=passed?'🏅':'◇';$('resultTitle').textContent=passed?'Экзамен сдан!':'Экзамен не сдан';$('resultScore').textContent=`${result.score} из ${result.total} · ${Math.round(result.score/result.total*100)}%`;$('resultInfo').textContent=`Игровой ник: ${result.nickname}. Проходной балл: ${result.pass_percent}%. Результат сохранён в системе.`;show('resultView');}catch(e){toast(e.message)}finally{button.disabled=false;button.textContent='Завершить экзамен ✓';}}
-$('nickForm').addEventListener('submit',e=>{e.preventDefault();const value=$('playerNick').value.trim();if(!/^[A-Za-z0-9_]{3,32}$/.test(value)){toast('Укажи корректный игровой ник');return;}nickname=value;position=0;answers={};show('takingView');renderQuestion();});
+ if(questions.some(q=>!isAnswered(q))){
+  toast('Необходимо ответить на все вопросы');position=questions.findIndex(q=>!isAnswered(q));renderQuestion();return;
+ }
+ button.disabled=true;button.textContent='Отправка…';
+ try{
+  const {result}=await api(`/api/exams/${activeExam.slug}/submit`,{method:'POST',data:{session_id:attemptSession,answers}});
+  const passed=result.status==='passed',pending=result.status==='pending_review';
+  $('resultSymbol').textContent=passed?'🏅':'◇';
+  $('resultTitle').textContent=pending?'Экзамен на проверке':passed?'Экзамен сдан!':'Экзамен не сдан';
+  $('resultScore').textContent=pending?'Ожидает решения':`${result.score} из ${result.total} · ${Math.round(result.score/result.total*100)}%`;
+  $('resultInfo').textContent=pending?'Проверяющий оценит текстовые ответы и примет решение.':
+    `Игровой ник: ${result.nickname}. Проходной балл: ${result.pass_percent}%.`;
+  show('resultView');
+ }catch(error){toast(error.message);}
+ finally{button.disabled=false;button.textContent='Завершить экзамен ✓';}
+}
+$('nickForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('playerNick').value.trim(),button=e.target.querySelector('button[type="submit"]');
+ if(!/^[A-Za-z0-9_]{3,32}$/.test(name)){toast('Укажи корректный игровой ник');return;}
+ button.disabled=true;
+ try{
+  const result=await api(`/api/exams/${activeExam.slug}/start`,{method:'POST',data:{nickname:name}});
+  attemptSession=result.session_id;activeExam=result.exam;questions=result.questions;
+  nickname=name;position=0;answers={};show('takingView');renderQuestion();
+ }catch(error){toast(error.message);}
+ finally{button.disabled=false;}
+});
 $('prevQ').onclick=()=>{if(position>0){saveCurrent();position--;renderQuestion();}};$('nextQ').onclick=nextQuestion;
 $('backHome').onclick=()=>{loadExams();show('landing')};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>selectExam(b.dataset.open));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{show(b.dataset.back);loadExams();});
 $('manageBtn').onclick=()=>{if(!canViewResults()||!readSharedSession())return;show('manageView');switchAdminView('history');};
-function newDraft(){adminQuestionId=null;optionDraft=[{id:'a_'+Math.random().toString(36).slice(2,12),text:'',correct:true},{id:'b_'+Math.random().toString(36).slice(2,12),text:'',correct:false}];$('editEyebrow').textContent='Новый вопрос';$('qTitle').value='';$('qDesc').value='';$('qMode').value='single';$('qOrder').value=adminQuestions.length*10;$('allowCustom').checked=false;$('qAccepted').value='';$('deleteQuestion').classList.add('hidden');syncMode();renderOptions();renderAdminList();}
+function newDraft(){adminQuestionId=null;$('qRpSteps').value='';optionDraft=[{id:'a_'+Math.random().toString(36).slice(2,12),text:'',correct:true},{id:'b_'+Math.random().toString(36).slice(2,12),text:'',correct:false}];$('editEyebrow').textContent='Новый вопрос';$('qTitle').value='';$('qDesc').value='';$('qMode').value='single';$('qOrder').value=adminQuestions.length*10;$('allowCustom').checked=false;$('qAccepted').value='';$('deleteQuestion').classList.add('hidden');syncMode();renderOptions();renderAdminList();}
 function renderOptions(){ $('optionRows').innerHTML=optionDraft.map((o,i)=>`<div class="option-line" data-index="${i}"><input type="checkbox" title="Правильный ответ" ${o.correct?'checked':''} data-correct="${i}"><input type="text" maxlength="400" placeholder="Вариант ${i+1}" value="${esc(o.text)}" data-value="${i}"><button type="button" class="mini-remove" title="Удалить вариант" data-remove="${i}">×</button></div>`).join('');
  $('optionRows').querySelectorAll('[data-value]').forEach(x=>x.oninput=()=>optionDraft[Number(x.dataset.value)].text=x.value);
  $('optionRows').querySelectorAll('[data-correct]').forEach(x=>x.onchange=()=>{const i=Number(x.dataset.correct);if($('qMode').value==='single'&&x.checked)optionDraft.forEach((o,j)=>o.correct=j===i);else optionDraft[i].correct=x.checked;renderOptions()});
  $('optionRows').querySelectorAll('[data-remove]').forEach(x=>x.onclick=()=>{optionDraft.splice(Number(x.dataset.remove),1);renderOptions()});}
-function syncMode(){const text=$('qMode').value==='text';$('optionEditor').classList.toggle('hidden',text);$('acceptedSection').classList.toggle('hidden',!text&&!$('allowCustom').checked);if(text)$('allowCustom').checked=false;}
+function syncMode(){
+ const rp=chapterRules[Number($('qChapter').value)-1]?.rp===true;
+ $('rpFields').classList.toggle('hidden',!rp);$('qRpSteps').required=rp;
+ $('qMode').disabled=rp;if(rp)$('qMode').value='text';
+ const text=$('qMode').value==='text';$('optionEditor').classList.toggle('hidden',text);$('acceptedSection').classList.toggle('hidden',!text&&!$('allowCustom').checked);if(text)$('allowCustom').checked=false;}
 $('qMode').onchange=()=>{if($('qMode').value==='single'){let found=false;optionDraft.forEach(o=>{if(o.correct){if(found)o.correct=false;found=true;}});if(!found&&optionDraft[0])optionDraft[0].correct=true;}syncMode();renderOptions();};
-$('allowCustom').onchange=syncMode;
+$('allowCustom').onchange=syncMode;$('qChapter').onchange=syncMode;
 $('addOption').onclick=()=>{if(optionDraft.length>=12){toast('Максимум 12 вариантов');return;}optionDraft.push({id:'o_'+Math.random().toString(36).slice(2,14),text:'',correct:false});renderOptions();};
 $('addQuestion').onclick=newDraft;$('resetQuestion').onclick=newDraft;
 async function loadAdmin(slug){adminSlug=slug;document.querySelectorAll('[data-adminslug]').forEach(b=>b.classList.toggle('active',b.dataset.adminslug===slug));
- try{const r=await PolicePublicData.protectedRead('exam-editor',{exam_slug:slug});adminQuestions=r.questions||[];$('adminSubTitle').textContent=r.exam.title;$('examName').value=r.exam.title;$('examDesc').value=r.exam.description;$('examPass').value=r.exam.pass_percent;$('examActive').checked=r.exam.active;newDraft();}catch(e){toast(e.message)}}
+ try{const r=await PolicePublicData.protectedRead('exam-editor',{exam_slug:slug});if(adminSlug!==slug)return;
+ chapterRules=r.exam.chapters||[];
+ $('qChapter').replaceChildren(...chapterRules.map((rule,i)=>new Option(
+  `Глава ${i+1} · ${rule.count} · ${rule.rp?'RP, случайно':rule.random?'случайно':'постоянные'}`,String(i+1))));
+ adminQuestions=r.questions||[];$('adminSubTitle').textContent=r.exam.title;$('examName').value=r.exam.title;$('examDesc').value=r.exam.description;$('examPass').value=r.exam.pass_percent;$('examActive').checked=r.exam.active;newDraft();}catch(e){toast(e.message)}}
 document.querySelectorAll('[data-adminslug]').forEach(b=>b.onclick=()=>loadAdmin(b.dataset.adminslug));
-function renderAdminList(){if(!adminQuestions.length){$('adminQuestionList').innerHTML='<div class="empty">Вопросов пока нет. Нажми «Добавить вопрос».</div>';return;}$('adminQuestionList').innerHTML=adminQuestions.map((q,i)=>`<button type="button" class="${q.id===adminQuestionId?'active':''}" data-edit="${esc(q.id)}"><b>${i+1}. ${esc(q.title)}</b><small>${esc(q.description.slice(0,80))}</small></button>`).join('');$('adminQuestionList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editQuestion(b.dataset.edit));}
-function editQuestion(id){const q=adminQuestions.find(x=>x.id===id);if(!q)return;adminQuestionId=q.id;$('editEyebrow').textContent='Редактирование вопроса';$('qTitle').value=q.title;$('qDesc').value=q.description||'';$('qMode').value=q.answer_mode;$('qOrder').value=q.question_order;$('allowCustom').checked=q.allow_custom;$('qAccepted').value=(q.accepted_text||[]).join('\n');optionDraft=(q.options||[]).map(x=>({...x}));$('deleteQuestion').classList.remove('hidden');syncMode();renderOptions();renderAdminList();}
+function renderAdminList(){
+ const host=$('adminQuestionList');
+ host.innerHTML=chapterRules.map((rule,index)=>{
+  const rows=adminQuestions.filter(q=>q.chapter===index+1);
+  return `<h3 class="exam-chapter-label">Глава ${index+1} · ${rows.length} в банке / ${rule.count} в экзамене</h3>`+
+   rows.map((q,i)=>`<button type="button" class="${q.id===adminQuestionId?'active':''}" data-edit="${esc(q.id)}">
+    <b>${i+1}. ${esc(q.title)}</b></button>`).join('');
+ }).join('');
+ host.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>editQuestion(button.dataset.edit));
+}
+function editQuestion(id){const q=adminQuestions.find(x=>x.id===id);if(!q)return;adminQuestionId=q.id;$('qChapter').value=q.chapter||1;$('qRpSteps').value=(q.rp_steps||[]).join('\n');$('editEyebrow').textContent='Редактирование вопроса';$('qTitle').value=q.title;$('qDesc').value=q.description||'';$('qMode').value=q.answer_mode;$('qOrder').value=q.question_order;$('allowCustom').checked=q.allow_custom;$('qAccepted').value=(q.accepted_text||[]).join('\n');optionDraft=(q.options||[]).map(x=>({...x}));$('deleteQuestion').classList.remove('hidden');syncMode();renderOptions();renderAdminList();}
 $('saveExam').onclick=async()=>{try{await api('/api/exams/admin/'+adminSlug,{method:'PATCH',auth:true,data:{title:$('examName').value,description:$('examDesc').value,pass_percent:Number($('examPass').value),active:$('examActive').checked}});toast('Настройки экзамена сохранены');await loadAdmin(adminSlug);loadExams();}catch(e){toast(e.message)}};
 $('questionForm').onsubmit=async e=>{e.preventDefault();try{
  const mode=$('qMode').value;const opts=mode==='text'?[]:optionDraft.map(o=>({...o,text:o.text.trim()}));
- const payload={exam_slug:adminSlug,title:$('qTitle').value.trim(),description:$('qDesc').value.trim(),answer_mode:mode,allow_custom:$('allowCustom').checked,question_order:Number($('qOrder').value),options:opts,accepted_text:$('qAccepted').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
+ const chapter=Number($('qChapter').value);
+ const payload={exam_slug:adminSlug,chapter,rp_steps:chapterRules[chapter-1]?.rp?$('qRpSteps').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean):[],title:$('qTitle').value.trim(),description:$('qDesc').value.trim(),answer_mode:mode,allow_custom:$('allowCustom').checked,question_order:Number($('qOrder').value),options:opts,accepted_text:$('qAccepted').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
  if(mode!=='text'&&(opts.length<2||opts.some(o=>!o.text))){toast('Заполни минимум 2 варианта ответа');return;}
- if((mode==='text'||payload.allow_custom)&&!payload.accepted_text.length){toast('Укажи правильные свободные ответы');return;}
+
  const url=adminQuestionId?`/api/exams/admin/questions/${adminQuestionId}`:'/api/exams/admin/questions';
  await api(url,{method:adminQuestionId?'PATCH':'POST',auth:true,data:payload});toast('Вопрос сохранён');await loadAdmin(adminSlug);loadExams();
  }catch(err){toast(err.message)}};
@@ -252,7 +354,7 @@ $('attemptPrev').onclick=()=>{if(attemptOffset<ATTEMPT_PAGE_SIZE)return;attemptO
 $('attemptNext').onclick=()=>{if(!attemptHasNext)return;attemptOffset+=ATTEMPT_PAGE_SIZE;loadAttempts()};
 function attemptDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium',timeStyle:'short'}).format(d);}
 function attemptStatusName(status){return status==='passed'?'Сдан':status==='failed'?'Не сдан':'На проверке';}
-function examTitle(slug){return examList.find(x=>x.slug===slug)?.title||(slug==='captain'?'Экзамен капитана':'Электронный зачёт рядового');}
+function examTitle(slug){return examList.find(x=>x.slug===slug)?.title||(slug==='attestation'?'Повышение квалификации (аттестация)':slug==='captain'?'Экзамен капитана':'Электронный зачёт рядового');}
 async function loadAttempts(){
  const list=$('attemptsList');list.innerHTML='<div class="empty">Загрузка результатов...</div>';
  const params=new URLSearchParams({limit:String(ATTEMPT_PAGE_SIZE),offset:String(attemptOffset)});
@@ -275,6 +377,7 @@ function renderAttemptDetails(data){
  const a=data.attempt,rows=data.review||[];
  const note=data.snapshot_available?'':'<div class="attempt-warning">Это старая сдача до сохранения снимков ответов. Показано сравнение с текущей редакцией вопросов; она могла измениться после сдачи.</div>';
  const summary=`<div class="attempt-summary"><span>Игрок: <strong>${esc(a.nickname)}</strong></span><span>${esc(examTitle(a.exam_slug))}</span><span>${esc(attemptDate(a.submitted_at))}</span><span>${esc(attemptStatusName(a.status))}</span><span>Правильно: <strong>${a.score} из ${a.total}</strong></span></div>`;
+ const pending=a.status==='pending_review';
  const questions=rows.map((q,i)=>{
   let opts='';const picked=Array.isArray(q.selected_ids)?q.selected_ids:[];
   for(const o of q.options||[]){const sel=picked.includes(o.id),right=o.correct===true;
@@ -282,15 +385,36 @@ function renderAttemptDetails(data){
   }
   const free=q.free_text?`<p>Свой ответ:</p><div class="attempt-free">${esc(q.free_text)}</div>`:'';
   const accepted=(q.accepted_text||[]).length?`<p>Допустимые ответы: ${esc((q.accepted_text||[]).join(' · '))}</p>`:'';
-  const label=q.is_correct===true?'✓ Верно':q.is_correct===false?'✕ Неверно':'— Нет данных';
+  const stages=(q.stages||[]).map((stage,index)=>`<div class="exam-rp-step"><b>Этап ${index+1}</b><p>${esc(stage.prompt)}</p><div class="attempt-free">${esc(stage.answer)}</div></div>`).join('');
+  const marks=pending&&q.manual?`<label class="field">Оценка ответа<select name="${esc(q.question_id)}" required>
+    <option value="">Выбери оценку</option><option value="true">Верно</option><option value="false">Неверно</option></select></label>`:'';
+  const label=q.is_correct===true?'✓ Верно':q.is_correct===false?'✕ Неверно':q.manual?'На проверке':'— Нет данных';
   const style=q.is_correct===true?'correct':q.is_correct===false?'incorrect':'unknown';
-  return `<section class="attempt-question ${style}"><div class="attempt-question-head"><b>${i+1}. ${esc(q.title||'Вопрос удалён')}</b><span>${label}</span></div>${q.description?`<p>${esc(q.description)}</p>`:''}${opts}${free}${accepted}</section>`;
+  return `<section class="attempt-question ${style}"><div class="attempt-question-head"><b>${i+1}. ${esc(q.title||'Вопрос удалён')}</b><span>${label}</span></div>${q.description?`<p>${esc(q.description)}</p>`:''}${opts}${free}${stages}${accepted}${marks}</section>`;
  }).join('');
+ if(pending&&rows.some(row=>row.manual))return note+summary+`<form id="examManualReview">${questions}<div class="exam-manual-actions">
+  <button class="btn primary" type="submit" value="passed">Одобрить экзамен</button>
+  <button class="btn red" type="submit" value="failed">Отклонить экзамен</button></div></form>`;
  return note+summary+(questions||'<div class="empty">Подробности ответов для этой сдачи отсутствуют</div>');
 }
 async function openAttempt(id){
  const dlg=$('attemptDialog');$('attemptDetail').innerHTML='<div class="empty">Загрузка ответов...</div>';dlg.showModal();
- try{const data=await PolicePublicData.protectedRead('exam-attempt',{id});$('attemptDetail').innerHTML=renderAttemptDetails(data)}
+ try{
+  const data=await PolicePublicData.protectedRead('exam-attempt',{id});
+  $('attemptDetail').innerHTML=renderAttemptDetails(data);
+  const review=$('examManualReview');
+  if(review)review.onsubmit=async event=>{
+   event.preventDefault();
+   const submit=event.submitter;
+   const marks=Object.fromEntries([...new FormData(review)].map(([key,value])=>[key,value==='true']));
+   for(const button of review.querySelectorAll('button'))button.disabled=true;
+   try{
+    await api('/api/exams/admin/attempts/'+id,{method:'PATCH',auth:true,data:{status:submit.value,marks}});
+    dlg.close();toast('Результат сохранён');loadAttempts();
+   }catch(error){toast(error.message);}
+   finally{for(const button of review.querySelectorAll('button'))button.disabled=false;}
+  };
+ }
  catch(e){$('attemptDetail').innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
 }
 $('closeAttemptDialog').onclick=()=>$('attemptDialog').close();
