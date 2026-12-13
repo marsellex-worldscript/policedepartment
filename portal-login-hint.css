@@ -1,0 +1,11 @@
+.pd-login-hint {
+  margin: 4px 0 0;
+  padding: 9px 11px;
+  border: 1px solid #e66c8066;
+  border-radius: 9px;
+  background: #482333;
+  color: #ffe2e7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.pd-login-hint span { color: #ff9aab; margin-right: 4px; }

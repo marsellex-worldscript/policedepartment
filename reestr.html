@@ -430,6 +430,10 @@ header.top::before {
 }
 .records tbody tr:last-child td { border-bottom: 0; }
 .records tbody tr:hover td { background: #579ec024; }
+#recordDialog [hidden], #recordSaved:empty { display: none !important; }
+#recordSaved { color: #a5edd2; margin: 0; }
+.records tbody .paid-row td { background: #133b30; }
+.records tbody .paid-row:hover td { background: #194d3d; }
 .records tbody tr:hover td:first-child {
   box-shadow: inset 3px 0 #6bbcff;
 }
@@ -917,7 +921,7 @@ header.top .headright > #manageBtn {display:none!important}
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=punishment-authorship-1"></script>
+  <script src="public-data.js?v=portal-20261213"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=direct-20261128"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
@@ -1133,7 +1137,7 @@ header.top .headright > #manageBtn {display:none!important}
       </div>
       <div id="recordError" class="error" role="alert"></div>
       <div class="actions">
-        <button class="btn" data-close="recordDialog" type="button">Отмена</button>
+        <p id="recordSaved" role="status"></p><small id="recordEscHint">Esc — закрыть</small><button class="btn" data-close="recordDialog" type="button">Отмена</button>
         <button class="btn primary" id="recordSubmit" type="submit">Сохранить</button>
       </div>
     </form>
@@ -1267,6 +1271,8 @@ const canAdd = dept => !!state.user && (
 );
 
 const anyAdd = () => departments.some(canAdd);
+const canDelete = record => ['minister','admin','developer'].includes(state.user?.role) ||
+  (state.user?.role==='leader' && state.user.role_department===record.department);
 const canManage = record => !!state.user && record.status==='active' && state.manageable.has(record.id);
 
 const humanError = error =>
@@ -1344,6 +1350,7 @@ function setCounts(){
 }
 
 function filtered(){
+  const priority={active:0,cancelled:1,paid:2};
   return state.items.filter(x=>
     (state.dept==='ALL'||x.department===state.dept) &&
     (state.status==='all'||x.status===state.status) &&
@@ -1351,7 +1358,7 @@ function filtered(){
       [x.nickname,x.account_number,x.punishment_type,x.article,x.reason,x.issued_by,x.department,x.redemption_type]
       .some(v=>String(v??'').toLowerCase().includes(state.query))
     )
-  );
+  ).sort((a,b)=>priority[a.status]-priority[b.status]);
 }
 
 function punishmentClass(type){
@@ -1370,7 +1377,7 @@ function draw(){
   state.page = Math.min(state.page,maxPage-1);
   const start = state.page*state.pageSize;
   const shown = all.slice(start,start+state.pageSize);
-  const actions = anyAdd() || state.manageable.size>0;
+  const actions = anyAdd() || state.manageable.size>0 || shown.some(canDelete);
 
   $('actionHeader').classList.toggle('hidden',!actions);
 
@@ -1404,9 +1411,10 @@ function draw(){
           <button class="text-action pay" data-action="pay" data-id="${esc(x.id)}" type="button">Погасить</button>
           <button class="text-action cancel" data-action="cancel" data-id="${esc(x.id)}" type="button">Отмена</button>
         `:''}
+        ${canDelete(x)?`<button class="text-action cancel" data-action="delete" data-id="${esc(x.id)}" type="button">Удалить</button>`:''}
       </div></td>`:'';
 
-      return `<tr>
+      return `<tr class="${x.status==='paid'?'paid-row':''}">
         <td>${start+i+1}</td>
         <td><span class="name ${x.status!=='active'?'strike':''}">${esc(x.nickname)}</span></td>
         <td class="account">${esc(x.account_number)}</td>
@@ -1500,7 +1508,7 @@ document.querySelectorAll('[data-close]').forEach(b=>
   b.addEventListener('click',()=>modalClose(b.dataset.close))
 );
 document.querySelectorAll('dialog').forEach(d=>
-  d.addEventListener('click',e=>{if(e.target===d)d.close();})
+  d.addEventListener('click',e=>{if(e.target===d&&(d.id!=='recordDialog'||state.editing))d.close();})
 );
 
 $('logoutBtn').onclick = async()=>{
@@ -1615,7 +1623,11 @@ $('nextPage').onclick = ()=>{
 
 /* Создание и изменение */
 function fillRecord(record=null){
+  if($('recordSubmit').disabled)return;
   state.editing = record;
+  document.querySelectorAll('[data-close="recordDialog"]').forEach(button=>button.hidden=!record);
+  $('recordEscHint').hidden=Boolean(record);
+  $('recordSaved').textContent='';
   $('recordTitle').textContent = record?'Изменить наказание':'Добавить наказание';
   $('recordForm').reset();
   $('recordError').textContent = '';
@@ -1666,12 +1678,12 @@ $('tableBody').onclick = e=>{
   const button = e.target.closest('[data-action]');
   if(!button) return;
   const x = state.items.find(v=>v.id===button.dataset.id);
-  if(!x||!canManage(x)) return;
+  if(!x||(button.dataset.action==='delete'?!canDelete(x):!canManage(x))) return;
 
   state.action = {record:x,kind:button.dataset.action};
   $('actionError').textContent = '';
   const paying = state.action.kind==='pay';
-  $('actionTitle').textContent = paying?'Погасить наказание':'Отменить наказание';
+  $('actionTitle').textContent = paying?'Погасить наказание':state.action.kind==='delete'?'Удалить наказание':'Отменить наказание';
   $('actionText').textContent = x.nickname+' · '+x.department+' · '+x.punishment_type;
   $('payExtras').classList.toggle('hidden',!paying);
 
@@ -1703,6 +1715,7 @@ $('recordForm').onsubmit = async e=>{
     return;
   }
 
+  $('recordSaved').textContent='';
   const button = $('recordSubmit');
   button.disabled = true;
   $('recordError').textContent = '';
@@ -1728,8 +1741,14 @@ $('recordForm').onsubmit = async e=>{
       });
     }
 
-    modalClose('recordDialog');
-    notify(x?'Сохранено':'Наказание добавлено');
+    if(x){modalClose('recordDialog');notify('Сохранено');}
+    else if($('recordDialog').open){
+      const department=$('formDept').value;
+      form.reset();
+      $('formDept').value=department;
+      $('rWork').value='none';
+      $('recordSaved').textContent='Наказание добавлено';
+    }else notify('Наказание добавлено');
     await load();
   } catch(error){
     $('recordError').textContent = humanError(error);
@@ -1770,13 +1789,13 @@ $('actionSubmit').onclick = async()=>{
 
   try {
     await api('/api/punishments/'+encodeURIComponent(action.record.id),{
-      method:'PATCH',
+      method:action.kind==='delete'?'DELETE':'PATCH',
       auth:true,
-      body:payload
+      body:action.kind==='delete'?{expected_version:action.record.version}:payload
     });
 
     modalClose('actionDialog');
-    notify(action.kind==='pay'?'Наказание погашено':'Наказание отменено');
+    notify(action.kind==='pay'?'Наказание погашено':action.kind==='delete'?'Наказание удалено':'Наказание отменено');
     await load();
   } catch(error){
     $('actionError').textContent = humanError(error);

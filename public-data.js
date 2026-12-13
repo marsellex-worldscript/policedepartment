@@ -21,7 +21,7 @@
     chiefTerms: url('pd_chief_term_snapshot',{select:'entries,updated_at',id:'eq.1'}),
     thefts: url('pd_theft_snapshot', {select: 'payload', id: 'eq.1'}),
     exams: url('rpc/pd_public_exams'),
-    registry: url('pd_punishments', {select: registryColumns, order: 'issued_at.desc', limit: 100, offset: 0}),
+    registry: url('pd_punishments', {select: registryColumns, order: 'status.asc,issued_at.desc,id.desc', limit: 100, offset: 0}),
     prizes: url('pd_range_prizes', {
       select: 'id,name,tier,hp,armor,image_url,icon,is_enabled,sort_order',
       is_enabled: 'eq.true', order: 'sort_order.asc', limit: 100
@@ -85,6 +85,11 @@
 
   window.PolicePublicData = Object.freeze({
     admin,
+    async roleDirectory(offset = 0) {
+      const data = await callRpc('pd_role_directory',{p_token:requireSession(),p_offset:offset});
+      return {...data,items:data.items.map(avatarItem)};
+    },
+    activityAvatars: names => callRpc('pd_activity_avatars',{p_names:names}),
     session: token => admin('me',undefined,token),
     login: (login,password) => callRpc('pd_portal_login',{p_login:login,p_password:password}),
     logout: token => callRpc('ws_profile_logout',{p_session_token:requireSession(token)}),

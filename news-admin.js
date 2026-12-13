@@ -6,6 +6,7 @@
   const fieldset = editor.querySelector('fieldset');
   const save = editor.querySelector('[type=submit]');
   const remove = document.getElementById('newsDelete');
+  let canDelete = false;
   const list = document.getElementById('newsAdminList');
   const preview = document.getElementById('newsImagePreview');
   const imageError = document.getElementById('newsImageError');
@@ -126,7 +127,7 @@
     fields.category_color.value = post?.category_color || '#155795';
     fields.mirror_to_vk.checked = post?.mirror_to_vk === true;
     save.textContent = post ? 'Сохранить' : 'Опубликовать';
-    remove.hidden = !post;
+    remove.hidden = !post || !canDelete;
     updatePreview();
     for (const button of list.children) {
       button.setAttribute('aria-pressed', String(button.dataset.post === post?.id));
@@ -303,7 +304,9 @@
   });
 
   window.PoliceNewsAdmin = Object.freeze({
-    init(send) {
+    init(send, role) {
+      canDelete = ['admin', 'developer'].includes(role);
+      remove.hidden = !selected || !canDelete;
       if (!request) showPost(null);
       request = send;
       if (!loaded && !busy) load(0);

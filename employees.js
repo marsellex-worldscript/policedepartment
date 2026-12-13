@@ -15,8 +15,25 @@ const fmt=new Intl.NumberFormat('ru-RU');
 const money=value=>value===null||value===undefined?'Не указана':'$'+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(value);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>new Date(value).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-function defaultAvatar(p){let hash=0;for(const char of String(p.login||p.nickname).toLowerCase())hash=(Math.imul(hash,31)+char.charCodeAt(0))>>>0;return 'employees_assets/avatars/cop-'+String(hash%10+1).padStart(2,'0')+'.webp';}
-function avatar(p,css=''){const fallback=defaultAvatar(p);let src=fallback;try{const u=new URL(p.avatar_url);if(u.protocol==='https:'&&u.hostname.endsWith('.supabase.co'))src=u.href;}catch{}return `<img class="${css}" src="${escape(src)}" data-fallback="${fallback}" alt="" decoding="async">`;}
+const fallback='employees_assets/blank-avatar.png';
+const profileAvatars=new Map();
+const profileKey=nickname=>String(nickname??'').trim().toLowerCase().replace(/[\s_]+/g,'_');
+function avatar(p,css=''){
+ const src=profileAvatars.get(profileKey(p.nickname))||fallback;
+ return `<img class="${css}" src="${escape(src)}" data-fallback="${fallback}" alt="" decoding="async">`;
+}
+async function loadAvatars(){
+ const ranked=Object.values(live?.periods||{}).flatMap(period=>period.items||[]);
+ const names=[...new Set([...people.map(([name])=>name),...ranked.map(p=>p.nickname)].filter(Boolean))];
+ for(let offset=0;offset<names.length;offset+=200){
+  const batch=names.slice(offset,offset+200);
+  try{
+   const avatars=await PolicePublicData.activityAvatars(batch);
+   batch.forEach(name=>profileAvatars.delete(profileKey(name)));
+   for(const avatar of avatars)profileAvatars.set(avatar.nickname,avatar.avatar_url);
+  }catch(error){console.warn('[Police] Activity avatars:',error.message);}
+ }
+}
 function identity(p){return `<span class="employee-identity">${avatar(p,'table-avatar')}<span><b>${escape(p.nickname)}</b>${p.login?`<small>@${escape(p.login)}</small>`:''}</span></span>`;}
 document.addEventListener('error',e=>{const image=e.target;if(image instanceof HTMLImageElement&&image.dataset.fallback&&image.getAttribute('src')!==image.dataset.fallback)image.src=image.dataset.fallback;},true);
 $('categories').innerHTML=categories.map((c,i)=>`<button type="button" data-category="${i}" aria-pressed="${i===0}"><img src="png_police_site/${c.icon}.png" alt=""><span>${c.label}</span></button>`).join('');
@@ -63,7 +80,7 @@ async function loadThefts(){
   if(data?.ok!==true||!Number.isFinite(Date.parse(data.updated_at))||!['day','week','month'].every(p=>Array.isArray(data.periods?.[p]?.items)))throw Error('Рейтинг пока недоступен');
   live=data;
  }catch(error){loadError=(live?'Показаны ранее загруженные данные. ':'')+'Не удалось обновить рейтинг. Нажмите «Обновить».';console.warn('[Police] Theft leaderboard:',error.message)}
- finally{loading=false;render()}
+ finally{loading=false;render();await loadAvatars();render();}
 }
 $('categories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){selected=Number(b.dataset.category);render();if(selected===0&&!live)void loadThefts();}});
 $('department').addEventListener('change',render);

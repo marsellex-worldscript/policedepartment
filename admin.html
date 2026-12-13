@@ -274,7 +274,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=registration-approval-1"></script>
+  <script src="public-data.js?v=portal-20261213"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -285,6 +285,7 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="page-titles.css?v=2">
 <link rel="stylesheet" href="battle-pass-task-card.css?v=1">
 <link rel="stylesheet" href="battle-pass-admin.css?v=1">
+<link rel="stylesheet" href="portal-login-hint.css?v=1">
 </head>
 <body class="pd-admin-only">
 <div class="pd-admin-ambience pd-ambient-dots" aria-hidden="true"></div>
@@ -758,7 +759,7 @@ header.header a.brand.pd-unified-brand strong{
     <div class="pd-admin-card pd-roles-search-card">
       <div class="pd-admin-card-head"><h3>Поиск сотрудника</h3></div>
       <p class="pd-roles-hint">Найди пользователя по логину World Script. Доступные роли зависят от твоих полномочий.</p>
-      <div class="pd-roles-searchbox"><input id="pdRoleSearch" type="search" placeholder="Введи логин сотрудника" maxlength="32" autocomplete="off"><button id="pdRolesFind" class="pd-admin-btn pd-admin-primary" type="button">Найти</button></div>
+      <div class="pd-roles-searchbox"><input id="pdRoleSearch" type="search" placeholder="Логин или ник сотрудника" maxlength="64" autocomplete="off"><button id="pdRolesFind" class="pd-admin-btn pd-admin-primary" type="button">Найти</button></div>
       <div id="pdRolesResults" class="pd-roles-results" aria-live="polite"></div>
     </div>
     <div class="pd-admin-card pd-roles-edit-card">
@@ -799,7 +800,7 @@ header.header a.brand.pd-unified-brand strong{
 
 </div></main>
 <footer class="footer"><div class="shell footer-inner"><div class="footer-brand"><img src="png_police_site/police_badge.png" alt="" width="40" height="40"><span><strong>ПОЛИЦИЯ ПЛАТИНУМА</strong><small>Absolute Role Play · Platinum</small></span></div><nav class="footer-links" aria-label="Контакты"><a href="https://vk.com/marsellex" target="_blank" rel="noopener noreferrer">VK</a><a href="https://t.me/marsellex1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://vk.com/absroleplay1script" target="_blank" rel="noopener noreferrer">World Script</a><a href="https://vk.com/police_absone" target="_blank" rel="noopener noreferrer">Police Platinum</a><a href="https://vk.com/melanie_hanter" target="_blank" rel="noopener noreferrer">Ответственная за полицию</a></nav><div class="copyright">© marsellex<br>С 2024 по настоящее время</div></div></footer>
-<dialog id="pdLoginDialog" class="pd-login-dialog"><form id="pdLoginForm" method="dialog"><div class="pd-login-heading"><span>POLICE DEPARTMENT</span><button type="button" id="pdLoginClose" aria-label="Закрыть">×</button></div><h2>Вход в профиль</h2><label for="pdLoginName">Логин World Script</label><input id="pdLoginName" autocomplete="username" required maxlength="32" placeholder="Логин"><label for="pdLoginPassword">Пароль</label><input id="pdLoginPassword" type="password" autocomplete="current-password" required placeholder="Пароль"><p id="pdLoginError" role="alert" class="pd-login-error"></p><button type="submit" class="pd-submit-login">Войти</button><div class="pd-login-bottom"><a href="entrance.html#register">Регистрация</a><a href="entrance.html">Открыть кабинет</a></div></form></dialog>
+<dialog id="pdLoginDialog" class="pd-login-dialog"><form id="pdLoginForm" method="dialog"><div class="pd-login-heading"><span>POLICE DEPARTMENT</span><button type="button" id="pdLoginClose" aria-label="Закрыть">×</button></div><h2>Вход в профиль</h2><label for="pdLoginName">Логин World Script</label><input id="pdLoginName" autocomplete="username" required maxlength="32" placeholder="Логин"><label for="pdLoginPassword">Пароль</label><input id="pdLoginPassword" type="password" autocomplete="current-password" required placeholder="Пароль"><p id="pdLoginError" role="alert" class="pd-login-error"></p><button type="submit" class="pd-submit-login">Войти</button><div class="pd-login-bottom"><a href="entrance.html#register">Регистрация</a><a href="entrance.html">Открыть кабинет</a></div><p class="pd-login-hint"><span aria-hidden="true">✦</span> Можете использовать свой аккаунт из Police Script, введя его логин и пароль здесь.</p></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Поиск по порталу"><div class="search-modal"><input id="globalSearch" placeholder="Найти раздел или материал..." autocomplete="off" aria-label="Поиск по сайту"><div class="search-results" id="searchResults"></div><button class="close-search" id="closeSearch">Закрыть · Esc</button></div></div>
 <script>
@@ -926,7 +927,7 @@ restore();
 })();
 </script>
 
-<script src="role-manager.js?v=admin-parity-1"></script>
+<script src="role-manager.js?v=directory-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="battle-pass-task-card.js?v=1"></script>
 <script src="battle-pass-admin.js?v=task-controls-1"></script>
@@ -935,7 +936,7 @@ restore();
 <script src="handbook-admin.js?v=binder-guide-20261201"></script>
 <script src="personnel-files.js?v=20261130"></script>
 <script src="news-cover.js?v=20261130"></script>
-<script src="news-admin.js?v=buffer-20261130"></script>
+<script src="news-admin.js?v=minister-1"></script>
 <script src="home-binder.js?v=guide-20261201"></script>
 <script src="bonus-client.js?v=catalog-20261201"></script>
 <script src="bonus-admin.js?v=catalog-20261201"></script>
@@ -982,7 +983,7 @@ async function openAdmin(){
    document.querySelectorAll('[data-pd-tab]').forEach(button=>{
      const tab=button.dataset.pdTab;
      button.classList.toggle('hidden',adminUser.role==='leader'?tab!=='quests':
-       adminUser.role==='minister'&&!['roles','quests','handbook','leadership','binder'].includes(tab));
+       adminUser.role==='minister'&&!['roles','quests','handbook','leadership','binder','news'].includes(tab));
    });
    $('pdChiefCollector').hidden=!['admin','developer'].includes(adminUser.role);
    setTab(linkedTab());
@@ -1227,7 +1228,7 @@ $('pdChiefCollectorKey').onclick=async()=>{
 };
 function setTab(tab){
  if(adminUser?.role==='leader')tab='quests';
- if(adminUser?.role==='minister'&&!['roles','quests','handbook','leadership','binder'].includes(tab))tab='quests';
+ if(adminUser?.role==='minister'&&!['roles','quests','handbook','leadership','binder','news'].includes(tab))tab='quests';
  if(!adminTabs.includes(tab))return;
  currentTab=tab;
  document.querySelectorAll('[data-pd-tab]').forEach(b=>{
@@ -1266,7 +1267,7 @@ function setTab(tab){
    window.PoliceBinderAdmin?.init(req,adminUser?.role);
    window.PoliceBinderGuideAdmin?.init(req);
  }
- if(tab==='news')window.PoliceNewsAdmin?.init(req);
+ if(tab==='news')window.PoliceNewsAdmin?.init(req,adminUser?.role);
  if(tab==='site-versions')window.PoliceSiteVersionsAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
  if(tab==='battle-pass')window.PoliceBattlePassAdmin?.init(req);
