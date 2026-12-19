@@ -17,7 +17,7 @@ const me=()=>state.boot?.me||{},canApply=()=>['senior','leader'].includes(me().r
 const announce=(message,bad=false)=>{const n=$('notice');n.textContent=message||'';n.classList.toggle('error',bad)};
 const niceDate=v=>{if(!v)return '—';const raw=String(v).trim();return /^\d{4}-\d{2}-\d{2}/.test(raw)?raw.slice(0,10).split('-').reverse().join('.'):raw;};
 const price=x=>Number(x.points_min)===Number(x.points_max)?fmt(x.points_min):fmt(x.points_min)+'–'+fmt(x.points_max);
-const views=['shop','chiefs','seniors','senior-exchange','chief-work','leader-exchange','balance-audit','jobs','requests','rules'];
+const views=['shop','chiefs','seniors','senior-exchange','chief-work','leader-exchange','balance-audit','jobs','requests'];
 const workspace=PoliceQuestWorkspace({me,auth,announce,h,fmt,niceDate,canApply});
 const managementViews=['chief-work','leader-exchange','balance-audit'];
 const canManageChiefs=()=>me().permissions==='all';
@@ -60,7 +60,7 @@ async function loadBalanceAudit(offset=0){
 }
 
 function renderRules(){
- $('rulesContent').innerHTML=window.PoliceQuestGuide.sections.map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('');
+ $('rulesContent').innerHTML=window.PoliceQuestGuide.sections.filter(section=>section.title==='Правила и отчётность').map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('');
 }
 async function loadPublicJobs(){
  if(state.publicJobs){renderJobs();return;}

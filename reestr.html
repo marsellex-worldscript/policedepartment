@@ -921,9 +921,9 @@ header.top .headright > #manageBtn {display:none!important}
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=quest-audit-1"></script>
+  <script src="public-data.js?v=portal-versions-1"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=multiple-roles-1"></script>
+  <script src="role-ui.js?v=portal-versions-1"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
 </head>
 <body>
@@ -1121,19 +1121,20 @@ header.top .headright > #manageBtn {display:none!important}
           <label for="rProofLabel">Слово на ссылке</label>
           <input id="rProofLabel" name="redemption_proof_label" maxlength="100" placeholder="Например, Оплачено">
         </div>
-        <details class="details">
-          <summary>Дополнительно</summary>
-          <div class="fields">
-            <div class="field full">
-              <label for="rReason">Примечание</label>
-              <textarea id="rReason" name="reason" maxlength="2000" placeholder="Необязательно"></textarea>
-            </div>
-            <div class="field full">
-              <label for="rEvidence">Доказательства нарушения</label>
-              <input id="rEvidence" name="evidence_url" type="url" maxlength="2000" placeholder="https://...">
-            </div>
-          </div>
-        </details>
+        <div class="field full">
+          <label for="rEvidence">Доказательства нарушения</label>
+          <input id="rEvidence" name="evidence_url" type="url" maxlength="2000" placeholder="https://..." aria-describedby="rEvidenceHint">
+          <small id="rEvidenceHint">Ссылка на нарушение игрока или жалобу.</small>
+        </div>
+        <div class="field full">
+          <label for="rReport">Доклад</label>
+          <input id="rReport" name="report_url" type="url" maxlength="2000" placeholder="https://..." aria-describedby="rReportHint">
+          <small id="rReportHint">Ссылка на доклад о выдаче наказания в игре. Необязательно.</small>
+        </div>
+        <div class="field full">
+          <label for="rReason">Примечание</label>
+          <textarea id="rReason" name="reason" maxlength="2000" placeholder="Необязательно"></textarea>
+        </div>
       </div>
       <div id="recordError" class="error" role="alert"></div>
       <div class="actions">
@@ -1222,6 +1223,7 @@ const statuses = {
 };
 const state = {
   manageable: new Set(),
+  reports: new Map(),
   token:PoliceSession.get(),
   user:null,
   items:[],
@@ -1388,12 +1390,14 @@ function draw(){
     $('tableBody').innerHTML = shown.map((x,i)=>{
       const write = canManage(x);
       const violation = safeLink(x.evidence_url);
+      const report = safeLink(state.reports.get(x.id));
       const paid = safeLink(x.redemption_proof_url);
 
       const evidence = `<div class="proof-links">
         ${violation?`<a class="proof" href="${esc(violation)}" target="_blank" rel="noopener noreferrer">Нарушение ↗</a>`:''}
+        ${report?`<a class="proof" href="${esc(report)}" target="_blank" rel="noopener noreferrer">Доклад ↗</a>`:''}
         ${paid?`<a class="proof" href="${esc(paid)}" target="_blank" rel="noopener noreferrer">${esc(x.redemption_proof_label||'Погашено')} ↗</a>`:''}
-        ${!violation&&!paid?'—':''}
+        ${!violation&&!report&&!paid?'—':''}
       </div>`;
 
       const controls = actions?`<td><div class="actions-list">
@@ -1460,9 +1464,10 @@ async function loadPermissions(){
     const response = await PolicePublicData.punishmentPermissions(token);
     if(revision===loadPermissions.revision && token===state.token)
       state.manageable = new Set(response.items);
+      state.reports = new Map(Object.entries(response.reports||{}));
   } catch(error) {
     if(revision!==loadPermissions.revision || token!==state.token) return;
-    state.manageable.clear();
+    state.manageable.clear();state.reports.clear();
     if(error.status!==401) notify('Не удалось проверить права на изменение записей.',true);
   }
   draw();
@@ -1525,7 +1530,7 @@ $('logoutBtn').onclick = async()=>{
     PoliceSession.clear();
     state.token = null;
     state.user = null;
-    state.manageable.clear();
+    state.manageable.clear();state.reports.clear();
     updateAuth();
     notify('Вы вышли');
   }
@@ -1653,11 +1658,11 @@ function fillRecord(record=null){
   if(record){
     for(const key of [
       'nickname','account_number','punishment_type','article','reason',
-      'evidence_url','redemption_type','redemption_proof_url','redemption_proof_label'
+      'evidence_url','report_url','redemption_type','redemption_proof_url','redemption_proof_label'
     ]){
       const field = form.elements[key];
       if(!field) continue;
-      const value = record[key]??'';
+      const value = (key==='report_url'?state.reports.get(record.id):record[key])??'';
 
       if(key==='punishment_type'&&![...field.options].some(o=>o.value===value)){
         field.add(new Option(value,value));
@@ -1717,7 +1722,7 @@ $('recordForm').onsubmit = async e=>{
     return;
   }
 
-  if(values.evidence_url&&!safeLink(values.evidence_url)){
+  if(['evidence_url','report_url'].some(key=>values[key]&&!safeLink(values[key]))){
     $('recordError').textContent = 'Укажи корректную ссылку';
     return;
   }
@@ -1731,6 +1736,7 @@ $('recordForm').onsubmit = async e=>{
     values.redemption_proof_url = values.redemption_proof_url?.trim()||null;
     values.redemption_proof_label = values.redemption_proof_label?.trim()||null;
     values.evidence_url = values.evidence_url?.trim()||null;
+    values.report_url = values.report_url?.trim()||null;
 
     const x = state.editing;
     if(x){
@@ -1830,7 +1836,7 @@ async function restoreUser(){
     const data = await PolicePublicData.session(state.token);
     state.user = data.user;restoreUser.failures=0;
    } catch(e) {
-     if(e.status===401){PoliceSession.clear();state.token=null;state.user=null;state.manageable.clear();}
+     if(e.status===401){PoliceSession.clear();state.token=null;state.user=null;state.manageable.clear();state.reports.clear();}
      else {restoreUser.failures=(restoreUser.failures||0)+1;if(restoreUser.failures<=3)setTimeout(()=>{if(state.token&&!state.user)restoreUser();},2500*restoreUser.failures);}
    }
 

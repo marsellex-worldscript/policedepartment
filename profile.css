@@ -83,3 +83,9 @@
   background: linear-gradient(135deg,#07132294,#071322d4), url("quests_assets/command-room.webp") center / cover no-repeat;
   filter: blur(9px);
 }
+
+#personalNickname + [data-police-role-badges]{margin:7px 0}
+#personalNickname + [data-police-role-badges] .pd-role-image{height:29px;max-width:200px}
+#personalNickname + [data-police-role-badges] .pd-role-chip{font-size:13px}
+#personalDetails,#personalPassword{display:grid;gap:12px}
+#personalDetails select{width:100%;padding:10px;border:1px solid #416187;border-radius:8px;color:#eaf4ff;background:#10283c;font:inherit}

@@ -37,6 +37,75 @@
   const formatting = PoliceRichText.bind(toolbar,description,{
     markDirty(){},message(text){status.textContent=text;},escapeTarget:()=>save
   });
+  const imageTools=document.createElement('div');
+  imageTools.className='news-inline-tools';
+  imageTools.innerHTML=`<button type="button" class="pd-admin-btn" data-inline-pick>Вставить фото в текст</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden><label hidden>Ширина фото (% текста) <input type="number" min="10" max="100" step="1" value="100"></label>`;
+  description.before(imageTools);
+  const inlineFile=imageTools.querySelector('input[type=file]');
+  const inlineWidth=imageTools.querySelector('input[type=number]');
+  let selectedImage;
+  let savedImageRange;
+  function insertionPoint(){
+    const selection=window.getSelection();
+    if(selection?.rangeCount&&description.contains(selection.getRangeAt(0).commonAncestorContainer))
+      return selection.getRangeAt(0).cloneRange();
+    const range=document.createRange();
+    range.selectNodeContents(description);
+    range.collapse(false);
+    return range;
+  }
+  imageTools.querySelector('button').onclick=()=>{
+    savedImageRange=insertionPoint();
+    inlineFile.click();
+  };
+  inlineFile.onchange=()=>{
+    const file=inlineFile.files[0];
+    inlineFile.value='';
+    if(file)insertPhoto(file,savedImageRange);
+  };
+  description.addEventListener('paste',event=>{
+    const file=Array.from(event.clipboardData?.items||[]).find(item=>item.kind==='file'&&item.type.startsWith('image/'))?.getAsFile();
+    if(!file)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    insertPhoto(file,insertionPoint());
+  },true);
+  description.addEventListener('click',event=>{
+    selectedImage=event.target instanceof HTMLImageElement?event.target:null;
+    inlineWidth.parentElement.hidden=!selectedImage;
+    if(selectedImage)inlineWidth.value=parseFloat(selectedImage.style.width)||100;
+  });
+  inlineWidth.oninput=()=>{
+    if(!selectedImage||!inlineWidth.validity.valid||!inlineWidth.value)return;
+    selectedImage.removeAttribute('width');
+    selectedImage.removeAttribute('height');
+    selectedImage.style.width=inlineWidth.value+'%';
+    selectedImage.style.height='auto';
+  };
+  async function insertPhoto(file,range){
+    if(busy||!request)return;
+    setBusy(true);
+    status.textContent='Загрузка фото…';
+    try{
+      const result=await request(path+'/image','POST',{base64:await PoliceNewsCover(file)});
+      const url=new URL(result.image_url);
+      if(url.protocol!=='https:')throw Error('Не удалось получить ссылку');
+      const image=document.createElement('img');
+      image.src=url.href;
+      image.alt='';
+      image.style.width='100%';
+      image.style.height='auto';
+      range.deleteContents();
+      range.insertNode(image);
+      range.setStartAfter(image);
+      range.collapse(true);
+      selectedImage=image;
+      inlineWidth.parentElement.hidden=false;
+      inlineWidth.value=100;
+      status.textContent='Фото вставлено';
+    }catch(error){status.textContent=error.message;}
+    finally{setBusy(false);}
+  }
   let request;
   let posts = [];
   let images = [];
@@ -138,6 +207,7 @@
     selected = post;
     if (!post) newId = crypto.randomUUID();
     editor.reset();
+    selectedImage=null;inlineWidth.parentElement.hidden=true;
     formatting.reset();
     if(post?.body_html)description.innerHTML=post.body_html;
     else description.textContent=post?.body||'';

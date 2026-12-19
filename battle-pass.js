@@ -9,7 +9,8 @@
   const root = 'https://police-api-b2y4.onrender.com/api/portal/battle-pass/';
   const signIn = '<a class="button" href="index.html">На сайт полиции</a>';
   const escape = value => String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const money = value => number.format(value)+' монет';
+  const tokenQuantity = new Intl.PluralRules('ru-RU');
+  const money = value => number.format(value)+' '+({one:'жетон',few:'жетона',many:'жетонов',other:'жетона'}[tokenQuantity.select(value)]);
   const empty = message => `<p class="empty">${escape(message)}</p>`;
   const token = () => window.PoliceSession?.get();
   const statusText = {pending:'На проверке',approved:'Выполнено',rejected:'Отклонено',available:'Доступно',done:'Получено',locked:'Закрыто',premium:'Премиум'};

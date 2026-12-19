@@ -85,6 +85,7 @@
 
   window.PolicePublicData = Object.freeze({
     admin,
+    suggestions: before => callRpc('pd_portal_suggestions_read',{p_token:requireSession(),p_before:before||null}),
     registryAuthorNames: logins => callRpc('pd_registry_author_names',{p_logins:logins}),
     questBalanceAudit: offset => callRpc('pd_quest_balance_audit',{p_token:requireSession(),p_offset:offset}),
     async roleDirectory(offset = 0) {

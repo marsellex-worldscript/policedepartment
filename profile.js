@@ -13,7 +13,7 @@
   const signIn = get('personalSignIn');
   const more = get('personalMore');
   const settingsStatus = get('personalSettingsStatus');
-  const vkForm = get('personalVk');
+  const detailsForm = get('personalDetails');
   const passwordForm = get('personalPassword');
   const secret = get('personalNewPassword');
   const password = secret.querySelector('input');
@@ -48,19 +48,21 @@
 
   function showView() {
     const personal = location.hash === '#settings-data';
-    const settings = personal || location.hash === '#settings';
+    const security = location.hash === '#settings-security';
+    const settings = personal || security || location.hash === '#settings';
     get('personalOverview').hidden = settings;
     get('personalSettingsNav').hidden = !settings;
-    get('personalRewards').hidden = personal;
+    get('personalRewards').hidden = personal || security;
     get('personalData').hidden = !personal;
+    get('personalSecurity').hidden = !security;
     for (const link of document.querySelectorAll('.personal-nav a, .personal-settings-nav a')) {
       const current = link.hash === (location.hash || '#profile') ||
-        (personal && link.hash === '#settings' && link.closest('.personal-nav'));
+        ((personal || security) && link.hash === '#settings' && link.closest('.personal-nav'));
       if (current) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
     settingsStatus.textContent = '';
-    if (!personal) clearPassword();
+    if (!security) clearPassword();
   }
 
   function setAvatar(image,url) {
@@ -76,7 +78,9 @@
     get('personalLogin').textContent = '@' + profile.login;
     get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
     get('personalJoined').textContent = 'Дата регистрации · ' + showDate(profile.created_at);
-    vkForm.elements.vk_url.value = profile.vk_url || '';
+    for(const key of ['account_number','department','bank_account','vk_url','discord','forum_url']){
+      detailsForm.elements[key].value=profile[key]||'';
+    }
     get('personalRewardTotal').textContent = 'Подтверждённые награды · ' + virts(reward_total);
     const stats = get('personalStats');
     stats.replaceChildren(...metrics.map(([key,label]) => {
@@ -93,7 +97,7 @@
       clearPassword();
       avatarStatus.textContent = '';
       window.PoliceBonusProfile?.load();
-      vkForm.reset();
+      detailsForm.reset();
       content.hidden = true;
       status.textContent = 'Загрузка профиля…';
       offset = 0;
@@ -139,13 +143,13 @@
     }
   }
 
-  vkForm.addEventListener('submit',async event => {
+  detailsForm.addEventListener('submit',async event => {
     event.preventDefault();
     const button = event.submitter;
     button.disabled = true;
     try {
-      await PoliceProfile.send('vk','PUT',{vk_url:vkForm.elements.vk_url.value});
-      settingsStatus.textContent = 'Привязка VK сохранена';
+      await PoliceProfile.send('details','PUT',Object.fromEntries(new FormData(detailsForm)));
+      settingsStatus.textContent = 'Личные данные сохранены';
     } catch (error) {
       settingsStatus.textContent = error.message;
     } finally {
@@ -154,20 +158,27 @@
   });
   passwordForm.addEventListener('submit',async event => {
     event.preventDefault();
-    if (!window.confirm('Сгенерировать новый пароль World Script? Другие сеансы будут завершены.')) return;
     const button = event.submitter;
     const current = passwordForm.elements.current_password.value;
+    const replacement = passwordForm.elements.new_password.value;
+    const custom=button.value==='save';
+    if(custom&&replacement.length<8){settingsStatus.textContent='Введите новый пароль длиной от 8 символов';return;}
+    if (!window.confirm('Изменить пароль World Script? Другие сеансы будут завершены.')) return;
     const session = token;
     clearPassword();
     resetting = true;
     button.disabled = true;
     try {
-      const data = await PoliceProfile.send('password','POST',{current_password:current});
+      const data = await PoliceProfile.send('password','POST',{
+        current_password:current,...(custom?{new_password:replacement}:{})
+      });
       if (session !== token) return;
-      if (location.hash !== '#settings-data') location.hash = '#settings-data';
-      password.value = data.temporary_password;
-      secret.hidden = false;
-      settingsStatus.textContent = 'Пароль изменён. Скопируйте новый пароль.';
+      if(data.temporary_password){
+        password.value = data.temporary_password;
+        secret.hidden = false;
+      }
+      settingsStatus.textContent = custom?'Пароль изменён':'Пароль изменён. Скопируйте новый пароль.';
+
     } catch (error) {
       settingsStatus.textContent = error.message;
     } finally {
