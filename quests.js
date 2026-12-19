@@ -60,8 +60,13 @@ async function loadBalanceAudit(offset=0){
 }
 
 function renderRules(){
- $('rulesContent').innerHTML=window.PoliceQuestGuide.sections.filter(section=>section.title==='Правила и отчётность').map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('');
+ const guide=window.PoliceQuestGuide;
+ const sections=guide.sections.filter(section=>section.title==='Правила и отчётность');
+ const focus=guide.jobs.find(job=>job.reference&&job.title.startsWith('Фокус недели'));
+ if(focus)sections.push({title:'Фокус недели',lines:focus.requirements.split('\n')});
+ $('rulesContent').innerHTML=sections.map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('');
 }
+
 async function loadPublicJobs(){
  if(state.publicJobs){renderJobs();return;}
  if(state.publicJobsLoading)return;
