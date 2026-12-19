@@ -19,6 +19,29 @@
   let lastToken=null;
   let audio;
 
+  const banner=document.getElementById('season-banner');
+  const bannerToggle=document.getElementById('banner-toggle');
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  function playBanner(){
+    if(!banner.hasAttribute('src'))banner.src=banner.dataset.src;
+    banner.play().catch(()=>{});
+  }
+  function syncBannerPreference(){
+    if(reducedMotion.matches)banner.pause();
+    else playBanner();
+  }
+  bannerToggle.hidden=false;
+  bannerToggle.textContent='Включить анимацию';
+  bannerToggle.addEventListener('click',()=>{
+    if(banner.paused)playBanner();
+    else banner.pause();
+  });
+  banner.addEventListener('play',()=>{bannerToggle.textContent='Приостановить анимацию';});
+  banner.addEventListener('pause',()=>{bannerToggle.textContent='Включить анимацию';});
+  banner.addEventListener('error',()=>{bannerToggle.hidden=true;});
+  reducedMotion.addEventListener('change',syncBannerPreference);
+  syncBannerPreference();
+
   function setSidebar(collapsed){
     layout.classList.toggle('sidebar-hidden',collapsed);
     sidebar.inert=collapsed;
