@@ -13,10 +13,10 @@
   <link rel="preload" href="battle-pass-assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script src="site-session.js?v=signin-1" defer></script>
   <script src="public-data.js?v=battle-pass-presence-1" defer></script>
-  <script src="role-ui.js?v=multiple-roles-1" defer></script>
+  <script src="role-ui.js?v=portal-versions-1" defer></script>
   <script src="battle-pass-chrome.js?v=dashboard-1" defer></script>
   <script src="battle-pass-task-card.js?v=1" defer></script>
-  <script src="battle-pass.js?v=dashboard-1" defer></script>
+  <script src="battle-pass.js?v=versions-1-dashboard-1" defer></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
 </head>
 <body>
@@ -48,8 +48,8 @@
     <div class="shell pass-content" id="pass-content" tabindex="-1">
       <header class="panel pass-toolbar">
         <nav class="pass-tabs" id="pass-tabs" aria-label="Разделы пропуска">
-          <a href="#tasks" data-pass-view="tasks" data-pass-icon="checklist" aria-current="true">Задания</a>
-          <a href="#rewards" data-pass-view="rewards" data-pass-icon="medal">Награды</a>
+          <a href="#tasks" data-pass-view="tasks" data-pass-icon="checklist" aria-current="true">Квесты</a>
+          <a href="#rewards" data-pass-view="rewards" data-pass-icon="medal">Добыча</a>
           <a href="#inventory" data-pass-view="inventory" data-pass-icon="inventory">Инвентарь</a>
         </nav>
         <div class="toolbar-actions">
@@ -85,7 +85,7 @@
       <button class="button" id="retry-load" type="button" hidden>Повторить загрузку</button>
       <section id="tasks-panel" data-panel="tasks" aria-labelledby="tasks-title">
         <header class="section-head section-outside">
-          <div><h2 id="tasks-title" data-pass-icon="checklist">Задания на сегодня</h2><p class="muted">Обновление в 06:00 МСК</p></div>
+          <div><h2 id="tasks-title" data-pass-icon="checklist">Квесты на сегодня</h2><p class="muted">Обновление в 06:00 МСК</p></div>
           <span class="status" id="reroll-info" data-pass-icon="clock"></span>
         </header>
         <p id="task-window-status" class="page-message" role="status" hidden></p>
@@ -93,7 +93,7 @@
       </section>
       <section class="panel screen" id="rewards-panel" data-panel="rewards" aria-labelledby="rewards-title" hidden>
         <header class="section-head">
-          <h2 id="rewards-title" data-pass-icon="medal">Награды сезона</h2>
+          <h2 id="rewards-title" data-pass-icon="medal">Добыча сезона</h2>
           <button type="button" class="button" id="jump-level" data-pass-icon="rank">К моему уровню</button>
         </header>
         <div class="filter-row">
@@ -131,7 +131,7 @@
               <label class="field">Поиск по нику<input type="search" id="ranking-search" placeholder="Найти участника" autocomplete="off"></label>
             </header>
             <div class="ranking-scroll" tabindex="0" role="region" aria-label="Таблица рейтинга">
-              <table><thead><tr><th scope="col">Место</th><th scope="col">Участник</th><th scope="col">Уровень</th><th scope="col">XP</th><th scope="col">Задания</th><th scope="col">Ветка</th></tr></thead><tbody id="ranking-list"></tbody></table>
+              <table><thead><tr><th scope="col">Место</th><th scope="col">Участник</th><th scope="col">Уровень</th><th scope="col">XP</th><th scope="col">Квесты</th><th scope="col">Ветка</th></tr></thead><tbody id="ranking-list"></tbody></table>
             </div>
           </article>
         </div>

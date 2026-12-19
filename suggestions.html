@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предложения по сайту</title>
+<link rel="stylesheet" href="news.css?v=portal-versions-1">
+<link rel="stylesheet" href="handbook.css">
+<link rel="stylesheet" href="page-titles.css?v=2">
+<script src="site-session.js?v=signin-1" defer></script>
+<script src="public-data.js?v=portal-versions-1" defer></script>
+<script src="handbook-admin.js?v=portal-versions-1" defer></script>
+<script src="suggestions.js?v=1" defer></script>
+</head>
+<body class="news-page">
+<main class="news-wrap suggestions-wrap">
+  <a href="index.html">← На главную</a>
+  <h1 class="pd-page-title pd-page-title--single">Предложения по сайту</h1>
+  <p id="suggestionStatus" role="status">Загрузка…</p>
+  <form id="suggestionForm" hidden>
+    <label>Заголовок <input name="title" required minlength="3" maxlength="150"></label>
+      <fieldset class="handbook-toolbar" data-handbook-tools aria-label="Форматирование текста">
+        <select data-command="formatBlock" aria-label="Тип абзаца" title="Тип абзаца"><option value="" disabled selected>Абзац</option><option value="p">Обычный текст</option><option value="h3">Заголовок</option><option value="h4">Подзаголовок</option><option value="blockquote">Цитата</option><option value="pre">Моноширинный блок</option></select>
+        <select data-command="fontName" aria-label="Шрифт" title="Шрифт"><option value="" disabled selected>Шрифт</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Courier New">Courier New</option></select>
+        <select data-command="fontSize" aria-label="Размер текста" title="Размер текста"><option value="" disabled selected>Размер</option><option value="1">Очень мелкий</option><option value="2">Мелкий</option><option value="3">Обычный</option><option value="4">Крупный</option><option value="5">Очень крупный</option><option value="6">Заголовочный</option></select>
+        <button type="button" data-command="bold" title="Полужирный" aria-label="Полужирный"><b>Ж</b></button>
+        <button type="button" data-command="italic" title="Курсив" aria-label="Курсив"><i>К</i></button>
+        <button type="button" data-command="underline" title="Подчёркнутый" aria-label="Подчёркнутый"><u>Ч</u></button>
+        <button type="button" data-command="strikeThrough" title="Зачёркнутый" aria-label="Зачёркнутый"><s>З</s></button>
+        <input type="color" data-command="foreColor" title="Цвет текста" aria-label="Цвет текста" value="#eaf3ff">
+        <input type="color" data-command="hiliteColor" title="Цвет фона текста" aria-label="Цвет фона текста" value="#315b85">
+        <button type="button" data-command="justifyLeft" title="По левому краю">Слева</button>
+        <button type="button" data-command="justifyCenter" title="По центру">Центр</button>
+        <button type="button" data-command="justifyRight" title="По правому краю">Справа</button>
+        <button type="button" data-command="insertUnorderedList" title="Маркированный список">• Список</button>
+        <button type="button" data-command="insertOrderedList" title="Нумерованный список">1. Список</button>
+        <button type="button" data-command="outdent" title="Уменьшить отступ" aria-label="Уменьшить отступ">←</button>
+        <button type="button" data-command="indent" title="Увеличить отступ" aria-label="Увеличить отступ">→</button>
+        <button type="button" data-command="tab" title="Вставить табуляцию">Табуляция</button>
+        <button type="button" data-command="link" title="Вставить ссылку">Ссылка</button>
+        <button type="button" data-command="image" title="Вставить изображение">Изображение</button>
+        <button type="button" data-command="spoiler" title="Вставить раскрывающийся блок">Скрытый текст</button>
+        <button type="button" data-command="removeFormat" title="Убрать форматирование">Очистить стиль</button>
+        <button type="button" data-command="undo" title="Отменить" aria-label="Отменить">↶</button>
+        <button type="button" data-command="redo" title="Повторить" aria-label="Повторить">↷</button>
+      </fieldset>
+    <div id="suggestionBody" class="handbook-prose" contenteditable="true" role="textbox" aria-label="Текст предложения" aria-multiline="true"></div>
+    <button class="news-more" type="submit">Отправить предложение</button>
+  </form>
+  <section id="suggestionInbox" hidden>
+    <h2>Полученные предложения</h2>
+    <div id="suggestionItems" class="news-feed"></div>
+    <button class="news-more" id="suggestionMore" type="button" hidden>Ещё предложения</button>
+  </section>
+</main>
+</body>
+</html>

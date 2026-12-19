@@ -10,7 +10,7 @@
  const globalRoles=['developer','admin','minister',...specialUnitRoles];
  const hasFullAccess=()=>['admin','developer'].includes(actor?.role);
  function allowedRoles(){
-  if(actor?.role==='developer')return [...globalRoles,...scopedRoles];
+  if(actor?.role==='developer')return ['developer','admin','minister',...scopedRoles,...specialUnitRoles];
   if(actor?.role==='admin')return [...scopedRoles,...specialUnitRoles];
   return actor?.role==='minister'?scopedRoles:[];
  }

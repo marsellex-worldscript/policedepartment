@@ -46,7 +46,7 @@
 .quest-dept-badge[data-department=LSPD]{--quest-dept-color:#8aeac1;--quest-dept-fill:#123f33}
 .quest-dept-badge[data-department=SFPD]{--quest-dept-color:#a8d5ff;--quest-dept-fill:#163854}
 .quest-dept-badge[data-department=LVPD]{--quest-dept-color:#ffb2bf;--quest-dept-fill:#4a2633}
-.quest-rank-table .quest-dept-badge,.quest-dept-switch .quest-dept-badge{
+.quest-table-wrap .quest-dept-badge,.quest-dept-switch .quest-dept-badge{
   color:var(--quest-dept-color);background:var(--quest-dept-fill);
   border-color:color-mix(in srgb,var(--quest-dept-color) 55%,transparent);
 }
@@ -103,3 +103,5 @@
 .quest-proof-fields { min-width: 0; margin: 0; padding: 8px; border: 1px solid #335575; border-radius: 8px; }
 .quest-proof-row { display: grid; grid-template-columns: minmax(55px,.7fr) minmax(84px,1.3fr) auto; gap: 5px; padding-block: 4px; }
 .quest-proof-row input { min-width: 0; width: 100%; }
+
+#rulesContent{margin:0 0 18px}

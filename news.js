@@ -43,7 +43,7 @@
 
   function previewCard(post) {
     const card = element('a', 'news-card');
-    card.href = preview.dataset.newsHref || permalink(post.id);
+    card.href = permalink(post.id);
     const thumb = element('div', 'news-thumb');
     thumb.append(image(post));
     const copy = element('div');
@@ -55,7 +55,13 @@
   async function loadPreviews() {
     try {
       const posts = await PolicePublicData.newsPreviews();
-      preview.replaceChildren(...posts.map(previewCard));
+      const header = element('div', 'home-news-header');
+      const link = element('a', '', 'Все новости ↗');
+      link.href = 'news.html';
+      header.append(element('h2', '', 'Реестр новостей'), link);
+      const list = element('div', 'home-news-items');
+      list.append(...posts.slice(0,3).map(previewCard));
+      preview.replaceChildren(header,list);
       if (preview.dataset.newsHref) preview.hidden = !posts.length;
       else if (!posts.length) preview.append(element('p', 'news-feed-status', 'Новостей пока нет'));
     } catch {
@@ -85,6 +91,14 @@
       copy.append(formatted);
     }else copy.textContent=post.body;
     article.append(heading, image(post, eager), copy);
+    const date = new Date(post.created_at);
+    if(post.created_at && Number.isFinite(date.valueOf())){
+      const time = element('time','news-post-date',new Intl.DateTimeFormat('ru-RU',{
+        dateStyle:'long',timeStyle:'short',timeZone:'Europe/Moscow'
+      }).format(date) + ' МСК');
+      time.dateTime = date.toISOString();
+      article.append(time);
+    }
     return article;
   }
 

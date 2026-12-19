@@ -254,18 +254,19 @@ header.top a.brand.pd-unified-brand small {
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
 <link rel="stylesheet" href="home-employee-ranks.css?v=stat-art-20261204">
 <script src="home-employee-ranks.js?v=20261130" defer></script>
-<link rel="stylesheet" href="news.css?v=strip-20261130">
-<script src="news.js?v=strip-20261130" defer></script>
+<link rel="stylesheet" href="news.css?v=portal-versions-1">
+<script src="news.js?v=portal-versions-1" defer></script>
+<script src="suggestions.js?v=1" defer></script>
 <link rel="stylesheet" href="home-binder.css?v=catalog-20261201">
-<script src="home-binder.js?v=layout-20261204" defer></script>
+<script src="home-binder.js?v=portal-versions-1" defer></script>
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=staff-online-20261204"></script>
+  <script src="public-data.js?v=portal-versions-1"></script>
   <script>window.pdHomePanelSettings = Promise.resolve().then(() => PolicePublicData.binder()).catch(() => null);</script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=multiple-roles-1"></script>
+  <script src="role-ui.js?v=portal-versions-1"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
 <link rel="stylesheet" href="page-titles.css?v=2">
@@ -293,7 +294,7 @@ header.top a.brand.pd-unified-brand small {
 <header class="header home-dock"><div class="shell header-inner">
   <a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a>
   <nav class="nav" id="nav" hidden aria-hidden="true"></nav>
-  <div class="head-actions"><div class="dock-tools"><button type="button" class="head-search" id="headerSearch" title="Найти раздел" aria-label="Найти раздел" aria-haspopup="dialog" aria-controls="searchOverlay"><img src="png_police_site/search.png" class="button-icon" alt="" width="22" height="22"></button><div id="homeBinder">
+  <div class="head-actions"><a class="head-search" href="suggestions.html" data-suggestion-link title="Предложения по улучшению сайта" aria-label="Предложения по улучшению сайта" hidden>✎</a><div class="dock-tools"><button type="button" class="head-search" id="headerSearch" title="Найти раздел" aria-label="Найти раздел" aria-haspopup="dialog" aria-controls="searchOverlay"><img src="png_police_site/search.png" class="button-icon" alt="" width="22" height="22"></button><div id="homeBinder">
       <button type="button" class="dock-shortcut binder-trigger" aria-expanded="false" aria-controls="binderReveal" aria-label="Скачать биндер" data-hint="Скачать биндер"><img src="png_police_site/dock-binder.webp" alt=""></button>
       <div class="binder-reveal" id="binderReveal" inert>
         <div class="binder-reveal-clip"><p class="binder-message" role="status">Загрузка…</p></div>
@@ -338,13 +339,13 @@ header.top a.brand.pd-unified-brand small {
 </section>
 
 <div class="shell">
-<section class="home-news-strip" id="homeNews" aria-label="Последние новости" data-news-href="news.html" aria-live="polite" hidden></section>
+<section class="home-news-strip" id="homeNews" aria-label="Реестр новостей" data-news-href="news.html" aria-live="polite" hidden></section>
 <section class="quick" id="services" aria-label="Разделы" aria-busy="true" data-layout-pending>
 <a class="feature" data-home-tile="registry" style="--accent:#fc718b" href="reestr.html"><img class="feature-bg" src="png_police_site/01_registry.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/registry.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Реестр наказаний</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="exams" style="--accent:#64baff" href="exams.html"><img class="feature-bg" src="png_police_site/02_exams.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/exams.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Электронные экзамены</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="thefts" style="--accent:#ff637e" href="thefts.html"><img class="feature-bg" src="png_police_site/03_car_thefts.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/car_thefts.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Угонки</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="handbook" style="--accent:#b494ff" href="handbook.html"><img class="feature-bg" src="png_police_site/04_guide.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/guide.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Справочник полиции</strong></span><span class="arrow">↗</span></span></a>
-<a class="feature" data-home-tile="news" style="--accent:#56e2bc" href="news.html"><img class="feature-bg" src="png_police_site/05_news.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/news.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Новости и обновления</strong></span><span class="arrow">↗</span></span></a>
+<article class="feature" data-home-tile="news" data-fixed-title aria-disabled="true" style="--accent:#f1bd67"><img class="feature-bg" src="battle-pass-assets/season-hero.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="battle-pass-assets/shield.webp" alt="" loading="lazy"></span><span class="feature-title"><strong>Battle Pass PD</strong><small>Скоро</small></span></span></article>
 <a class="feature" data-home-tile="leadership" style="--accent:#f1bd67" href="leadership.html"><img class="feature-bg" src="png_police_site/06_staff.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/staff.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Руководство полиции</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="chiefs" style="--accent:#ff9a64" href="chiefs.html"><img class="feature-bg" src="png_police_site/07_chief_activity.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/chief_activity.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Активность шефов</strong></span><span class="arrow">↗</span></span></a>
 <a class="feature" data-home-tile="employees" style="--accent:#ad8cff" href="employees.html"><img class="feature-bg" src="png_police_site/08_top_employees.webp" alt="" loading="lazy" decoding="async"><span class="feature-caption"><span class="feature-ico"><img src="png_police_site/top_employees.png" alt="" loading="lazy"></span><span class="feature-title"><strong>Топ сотрудников</strong></span><span class="arrow">↗</span></span></a>
@@ -443,8 +444,18 @@ document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{activateTab
 document.querySelectorAll('[data-soon]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();toast(el.dataset.soon+': скоро')}));
 const escapeHTML=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 renderRoster('watchers');renderStats('today');refreshPublicPeople();
-window.PolicePublicData.staffOnline().then(data=>{onlineStaff=data;}).catch(()=>{onlineStaff=null;})
-  .finally(()=>renderStats(statsPeriod));
+let staffRequest;
+let staffCheckedAt = 0;
+const staffInterval = 15 * 60 * 1000;
+function refreshOnlineStaff() {
+  if (document.hidden || staffRequest || Date.now() - staffCheckedAt < staffInterval) return;
+  staffCheckedAt = Date.now();
+  staffRequest = PolicePublicData.staffOnline().then(data=>{onlineStaff=data;}).catch(()=>{})
+    .finally(()=>{staffRequest=null;renderStats(statsPeriod);});
+}
+refreshOnlineStaff();
+setInterval(refreshOnlineStaff, staffInterval);
+document.addEventListener('visibilitychange', refreshOnlineStaff);
 
 })();
 </script>

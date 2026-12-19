@@ -101,7 +101,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="site-session.js?v=signin-1"></script>
   <script src="public-data.js?v=catalog-20261201"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=multiple-roles-1"></script>
+  <script src="role-ui.js?v=portal-versions-1"></script>
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
 </head>
 <body><div class="grid-noise" aria-hidden="true"></div><header class="header"><div class="wrap top-inner"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><nav class="nav"><a href="reestr.html">Реестр</a><a href="#login" id="topAccount">Войти</a></nav><div data-police-user-slot class="pd-header-user-slot"></div></div></header><div class="police-ribbon" aria-hidden="true"></div>
@@ -154,9 +154,7 @@ $('loginForm').onsubmit=async e=>{
     ({token,user}=await PoliceSession.signIn($('login').value,$('password').value));
     $('password').value='';
     refreshMe.failures=0;
-    renderCabinet();
-    window.PoliceRoleUI?.refresh();
-    toast('Вход выполнен');
+    location.assign('index.html');
   } catch(x) {
     if(x.status===423){error('authSuccess',x.message);return;}
     const msg=x.status?failure(x):x.message;

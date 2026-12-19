@@ -73,7 +73,7 @@
  .pd-role-chip,.pd-profile.pd-role-identity .pd-role-chip{
    display:inline-flex!important;flex-direction:row!important;align-items:center;
    color:var(--pd-chip-color);border:1px solid currentColor;border-radius:5px;
-   background:color-mix(in srgb,var(--pd-chip-color) 15%,#0a1626);
+   background:linear-gradient(145deg,color-mix(in srgb,var(--pd-chip-color) 32%,#0a1626),#0a1626);box-shadow:inset 0 1px #ffffff30,0 2px 5px #0009;
    padding:.19em .45em;white-space:nowrap;font:800 11px/1.3 Inter,'Segoe UI',sans-serif;
  }
  .pd-role-chip>img{width:1.35em!important;height:1.35em!important;object-fit:contain}

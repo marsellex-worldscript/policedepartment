@@ -9,7 +9,7 @@
     exams: 'Электронные экзамены',
     thefts: 'Угонки',
     handbook: 'Справочник полиции',
-    news: 'Новости и обновления',
+    news: 'Battle Pass PD',
     leadership: 'Руководство полиции',
     chiefs: 'Активность шефов',
     employees: 'Топ сотрудников',
@@ -21,7 +21,7 @@
     exams: ["#64baff", "png_police_site/02_exams.webp", "png_police_site/exams.png"],
     thefts: ["#ff637e", "png_police_site/03_car_thefts.webp", "png_police_site/car_thefts.png"],
     handbook: ["#b494ff", "png_police_site/04_guide.webp", "png_police_site/guide.png"],
-    news: ["#56e2bc", "png_police_site/05_news.webp", "png_police_site/news.png"],
+    news: ["#f1bd67", "battle-pass-assets/season-hero.webp", "battle-pass-assets/shield.webp"],
     leadership: ["#f1bd67", "png_police_site/06_staff.webp", "png_police_site/staff.png"],
     chiefs: ["#ff9a64", "png_police_site/07_chief_activity.webp", "png_police_site/chief_activity.png"],
     employees: ["#ad8cff", "png_police_site/08_top_employees.webp", "png_police_site/top_employees.png"],
@@ -152,7 +152,7 @@
       const cards = new Map(current.map(card => [card.dataset.homeTile, card]));
       const ordered = savedOrder(settings).map(id => cards.get(id)).filter(Boolean);
       for (const [id,card] of cards) {
-        if (settings.tile_titles?.[id]) card.querySelector('.feature-title strong').textContent = settings.tile_titles[id];
+        if (!card.hasAttribute('data-fixed-title') && settings.tile_titles?.[id]) card.querySelector('.feature-title strong').textContent = settings.tile_titles[id];
       }
       if (ordered.some((card,index) => card !== current[index])) services.append(...ordered);
       services.removeAttribute('data-layout-pending');

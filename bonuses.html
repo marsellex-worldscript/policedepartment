@@ -11,7 +11,7 @@
   <script src="site-session.js?v=signin-1"></script>
   <script src="public-data.js?v=catalog-20261201"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=multiple-roles-1" defer></script>
+  <script src="role-ui.js?v=portal-versions-1" defer></script>
   <style>
     :root{color-scheme:dark;--bg:#040b19;--text:#eef8ff;--muted:#91abc7;--blue:#52bfff;--green:#4bf2ad;--purple:#ba89ff;--red:#ff5e89;--gold:#ffc665}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:#040b19;color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
@@ -127,8 +127,8 @@
 <main class="shell">
   <h1 class="title bonuses-main-title pd-page-title pd-page-title--center"><span class="pd-page-title__part">БОНУСЫ</span> <span class="pd-page-title__part pd-page-title__part--pink">POLICE DEPARTMENT</span></h1>
   <div class="tabs" role="tablist" aria-label="Разделы бонусов">
-    <button type="button" role="tab" id="tab-roulette" aria-controls="panel-roulette" aria-selected="true">ТИР</button>
     <button type="button" role="tab" id="tab-cases" aria-controls="panel-cases" aria-selected="false">КЕЙСЫ</button>
+    <button type="button" role="tab" id="tab-roulette" aria-controls="panel-roulette" aria-selected="true">ТИР</button>
     <button type="button" role="tab" id="tab-scratch" aria-controls="panel-scratch" aria-selected="false">СКРЕТЧ</button>
     <button type="button" role="tab" id="tab-contests" aria-controls="panel-contests" aria-selected="false">КОНКУРСЫ</button>
   </div>
@@ -404,7 +404,7 @@ import {targetPosition,targetHit} from './range-rules.mjs?v=20261201';
  arena.addEventListener('pointerup',()=>pressed=false);arena.addEventListener('pointercancel',()=>pressed=false);arena.addEventListener('lostpointercapture',()=>pressed=false);
  window.addEventListener('blur',()=>pressed=false);
  $('soundToggle').addEventListener('click',()=>{soundOn=!soundOn;$('soundToggle').textContent=soundOn?'♫ Звук: ВКЛ':'♫ Звук: ВЫКЛ';$('soundToggle').setAttribute('aria-pressed',String(soundOn))});
- const bonusTabs=['roulette','cases','scratch','contests'];
+ const bonusTabs=['cases','roulette','scratch','contests'];
  function setBonusTab(tab){
    if(!bonusTabs.includes(tab)||(['running','starting'].includes(mode)&&tab!=='roulette'))return;
    for(const item of bonusTabs){

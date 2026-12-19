@@ -155,6 +155,7 @@
   window.PoliceRichText = Object.freeze({bind:bindFormatting});
 
   function createEditor(root,options) {
+    if (!root) return null;
     root.append(document.getElementById('richDocumentFields').content.cloneNode(true));
     const keys = root.querySelector('[data-handbook-keys]');
     keys.id = root.id + 'Keys';

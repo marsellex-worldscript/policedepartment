@@ -9,17 +9,17 @@
   <link rel="icon" href="pd_favicon.png">
   <link rel="stylesheet" href="portal-docks.css?v=20261127">
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
-  <link rel="stylesheet" href="profile.css?v=profile-background-1">
+  <link rel="stylesheet" href="profile.css?v=versions-1-profile-background-1">
   <script src="site-session.js?v=signin-1" defer></script>
   <script src="public-data.js?v=catalog-20261201" defer></script>
-  <script src="role-ui.js?v=multiple-roles-1" defer></script>
+  <script src="role-ui.js?v=portal-versions-1" defer></script>
   <script src="profile-client.js?v=bonus-20261201" defer></script>
   <script src="portal-docks.js?v=signin-1" defer></script>
   <script src="bonus-client.js?v=catalog-20261201" defer></script>
   <script src="bonus-profile.js?v=20261201" defer></script>
   <script src="bonus-notices.js?v=20261201" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
-  <script src="profile.js?v=profile-background-1" defer></script>
+  <script src="profile.js?v=portal-versions-1" defer></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
 </head>
@@ -53,7 +53,7 @@
       </section>
       <aside id="personalSettingsNav" class="personal-panel" aria-label="Разделы настроек" hidden>
         <h2>Настройки</h2>
-        <nav class="personal-settings-nav"><a href="#settings">Награды</a><a href="#settings-data">Личные данные</a></nav>
+        <nav class="personal-settings-nav"><a href="#settings">Награды</a><a href="#settings-data">Личные данные</a><a href="#settings-security">Безопасность</a></nav>
       </aside>
       <section id="personalRewards" class="personal-panel">
         <h2>Награды</h2>
@@ -70,20 +70,30 @@
       </section>
       <section id="personalData" class="personal-panel" hidden>
         <h2>Личные данные</h2>
-        <form id="personalVk">
-          <label>Привязка VK <input name="vk_url" type="url" required pattern="https://vk[.]ru/id[1-9][0-9]{0,19}" placeholder="https://vk.ru/id123456"></label>
-          <button class="personal-button" type="submit">Сохранить VK</button>
+        <form id="personalDetails">
+          <label>Игровой номер аккаунта <input name="account_number" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" required></label>
+          <label>Департамент <select name="department" required><option value="">Выберите департамент</option><option>LSPD</option><option>SFPD</option><option>LVPD</option></select></label>
+          <label>Игровой банковский счёт <input name="bank_account" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
+          <label>VK <input name="vk_url" type="url" pattern="https://vk[.]ru/id[1-9][0-9]{0,19}" placeholder="https://vk.ru/id123456"></label>
+          <label>Discord <input name="discord" maxlength="100"></label>
+          <label>Форум <input name="forum_url" type="url" maxlength="1500"></label>
+          <button class="personal-button" type="submit">Сохранить данные</button>
         </form>
+      </section>
+      <section id="personalSecurity" class="personal-panel" hidden>
+        <h2>Безопасность</h2>
         <form id="personalPassword">
           <label>Текущий пароль <input name="current_password" type="password" autocomplete="current-password" maxlength="72" required></label>
-          <button class="personal-button" type="submit">Сгенерировать новый пароль</button>
+          <label>Новый пароль <input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="72"></label>
+          <button class="personal-button" type="submit" value="save">Сохранить свой пароль</button>
+          <button class="personal-button" type="submit" value="generate">Сгенерировать пароль</button>
         </form>
         <div id="personalNewPassword" class="personal-password" hidden>
           <label>Новый пароль <input type="text" readonly autocomplete="off"></label>
           <button class="personal-button" type="button">Скопировать</button>
         </div>
-        <p id="personalSettingsStatus" class="personal-status" role="status"></p>
       </section>
+      <p id="personalSettingsStatus" class="personal-status" role="status"></p>
     </div>
   </div>
 </main>
