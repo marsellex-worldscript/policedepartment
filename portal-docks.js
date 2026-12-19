@@ -11,6 +11,7 @@
   const toggle = byId('pdProfileToggle');
   const loginDialog = byId('pdLoginDialog');
   const greeting = byId('heroGreeting');
+  const seasonTile = document.querySelector('#services [data-home-tile="news"]');
   const greetingName = byId('heroGreetingName');
   const moscowHour = new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',hourCycle:'h23'});
 
@@ -45,6 +46,7 @@
     const needle = query.value.trim().toLocaleLowerCase('ru');
     results.replaceChildren();
     for (const [title,href] of pages) {
+      if (seasonTile && href === 'battle-pass.html' && user?.role !== 'developer') continue;
       if (!title.toLocaleLowerCase('ru').includes(needle)) continue;
       const link = document.createElement('a');
       link.href = href.startsWith('#') && !greeting ? 'index.html' + href : href;
@@ -115,6 +117,15 @@
 
   function render() {
     renderGreeting();
+    if (seasonTile) {
+      const developer = user?.role === 'developer';
+      seasonTile.href = developer ? 'battle-pass.html' : 'news.html';
+      seasonTile.style.setProperty('--accent', developer ? '#f1bd67' : '#56e2bc');
+      seasonTile.querySelector('.feature-bg').src = developer ? 'battle-pass-assets/season-hero.webp' : 'png_police_site/05_news.webp';
+      seasonTile.querySelector('.feature-ico img').src = developer ? 'battle-pass-assets/icons/trophy.webp' : 'png_police_site/news.png';
+      seasonTile.querySelector('.feature-title strong').textContent = developer ? 'Battle Pass PD' : 'Новости и обновления';
+      if (overlay.classList.contains('open')) showResults();
+    }
     login.classList.toggle('hidden',Boolean(user));
     profile.classList.toggle('hidden',!user);
     byId('pdAdminOpen').classList.toggle('hidden',!['admin','developer','minister'].includes(user?.role));
@@ -203,6 +214,7 @@
       token = latest;
       user = null;
       restoreAttempts = 0;
+      render();
       restore();
     }
     renderGreeting();

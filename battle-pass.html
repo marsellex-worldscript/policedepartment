@@ -7,17 +7,16 @@
   <meta name="description" content="Боевой пропуск Police Department Platinum. Задания, награды, кейсы и рейтинг сезона.">
   <title>Боевой пропуск</title>
   <link rel="icon" href="pd_favicon.png" type="image/png">
-  <link rel="stylesheet" href="battle-pass.css?v=dashboard-1">
+  <link rel="stylesheet" href="battle-pass.css?v=full-banner-1">
   <link rel="stylesheet" href="battle-pass-task-card.css?v=1">
-  <link rel="preload" href="battle-pass-assets/season-hero.webp" as="image">
+  <link rel="preload" href="battle-pass-assets/season-banner-still.webp" as="image">
   <link rel="preload" href="battle-pass-assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script src="site-session.js?v=signin-1" defer></script>
   <script src="public-data.js?v=battle-pass-presence-1" defer></script>
   <script src="role-ui.js?v=portal-versions-1" defer></script>
-  <script src="battle-pass-chrome.js?v=dashboard-1" defer></script>
+  <script src="battle-pass-chrome.js?v=full-banner-1" defer></script>
   <script src="battle-pass-task-card.js?v=1" defer></script>
   <script src="battle-pass.js?v=versions-1-dashboard-1" defer></script>
-<link rel="stylesheet" href="page-titles.css?v=2">
 </head>
 <body>
   <a class="skip" href="#pass-content">К содержанию</a>
@@ -40,10 +39,11 @@
   </header>
   <main>
     <section class="season-hero" aria-labelledby="pass-title">
-      <div class="hero-atmosphere" aria-hidden="true"></div>
-      <div class="shell hero-content">
-        <h1 class="pd-page-title pd-page-title--stacked" id="pass-title"><span class="pd-page-title__part">БОЕВОЙ ПРОПУСК</span> <span class="pd-page-title__part pd-page-title__part--pink">ДЛЯ POLICE DEPARTMENT</span></h1>
-      </div>
+      <h1 class="banner-title" id="pass-title">Боевой пропуск Police Department</h1>
+      <video id="season-banner" width="1440" height="480" muted loop playsinline
+        poster="battle-pass-assets/season-banner-still.webp" data-src="battle-pass-assets/season-banner.mp4"
+        aria-hidden="true"></video>
+      <button class="banner-toggle" id="banner-toggle" type="button" hidden>Приостановить анимацию</button>
     </section>
     <div class="shell pass-content" id="pass-content" tabindex="-1">
       <header class="panel pass-toolbar">
