@@ -1,7 +1,7 @@
 /* PD quests — compact admin panel. Manager rights are enforced in Police API. */
 (()=>{'use strict';const ROOT=document.getElementById('pdAdminQuests');if(!ROOT)return;
 const API='https://police-api-b2y4.onrender.com';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0);
-let boot=null,roster=[],requests=[],jobs=[],rewards=[],history=[],mode='members',loaded=false,loading=false,filter='all',current=null;
+let boot=null,roster=[],requests=[],jobs=[],rewards=[],history=[],mode=new URLSearchParams(location.search).has('quest-requests')?'requests':'members',loaded=false,loading=false,filter='all',current=null;
 const departments = [
   ['LSPD','Los Santos Police Department'],
   ['SFPD','San Fierro Police Department'],

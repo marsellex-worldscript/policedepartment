@@ -304,5 +304,5 @@
   });
 
   reload.addEventListener('click',refresh);
-  window.PoliceBattlePassAdmin=Object.freeze({init:client=>{request=client;refresh();refreshTasks();}});
+  window.PoliceBattlePassAdmin=Object.freeze({init:client=>{request=client;refresh();refreshTasks();window.PoliceBattlePassPrizes?.init(client);}});
 })();

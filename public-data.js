@@ -55,7 +55,7 @@
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.ok === false) {
       const status = response.ok ? (data?.status ?? 502) : response.status;
-      const message = data?.error || (status === 401 ? 'Сессия истекла' :
+      const message = data?.error || (data?.code==='PT404' ? data.message : '') || (status === 401 ? 'Сессия истекла' :
         status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + status + ')');
       throw Object.assign(new Error(message), {status});
     }
@@ -93,6 +93,10 @@
       return {...data,items:data.items.map(avatarItem)};
     },
     activityAvatars: names => callRpc('pd_activity_avatars',{p_names:names}),
+    siteNotices: token => callRpc('pd_site_notices',{p_token:requireSession(token)}),
+    seeSiteNotices: ids => callRpc('pd_site_notice_seen',{p_token:requireSession(),p_ids:ids}),
+    touchSession: token => callRpc('pd_site_session_touch',{p_token:requireSession(token)}),
+    publicProfile: (login,nick) => callRpc('pd_public_profile',{p_login:login,p_nick:nick}),
     session: token => admin('me',undefined,token),
     login: (login,password) => callRpc('pd_portal_login',{p_login:login,p_password:password}),
     logout: token => callRpc('ws_profile_logout',{p_session_token:requireSession(token)}),
@@ -139,7 +143,7 @@
       return data.section;
     },
     newsPreviews: () => readRows(url('pd_news_posts', {
-      select:newsPreview, order:'created_at.desc,id.desc', limit:3
+      select:newsPreview + ',body', order:'created_at.desc,id.desc', limit:5
     })),
     newsFeed: (offset, limit) => readRows(url('pd_news_posts', {
       select:newsPost, order:'created_at.desc,id.desc', offset, limit

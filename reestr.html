@@ -920,11 +920,12 @@ header.top .headright > #manageBtn {display:none!important}
 </style>
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
-  <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=portal-versions-1"></script>
+  <script src="site-session.js?v=rolling-3"></script>
+  <script src="public-data.js?v=profile-release-portal-versions-1"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=portal-versions-1"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
+<style>.notice-entry td{box-shadow:inset 0 1px #6ec4ff,inset 0 -1px #6ec4ff}</style>
 </head>
 <body>
 
@@ -1221,6 +1222,7 @@ const statuses = {
   paid:'Погашено',
   cancelled:'Отменено'
 };
+const noticeEntry=new URLSearchParams(location.search).get('entry');
 const state = {
   manageable: new Set(),
   reports: new Map(),
@@ -1418,9 +1420,9 @@ function draw(){
         ${canDelete(x)?`<button class="text-action cancel" data-action="delete" data-id="${esc(x.id)}" type="button">Удалить</button>`:''}
       </div></td>`:'';
 
-      return `<tr class="${x.status==='paid'?'paid-row':''}">
+      return `<tr id="entry-${esc(x.id)}" class="${x.status==='paid'?'paid-row':''}${x.id===noticeEntry?' notice-entry':''}">
         <td>${start+i+1}</td>
-        <td><span class="name ${x.status!=='active'?'strike':''}">${esc(x.nickname)}</span></td>
+        <td><a class="name ${x.status!=='active'?'strike':''}" href="player.html?nick=${encodeURIComponent(x.nickname)}">${esc(x.nickname)}</a></td>
         <td class="account">${esc(x.account_number)}</td>
         <td><span class="dept ${x.department==='SFPD'?'sf':x.department==='LVPD'?'lv':''}">${esc(x.department)}</span></td>
         <td>
@@ -1496,7 +1498,8 @@ async function load(){
     if(id!==state.requestId)return;
     state.items = items.map(item=>({...item,issuer_nickname:names.get(String(item.issued_by||'').toLowerCase())}));
      load.failures=0;
-     state.page = 0;
+     const target=noticeEntry&&!load.jumped?filtered().findIndex(row=>row.id===noticeEntry):-1;
+     state.page=target<0?0:Math.floor(target/state.pageSize);
     setCounts();
     await loadPermissions();
   } catch {
@@ -1509,6 +1512,10 @@ async function load(){
       state.loading = false;
       $('refreshBtn').disabled = false;
       draw();
+      if(noticeEntry&&!load.jumped){
+        const target=$('entry-'+noticeEntry);
+        if(target){load.jumped=true;target.scrollIntoView({block:'center'});}
+      }
     }
   }
 }

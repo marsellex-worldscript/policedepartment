@@ -48,22 +48,20 @@
     thumb.append(image(post));
     const copy = element('div');
     copy.append(category(post, 'tag'), element('strong', '', post.title));
+    const summary = element('div', 'home-news-summary');
+    const words = (post.body || '').trim().replace(/\s+/g, ' ');
+    summary.append(element('span', 'home-news-excerpt', words), element('span', 'home-news-open', 'Открыть'));
+    copy.append(summary);
     card.append(thumb, copy);
     return card;
   }
 
   async function loadPreviews() {
+    const list = preview.querySelector('.home-news-items');
     try {
       const posts = await PolicePublicData.newsPreviews();
-      const header = element('div', 'home-news-header');
-      const link = element('a', '', 'Все новости ↗');
-      link.href = 'news.html';
-      header.append(element('h2', '', 'Реестр новостей'), link);
-      const list = element('div', 'home-news-items');
-      list.append(...posts.slice(0,3).map(previewCard));
-      preview.replaceChildren(header,list);
-      if (preview.dataset.newsHref) preview.hidden = !posts.length;
-      else if (!posts.length) preview.append(element('p', 'news-feed-status', 'Новостей пока нет'));
+      list.replaceChildren(...posts.map(previewCard));
+      if (!posts.length) list.append(element('p', 'news-feed-status', 'Новостей пока нет'));
     } catch {
       const retry = element('button', 'news-more', 'Повторить загрузку');
       retry.type = 'button';
@@ -71,8 +69,7 @@
         retry.disabled = true;
         loadPreviews();
       });
-      preview.replaceChildren(retry);
-      preview.hidden = false;
+      list.replaceChildren(retry);
     }
   }
 

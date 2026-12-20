@@ -273,18 +273,18 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="home-binder.css?v=catalog-20261201">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
-  <script src="site-session.js?v=signin-1"></script>
-  <script src="public-data.js?v=portal-versions-1"></script>
+  <script src="site-session.js?v=rolling-3"></script>
+  <script src="public-data.js?v=profile-release-portal-versions-1"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=portal-versions-1"></script>
 <script src="forum-avatar.js?v=20261106"></script>
-<link rel="stylesheet" href="bonus-rewards.css?v=catalog-20261201">
+<link rel="stylesheet" href="bonus-rewards.css?v=site-notices-1">
 <link rel="stylesheet" href="site-versions-admin.css?v=20261202">
 <link rel="stylesheet" href="page-titles.css?v=2">
 <link rel="stylesheet" href="battle-pass-task-card.css?v=1">
-<link rel="stylesheet" href="battle-pass-admin.css?v=1">
+<link rel="stylesheet" href="battle-pass-admin.css?v=prizes-1">
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
 <style>#pdAdminTitle.pd-page-title.pd-page-title { font-size:clamp(28px,4.4vw,55px); }</style>
 </head>
@@ -360,6 +360,7 @@ header.header a.brand.pd-unified-brand strong{
     <aside class="pd-admin-card pd-users-card"><div class="pd-admin-card-head"><h3>Пользователи <small id="pdUsersCount"></small></h3></div><input type="search" id="pdUserSearch" placeholder="Ник или логин" autocomplete="off" aria-label="Поиск пользователей"><div class="pd-users-list" id="pdUsersList"><p class="pd-empty">Загрузка...</p></div></aside>
     <section class="pd-admin-card"><div class="pd-admin-card-head"><h3>Управление профилем</h3></div><div id="pdUserEmpty" class="pd-empty">Выберите пользователя из списка.</div>
     <div id="pdUserDetails" class="hidden"><div class="pd-user-identity"><img id="pdUserAvatar" alt="Аватар" src="png_police_site/profile.png"><div><strong id="pdUserNick"></strong><span id="pdUserMeta"></span><div id="pdUserRoles"></div></div></div>
+    <div class="pd-admin-subcard"><h4>Профиль сайта</h4><button id="pdArchiveProfile" type="button" class="pd-admin-btn pd-admin-danger"></button></div>
     <div class="pd-admin-subcard"><h4>Пароль пользователя</h4><p class="pd-hint">Старые сеансы будут завершены. Новый пароль появится после подтверждения.</p><button id="pdResetPassword" type="button" class="pd-admin-btn pd-admin-danger">Сменить пароль</button><div id="pdPasswordResult" class="pd-temp-password hidden"><label>Новый пароль</label><div class="pd-password-row"><code id="pdPasswordValue"></code><button type="button" id="pdCopyPassword" class="pd-admin-btn pd-admin-ghost">Копировать</button></div></div></div>
     <form id="pdVkForm" class="pd-admin-subcard"><h4>Привязка VK</h4><label for="pdVkUrl">Ссылка на страницу</label><input type="url" id="pdVkUrl" placeholder="https://vk.com/id123456" autocomplete="url"><button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить привязку</button></form>
     </div></section>
@@ -562,6 +563,54 @@ header.header a.brand.pd-unified-brand strong{
   </template>
   <section id="pdAdminQuests" class="hidden" aria-label="Квесты и баллы"></section>
   <section id="pdAdminBattlePass" class="pd-admin-card hidden" aria-label="Боевой пропуск">
+    <details id="bpPrizeEditor" class="pd-admin-subcard">
+      <summary>Призы и кейсы</summary>
+      <p id="bpPrizeStatus" class="pd-hint" role="status"></p>
+      <div class="bp-admin-tools">
+        <form id="bpRewardForm" class="pd-admin-form" hidden>
+          <h3>Ветка наград</h3>
+          <label>Уровень <select id="bpPrizeLevel"></select></label>
+          <label>Название <input name="title" maxlength="120" required></label>
+          <label>Жетоны <input name="coins" type="number" min="0" max="1000000" required></label>
+          <label>Цвет текста <input name="text_color" type="color"></label>
+          <div data-upload-target></div>
+          <label><input name="enabled" type="checkbox"> Показывать награду</label>
+          <button class="pd-admin-btn pd-admin-primary" type="submit">Сохранить награду</button>
+        </form>
+        <form id="bpCaseForm" class="pd-admin-form" hidden>
+          <h3>Кейсы</h3>
+          <label>Кейс <select id="bpPrizeCase"></select></label>
+          <label>Название <input name="title" maxlength="120" required></label>
+          <label>Стоимость в жетонах <input name="cost" type="number" min="1" max="1000000" required></label>
+          <label>Цвет текста <input name="text_color" type="color"></label>
+          <div data-upload-target></div>
+          <label><input name="enabled" type="checkbox"> Показывать кейс</label>
+          <label><input name="milestone" type="checkbox"> Выдавать за каждый десятый уровень</label>
+          <p class="pd-hint" id="bpLegacyCase" hidden>Без списка призов кейс сохраняет выбор между жетонами и XP.</p>
+          <div id="bpCaseDrops"></div>
+          <div class="bonus-tools">
+            <button class="pd-admin-btn pd-admin-ghost" id="bpAddDrop" type="button">+ Приз</button>
+            <button class="pd-admin-btn pd-admin-primary" type="submit">Сохранить кейс</button>
+          </div>
+        </form>
+      </div>
+      <template id="bpUploadTemplate">
+        <label>Ссылка на картинку <input name="image_url" type="url" maxlength="1500"></label>
+        <label>Загрузить с компьютера <input data-prize-picture type="file" accept="image/png,image/jpeg,image/webp"></label>
+      </template>
+      <template id="bpDropTemplate">
+        <fieldset class="bp-drop-editor">
+          <legend>Приз кейса</legend>
+          <label>Название <input name="title" maxlength="120" required></label>
+          <label>Цвет текста <input name="text_color" type="color"></label>
+          <label>Тип <select name="kind"><option value="item">Ручная выдача</option><option value="coins">Жетоны</option><option value="xp">XP</option></select></label>
+          <label>Количество <input name="amount" type="number" min="1" max="100000" required></label>
+          <label>Вес выпадения <input name="weight" type="number" min="1" max="100" required></label>
+          <div data-upload-target></div>
+          <button class="pd-admin-btn pd-admin-ghost" data-remove type="button">Убрать приз</button>
+        </fieldset>
+      </template>
+    </details>
     <div class="bp-admin-tools">
       <form id="bpSeasonWindow" class="pd-admin-subcard pd-admin-form">
         <h3>Период приёма заданий</h3>
@@ -934,16 +983,17 @@ restore();
 <script src="role-manager.js?v=versions-grant-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="battle-pass-task-card.js?v=1"></script>
-<script src="battle-pass-admin.js?v=task-controls-1"></script>
+<script src="battle-pass-prizes-admin.js?v=1"></script>
+<script src="battle-pass-admin.js?v=prizes-1"></script>
 <script src="registration-admin.js?v=quest-audit-1"></script>
-<script src="quests-admin.js?v=department-panels-1"></script>
+<script src="quests-admin.js?v=site-notices-1"></script>
 <script src="handbook-admin.js?v=portal-versions-1"></script>
 <script src="personnel-files.js?v=20261130"></script>
 <script src="news-cover.js?v=20261130"></script>
 <script src="news-admin.js?v=portal-versions-1"></script>
 <script src="suggestions.js?v=1" defer></script>
 <script src="home-binder.js?v=pass-card-1"></script>
-<script src="bonus-client.js?v=catalog-20261201"></script>
+<script src="bonus-client.js?v=bp-reward-source"></script>
 <script src="bonus-admin.js?v=catalog-20261201"></script>
 <script src="prize-catalog.js?v=20261201"></script>
 <script src="chief-vk-admin.js?v=20261201"></script>
@@ -1002,7 +1052,7 @@ async function loadUsers(){const r=await window.PolicePublicData.admin('users');
 function renderUsers(){
  const text=$('pdUserSearch').value.trim().toLowerCase();
  const filtered=users.filter(u=>[u.login,u.nickname,u.department].some(x=>String(x||'').toLowerCase().includes(text)));
- $('pdUsersList').innerHTML=filtered.length?filtered.map(u=>`<button type="button" class="pd-user-option ${selected?.login===u.login?'active':''}" data-pd-user="${escape(u.login)}"><img loading="lazy" src="${escape(u.avatar_url||defaultAvatar)}" alt=""><span><strong>${escape(u.nickname)}</strong><small>${escape(u.login)} · ${escape(u.department)}</small></span></button>`).join(''):'<p class="pd-empty">Пользователи не найдены.</p>';
+ $('pdUsersList').innerHTML=filtered.length?filtered.map(u=>`<button type="button" class="pd-user-option ${selected?.login===u.login?'active':''}" data-pd-user="${escape(u.login)}"><img loading="lazy" src="${escape(u.avatar_url||defaultAvatar)}" alt=""><span><strong>${escape(u.nickname)}</strong><small>${escape(u.login)} · ${escape(u.department)}${u.archived ? " · Архив" : ""}</small></span></button>`).join(''):'<p class="pd-empty">Пользователи не найдены.</p>';
  $('pdUsersList').querySelectorAll('[data-pd-user]').forEach(btn=>btn.onclick=()=>selectUser(btn.dataset.pdUser));
  $('pdUsersList').querySelectorAll('img').forEach(img=>image(img,img.getAttribute('src')));
 }
@@ -1013,9 +1063,25 @@ function selectUser(login){
  $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=[selected.login,selected.department].filter(Boolean).join(' · ');PoliceRoleUI.renderBadges($('pdUserRoles'),selected);
  image($('pdUserAvatar'),selected.avatar_url);$('pdVkUrl').value=selected.vk_url||'';
  $('pdPasswordResult').classList.add('hidden');$('pdPasswordValue').textContent='';
+ const archive=$('pdArchiveProfile');
+ archive.textContent=selected.archived?'Восстановить профиль':'Архивировать профиль';
+ archive.disabled=selected.login===adminUser?.login||selected.role==='developer'||(selected.role==='admin'&&adminUser?.role!=='developer');
  $('pdResetPassword').disabled=selected.role==='developer'||selected.login===adminUser?.login;
  renderUsers();
 }
+$('pdArchiveProfile').onclick=async()=>{
+ if(!selected)return;
+ const player=selected;
+ const archived=!player.archived;
+ if(!confirm((archived?'Архивировать профиль сайта ':'Восстановить профиль сайта ')+player.nickname+'?'))return;
+ const button=$('pdArchiveProfile');button.disabled=true;
+ try{
+  const result=await req('/api/portal/admin/users/'+encodeURIComponent(player.login)+'/archive','PUT',{archived});
+  player.archived=result.archived;
+  showMessage(archived?'Профиль в архиве':'Профиль восстановлен');
+ }catch(e){error(e.message)}
+ finally{if(selected)selectUser(selected.login);}
+};
 $('pdResetPassword').onclick=async()=>{
  if(!selected)return;const login=selected.login;
  if(!confirm('Сменить пароль пользователя '+selected.nickname+'? Все его активные сессии будут завершены.'))return;
@@ -1304,6 +1370,6 @@ window.addEventListener('storage',e=>{if(e.key==='pd_site_token'&&!e.newValue){s
 })();
 </script>
 <script src="profile-client.js?v=bonus-20261201" defer></script>
-<script src="bonus-notices.js?v=20261201" defer></script>
+<script src="bonus-notices.js?v=site-notices-1" defer></script>
 </body>
 </html>

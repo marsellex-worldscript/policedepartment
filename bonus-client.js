@@ -5,7 +5,7 @@
     mythic:'Мифический',epic:'Эпический',legendary:'Легендарный',money:'Денежный',loyal:'Лояльный'
   });
   const statuses = Object.freeze({pending:'Не выдано',issued:'Выдано',void:'Обнулено'});
-  const source = reward => reward.source === 'range' ? 'Тир' : reward.source === 'scratch' ? 'Скретч' : cases[reward.case_key] || 'Кейс';
+  const source = reward => reward.source === 'battle_pass' ? 'Боевой пропуск' : reward.source === 'range' ? 'Тир' : reward.source === 'scratch' ? 'Скретч' : cases[reward.case_key] || 'Кейс';
   const node = (tag,text,className) => {
     const item = document.createElement(tag);
     if (text != null) item.textContent = text;

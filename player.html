@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Профиль</title>
+  <link rel="stylesheet" href="player.css">
+  <script src="public-data.js?v=profile-release-1" defer></script>
+  <script src="player.js?v=1" defer></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="index.html">← Главная</a>
+    <p id="playerStatus" role="status">Загрузка профиля…</p>
+    <div id="playerDetails" hidden>
+      <header class="identity">
+        <img id="playerAvatar" src="employees_assets/blank-avatar.png" alt="" width="76" height="76">
+        <div><h1 id="playerName"></h1><p id="playerDepartment"></p><p id="playerDate"></p></div>
+      </header>
+      <dl id="playerStats"></dl>
+      <nav id="playerContacts" aria-label="Контакты"></nav>
+      <div class="player-lists">
+        <section><h2>Награды</h2><ul id="playerRewards"></ul></section>
+        <section><h2>Активные наказания</h2><ul id="playerPunishments"></ul></section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

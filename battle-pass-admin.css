@@ -50,3 +50,11 @@
 #pdAdminBattlePass .bp-task-card[data-disabled="true"] { border-color:#4b5465; }
 @media (max-width:950px) { #bpTaskList .bp-admin-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:630px) { #bpTaskList .bp-admin-grid { grid-template-columns:minmax(0,1fr); } }
+
+#bpPrizeEditor summary { cursor: pointer; font-weight: 800; }
+#bpPrizeEditor .bp-admin-tools { margin-top: 12px; align-items: start; }
+#bpPrizeEditor [type=color] { width: 70px; height: 32px; padding: 2px; }
+#bpPrizeEditor label:has(> [type=checkbox]) { display: flex; align-items: center; gap: 7px; }
+#bpPrizeEditor [type=checkbox] { width: auto; }
+#bpPrizeEditor [hidden] { display: none !important; }
+.bp-drop-editor { min-width: 0; display: grid; gap: 7px; margin: 8px 0; border: 1px solid #456481; border-radius: 8px; }
