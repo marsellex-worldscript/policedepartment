@@ -15,6 +15,8 @@
   <script src="chief-terms.js?v=20261127"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=portal-versions-1" defer></script>
+  <link rel="stylesheet" href="chief-orders.css?v=1">
+  <script src="chief-orders.js?v=1" defer></script>
   <style>
     :root{
       color-scheme:dark;
@@ -544,7 +546,7 @@
       <div class="hero-left">
         <h1 class="pd-page-title"><span class="pd-page-title__part">АКТИВНОСТЬ</span> <span class="pd-page-title__part pd-page-title__part--pink">ШЕФОВ</span></h1>
       </div>
-      <div class="hero-actions">
+      <div class="hero-actions" id="chiefActivityControls">
         <div class="period-toggle" role="group" aria-label="Период активности">
           <button type="button" data-period="day" aria-pressed="true">Сегодня</button>
           <button type="button" data-period="week" aria-pressed="false">Неделя</button>
@@ -553,6 +555,11 @@
     </div>
   </section>
 
+  <nav class="chief-view-nav" aria-label="Разделы активности шефов">
+    <a href="#activity" aria-current="page">Активность</a>
+    <a href="#orders">Поручения министра <span>Демо</span></a>
+  </nav>
+  <div id="activity">
   <section class="stage-section">
     <div class="scene-shell">
       <div class="background-sign left">LOS SANTOS<small>police department</small></div>
@@ -573,6 +580,37 @@
     <div class="weeks-legend"><span><i style="--legend-color:#53f0c4"></i>LSPD</span><span><i style="--legend-color:#63b8ff"></i>SFPD</span><span><i style="--legend-color:#ff5a9b"></i>LVPD</span></div>
     <p class="weeks-empty" id="weeksEmpty" hidden>Пока нет записей за эти недели.</p>
   </section>
+  </div>
+  <section id="orders" aria-labelledby="ordersTitle" hidden>
+    <header class="chief-orders-cover">
+      <div><span class="chief-orders-demo">Тестовый режим</span><h2 id="ordersTitle">Поручения министра</h2><p>Действия в этом режиме не сохраняются и не влияют на АШ.</p></div>
+      <label class="chief-order-field">Смотреть как
+        <select id="orderRole">
+          <option value="LSPD">Шеф LSPD</option>
+          <option value="SFPD">Шеф SFPD</option>
+          <option value="LVPD">Шеф LVPD</option>
+          <option value="minister">Министр</option>
+        </select>
+      </label>
+    </header>
+    <div class="chief-order-tools">
+      <h3>Поручения</h3>
+      <div role="group" aria-label="Список поручений">
+        <button type="button" data-order-filter="current" aria-pressed="true">Текущие</button>
+        <button type="button" data-order-filter="archive" aria-pressed="false">Архив</button>
+      </div>
+    </div>
+    <div id="chiefOrderCards" class="chief-order-grid"></div>
+    <p id="chiefOrderFeedback" role="status" class="sr-only"></p>
+  </section>
+  <dialog id="chiefOrderDialog" class="chief-order-dialog" aria-labelledby="chiefOrderTitle">
+    <form id="chiefOrderForm">
+      <button type="button" class="chief-order-close" aria-label="Закрыть">×</button>
+      <h3 id="chiefOrderTitle"></h3>
+      <div id="chiefOrderFields"></div>
+      <footer id="chiefOrderActions"></footer>
+    </form>
+  </dialog>
 </main>
 
 <footer class="footer">
