@@ -1,0 +1,56 @@
+.staff-complaints-caption,
+.staff-complaints-message,
+.staff-complaints-department p {
+  color: #acc4da;
+  font-size: 13px;
+}
+.staff-complaints-message:empty { display: none; }
+.staff-complaints-list { display: grid; gap: 18px; }
+.staff-complaints-department {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid #304a64;
+  border-radius: 11px;
+  background: #102237;
+}
+.staff-complaints-department h4 {
+  margin: 0;
+  padding: 11px 14px;
+  color: #bce1fa;
+}
+.staff-complaints-department p { margin: 0; padding: 10px 14px; }
+.staff-complaints-department table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+.staff-complaints-department :is(th, td) {
+  padding: 9px 12px;
+  border-top: 1px solid #b5d4f221;
+  vertical-align: middle;
+}
+.staff-complaints-department th { color: #c1dcf1; background: #152d46; }
+.staff-complaints-department time { white-space: nowrap; }
+.staff-complaints-department a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .17em;
+}
+.staff-complaints-department small { display: block; margin-top: 2px; }
+.staff-complaints-department [data-tone="recent"] { background: #183b31; color: #d4f6e5; }
+.staff-complaints-department [data-tone="warning"] { background: #463b20; color: #ffedb5; }
+.staff-complaints-department [data-tone="open"] { background: #1a3048; color: #d0e7f8; }
+.staff-complaints-department [data-tone="overdue"] { background: #502830; color: #ffdde2; }
+.staff-complaints-department [data-tone="closed"] { background: #282e37; color: #ccd2db; }
+.staff-complaints-department [data-tone="closed"] a { text-decoration: line-through; }
+.staff-complaints-department [data-tone="closed"] a:is(:hover, :focus-visible) { text-decoration: line-through underline; }
+.staff-complaints-badge {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+}

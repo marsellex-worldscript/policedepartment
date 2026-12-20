@@ -282,6 +282,7 @@ header.header a.brand.pd-unified-brand strong{
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=site-notices-2">
 <link rel="stylesheet" href="site-versions-admin.css?v=20261202">
+<link rel="stylesheet" href="staff-complaints.css?v=1">
 <link rel="stylesheet" href="page-titles.css?v=2">
 <link rel="stylesheet" href="battle-pass-task-card.css?v=1">
 <link rel="stylesheet" href="battle-pass-admin.css?v=prizes-1">
@@ -336,6 +337,7 @@ header.header a.brand.pd-unified-brand strong{
     <button type="button" data-pd-tab="reward-queue" role="tab" aria-controls="pdAdminRewardQueue" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#trophy"/></svg></span><span class="pd-admin-sidebar-label"><span>Выдача призов</span></span></button>
     <button type="button" data-pd-tab="quests" role="tab" aria-controls="pdAdminQuests" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#book"/></svg></span><span class="pd-admin-sidebar-label"><span>Квесты и баллы</span></span></button>
     <button type="button" data-pd-tab="battle-pass" role="tab" aria-controls="pdAdminBattlePass" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><img src="battle-pass-assets/shield.webp" width="23" height="23" alt=""></span><span class="pd-admin-sidebar-label"><span>Боевой пропуск</span></span></button>
+    <button type="button" data-pd-tab="staff-complaints" role="tab" aria-controls="pdAdminStaffComplaints" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#file"/></svg></span><span class="pd-admin-sidebar-label"><span>ЖБ сотрудников (тест)</span></span></button>
     <button type="button" data-pd-tab="personnel" role="tab" aria-controls="pdAdminPersonnel" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#file"/></svg></span><span class="pd-admin-sidebar-label"><span>Личные дела сотрудников</span></span></button>
   </nav>
   <div class="pd-admin-content">
@@ -439,6 +441,16 @@ header.header a.brand.pd-unified-brand strong{
       <div class="pd-admin-card-head"><h3>Обучение биндеру</h3><a href="binder-guide.html" target="_blank" rel="noopener">Открыть инструкции ↗</a></div>
     </section>
   </section>
+  <section id="pdAdminStaffComplaints" class="pd-admin-card hidden" role="tabpanel" aria-label="ЖБ сотрудников (тест)">
+    <div class="pd-admin-card-head">
+      <h3>ЖБ сотрудников (тест)</h3>
+      <button type="button" class="pd-admin-btn pd-admin-ghost" data-complaints-refresh>Обновить</button>
+    </div>
+    <p class="staff-complaints-caption">Последние 20 жалоб каждого департамента. Даты указаны по Москве.</p>
+    <p class="staff-complaints-message" data-complaints-status role="status"></p>
+    <div class="staff-complaints-list" data-complaints-list></div>
+  </section>
+
   <section id="pdAdminSiteVersions" class="pd-admin-card hidden" aria-label="Версии сайта">
     <div class="pd-admin-card-head"><h3>Версии сайта</h3></div>
     <dl class="site-version-overview">
@@ -998,6 +1010,7 @@ restore();
 <script src="prize-catalog.js?v=20261201"></script>
 <script src="chief-vk-admin.js?v=20261201"></script>
 <script src="site-versions-admin.js?v=quest-audit-1"></script>
+<script src="staff-complaints.js?v=1"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
@@ -1009,7 +1022,7 @@ let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['users','registrations','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','battle-pass','personnel'];
+const adminTabs=['users','registrations','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','battle-pass','personnel','staff-complaints'];
 function linkedTab(){
  const hash=location.hash.slice(1);
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
@@ -1322,6 +1335,7 @@ function setTab(tab){
  $('pdAdminRewardQueue').classList.toggle('hidden',tab!=='reward-queue');
  $('pdAdminQuests').classList.toggle('hidden',tab!=='quests');
  $('pdAdminBattlePass').classList.toggle('hidden',tab!=='battle-pass');
+ $('pdAdminStaffComplaints').classList.toggle('hidden',tab!=='staff-complaints');
  $('pdAdminPersonnel').classList.toggle('hidden',tab!=='personnel');
  error('');
  if(tab==='users'&&adminUser&&!usersReady&&!usersLoad){
@@ -1339,6 +1353,7 @@ function setTab(tab){
    window.PoliceBinderGuideAdmin?.init(req);
  }
  if(tab==='news')window.PoliceNewsAdmin?.init(req,adminUser?.role);
+ if(tab==='staff-complaints')window.PoliceStaffComplaints?.init(req);
  if(tab==='site-versions')window.PoliceSiteVersionsAdmin?.init(req);
  if(tab==='quests')window.PoliceQuestAdmin?.init();
  if(tab==='battle-pass')window.PoliceBattlePassAdmin?.init(req);
