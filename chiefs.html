@@ -11,12 +11,12 @@
   <link rel="preload" href="chiefs_assets/city-night.webp" as="image" type="image/webp">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=profile-release-catalog-20261201"></script>
+  <script src="public-data.js?v=minister-orders-1"></script>
   <script src="chief-terms.js?v=20261127"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=portal-versions-1" defer></script>
-  <link rel="stylesheet" href="chief-orders.css?v=1">
-  <script src="chief-orders.js?v=1" defer></script>
+  <link rel="stylesheet" href="chief-orders.css?v=live-1">
+  <script src="chief-orders.js?v=live-1" defer></script>
   <style>
     :root{
       color-scheme:dark;
@@ -557,7 +557,7 @@
 
   <nav class="chief-view-nav" aria-label="Разделы активности шефов">
     <a href="#activity" aria-current="page">Активность</a>
-    <a href="#orders">Поручения министра <span>Демо</span></a>
+    <a href="#orders">Поручения министра</a>
   </nav>
   <div id="activity">
   <section class="stage-section">
@@ -583,23 +583,22 @@
   </div>
   <section id="orders" aria-labelledby="ordersTitle" hidden>
     <header class="chief-orders-cover">
-      <div><span class="chief-orders-demo">Тестовый режим</span><h2 id="ordersTitle">Поручения министра</h2><p>Действия в этом режиме не сохраняются и не влияют на АШ.</p></div>
-      <label class="chief-order-field">Смотреть как
-        <select id="orderRole">
-          <option value="LSPD">Шеф LSPD</option>
-          <option value="SFPD">Шеф SFPD</option>
-          <option value="LVPD">Шеф LVPD</option>
-          <option value="minister">Министр</option>
-        </select>
-      </label>
+      <div><h2 id="ordersTitle">Поручения министра</h2><p>Сроки по Москве. Поручения не влияют на АШ.</p></div>
+      <button type="button" id="chiefOrderCreate" class="chief-order-button" hidden>+ Новое поручение</button>
     </header>
     <div class="chief-order-tools">
-      <h3>Поручения</h3>
+      <label class="chief-order-field">Департамент
+        <select id="orderDepartment">
+          <option value="all">Все департаменты</option>
+          <option>LSPD</option><option>SFPD</option><option>LVPD</option>
+        </select>
+      </label>
       <div role="group" aria-label="Список поручений">
         <button type="button" data-order-filter="current" aria-pressed="true">Текущие</button>
         <button type="button" data-order-filter="archive" aria-pressed="false">Архив</button>
       </div>
     </div>
+    <p id="chiefOrderStatus" role="status"></p>
     <div id="chiefOrderCards" class="chief-order-grid"></div>
     <p id="chiefOrderFeedback" role="status" class="sr-only"></p>
   </section>
@@ -608,6 +607,7 @@
       <button type="button" class="chief-order-close" aria-label="Закрыть">×</button>
       <h3 id="chiefOrderTitle"></h3>
       <div id="chiefOrderFields"></div>
+      <p id="chiefOrderError" role="alert"></p>
       <footer id="chiefOrderActions"></footer>
     </form>
   </dialog>
