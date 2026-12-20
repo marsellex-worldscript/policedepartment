@@ -71,3 +71,9 @@
 .site-notice-copy { display: grid; gap: 3px; overflow-wrap: anywhere; }
 .site-notice-author { justify-self: start; border-radius: 4px; padding: 1px 6px; background: #264963; }
 .site-notice time { color: #a6bfd7; font-size: .78em; }
+
+@media(max-width:620px) {
+  .head-actions #bellBtn { display: grid; width: 34px; height: 34px; flex: 0 0 34px; }
+  header.header.home-dock .head-actions { position: static; }
+  .home-dock .head-actions #bellBtn { position: absolute; z-index: 1; top: 5px; right: 14px; }
+}
