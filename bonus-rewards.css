@@ -55,3 +55,19 @@
 .scratch-card>span { font-size:42px; color:#b4ddff; }
 [data-scratch-result]:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px 14px; margin-top:12px; }
 [data-scratch-result] a{color:#8ed6ff}
+
+#bellBtn[data-unread] { position: relative; }
+#bellBtn[data-unread]::after {
+  content: ''; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px;
+  border-radius: 50%; background: #65e2af; box-shadow: 0 0 7px #65e2af8c;
+}
+.site-notice-list { display: grid; gap: 5px; margin: 8px 0; }
+.bonus-notices .site-notice {
+  display: grid; grid-template-columns: 40px minmax(0,1fr); align-items: start; gap: 10px;
+  padding: 8px; color: #e5f4ff; background: #172d44; border: 1px solid transparent; border-radius: 8px;
+}
+.bonus-notices .site-notice:is(:hover,:focus-visible) { border-color: #638fb7; }
+.site-notice img { width: 40px; height: 40px; object-fit: cover; border-radius: 7px; }
+.site-notice-copy { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.site-notice-author { justify-self: start; border-radius: 4px; padding: 1px 6px; background: #264963; }
+.site-notice time { color: #a6bfd7; font-size: .78em; }

@@ -1,0 +1,24 @@
+:root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; }
+body { margin: 0; color: #e9f3ff; background: #0a1726; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(#061425a8, #081627ed), url('png_police_site/hero_night.webp') center/cover;
+  filter: blur(5px);
+}
+main { width: min(840px, calc(100% - 32px)); margin: 36px auto; }
+a { color: #8fd2ff; }
+.identity, #playerStats, .player-lists section {
+  padding: 20px; border: 1px solid #345778; border-radius: 16px; background: #11263be8;
+}
+.identity { display: flex; gap: 16px; align-items: center; margin-top: 14px; }
+.identity img { border-radius: 50%; object-fit: cover; background: #fff; }
+h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); overflow-wrap: anywhere; }
+h2 { margin: 0 0 8px; font-size: 1rem; }
+.identity p { margin: 3px 0; color: #aac5df; }
+#playerStats, .player-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 12px; }
+#playerStats dt { color: #aac5df; }
+#playerStats dd { margin: 0; font-size: 1.25rem; font-weight: 750; }
+#playerContacts { display: flex; gap: 14px; margin: 14px 0; }
+#playerContacts:empty { display: none; }
+.player-lists { grid-template-columns: repeat(auto-fit, minmax(min(250px,100%),1fr)); }
+.player-lists ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }

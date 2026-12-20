@@ -1,10 +1,11 @@
-/* Police Department: one site-wide 24-hour session from sign-in. */
+/* Police Department: rolling site session. */
 (() => {
   'use strict';
   if (window.PoliceSession) return;
   const KEY = 'pd_site_token';
   const EXP = 'pd_site_token_expires_at';
-  const DAY = 24 * 60 * 60 * 1000;
+  const SESSION_WINDOW = 3 * 24 * 60 * 60 * 1000;
+  let nextActivity = 0;
   function clear() {
     localStorage.removeItem(KEY);
     localStorage.removeItem(EXP);
@@ -15,23 +16,23 @@
     const value = localStorage.getItem(KEY);
     const expires = Number(localStorage.getItem(EXP) || 0);
     if (!value || !/^[0-9a-f]{64}$/i.test(value) || !Number.isFinite(expires) || expires <= Date.now()) {
-      // Old tokens without a sign-in timestamp are not migrated with a new 24-hour clock.
       if (value || sessionStorage.getItem(KEY)) clear();
       return null;
     }
     if (sessionStorage.getItem(KEY) !== value) sessionStorage.setItem(KEY, value);
     return value;
   }
-  function save(token) {
+  function save(token, expiresAt) {
     if (typeof token !== 'string' || !/^[0-9a-f]{64}$/i.test(token)) throw new Error('Некорректная сессия');
-    // The local timer uses the browser clock. The server independently enforces session expiry.
-    localStorage.setItem(EXP, String(Date.now() + DAY));
+    const expiry = Date.parse(expiresAt);
+    localStorage.setItem(EXP, String(Number.isFinite(expiry) ? expiry : Date.now() + SESSION_WINDOW));
+    nextActivity = 0;
     localStorage.setItem(KEY, token);
     sessionStorage.setItem(KEY, token);
     window.dispatchEvent(new Event('pd-session-changed'));
   }
   async function signIn(login,password) {
-    const {session_token: token} = await window.PolicePublicData.login(login,password);
+    const {session_token: token,expires_at: expiry} = await window.PolicePublicData.login(login,password);
     let profile;
     try {
       profile = await window.PolicePublicData.session(token);
@@ -40,8 +41,27 @@
       throw new Error('Не удалось загрузить профиль. Попробуйте войти ещё раз.');
     }
     if (!profile?.user) throw new Error('Не удалось загрузить профиль. Попробуйте войти ещё раз.');
-    save(token);
+    save(token,expiry);
     return {token,user:profile.user};
+  }
+  async function recordActivity(event) {
+    if (!event.isTrusted || document.hidden || Date.now() < nextActivity) return;
+    const token = get();
+    if (!token || !window.PolicePublicData) return;
+    nextActivity = Date.now() + 60_000;
+    try {
+      const result = await window.PolicePublicData.touchSession(token);
+      if (localStorage.getItem(KEY) !== token) return;
+      const expiry = Date.parse(result.expires_at);
+      const oldExpiry = Number(localStorage.getItem(EXP) || 0);
+      if (Number.isFinite(expiry) && expiry > oldExpiry) localStorage.setItem(EXP, String(expiry));
+    } catch (error) {
+      if (error.status === 401 && localStorage.getItem(KEY) === token) clear();
+    }
+  }
+
+  for (const event of ['pointerdown','keydown','wheel','touchmove']) {
+    window.addEventListener(event, recordActivity, {passive:true});
   }
   window.PoliceSession = Object.freeze({ get, save, signIn, clear, expiresAt: () => Number(localStorage.getItem(EXP) || 0) });
   // Keep the browser profile in sync across tabs. Don't blindly log out on network errors.

@@ -23,7 +23,11 @@
   function result(employee, podium) {
     const card = element(podium ? 'article' : 'li', podium ? 'home-rank-card place-' + employee.place : 'home-rank-row');
     const identity = element('header', 'home-rank-name');
-    identity.append(element('span', 'home-rank-place', employee.place), element('h3', '', employee.nickname));
+    const name = element('h3');
+    const profile = element('a', '', employee.nickname);
+    profile.href = 'player.html?nick=' + encodeURIComponent(employee.nickname);
+    name.append(profile);
+    identity.append(element('span', 'home-rank-place', employee.place), name);
     const metrics = element('dl', 'home-rank-metrics');
     metrics.append(
       metric('Реаг.', employee.count, false),

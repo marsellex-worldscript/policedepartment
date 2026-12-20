@@ -7,16 +7,16 @@
   <meta name="description" content="Боевой пропуск Police Department Platinum. Задания, награды, кейсы и рейтинг сезона.">
   <title>Боевой пропуск</title>
   <link rel="icon" href="pd_favicon.png" type="image/png">
-  <link rel="stylesheet" href="battle-pass.css?v=full-banner-1">
+  <link rel="stylesheet" href="battle-pass.css?v=prizes-full-banner-1">
   <link rel="stylesheet" href="battle-pass-task-card.css?v=1">
   <link rel="preload" href="battle-pass-assets/season-banner-still.webp" as="image">
   <link rel="preload" href="battle-pass-assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="site-session.js?v=signin-1" defer></script>
-  <script src="public-data.js?v=battle-pass-presence-1" defer></script>
+  <script src="site-session.js?v=rolling-3" defer></script>
+  <script src="public-data.js?v=profile-release-battle-pass-presence-1" defer></script>
   <script src="role-ui.js?v=portal-versions-1" defer></script>
   <script src="battle-pass-chrome.js?v=full-banner-1" defer></script>
   <script src="battle-pass-task-card.js?v=1" defer></script>
-  <script src="battle-pass.js?v=versions-1-dashboard-1" defer></script>
+  <script src="battle-pass.js?v=prizes-versions-1-dashboard-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#pass-content">К содержанию</a>
@@ -70,9 +70,7 @@
               <p class="muted" id="player-completed"></p>
             </div>
           </div>
-          <aside class="premium-card"><h3 data-pass-icon="crown">Премиум-доступ</h3>
-            <button type="button" class="button gold" id="premium-button"></button>
-          </aside>
+          <a class="button" id="milestone-progress" href="#cases" data-pass-icon="crate" hidden></a>
         </section>
         <section class="panel online-panel" aria-labelledby="pass-online-title">
           <div class="online-head"><h2 id="pass-online-title">Онлайн в пропуске</h2><span class="online-count" id="pass-online-count" hidden></span></div>
@@ -131,7 +129,7 @@
               <label class="field">Поиск по нику<input type="search" id="ranking-search" placeholder="Найти участника" autocomplete="off"></label>
             </header>
             <div class="ranking-scroll" tabindex="0" role="region" aria-label="Таблица рейтинга">
-              <table><thead><tr><th scope="col">Место</th><th scope="col">Участник</th><th scope="col">Уровень</th><th scope="col">XP</th><th scope="col">Квесты</th><th scope="col">Ветка</th></tr></thead><tbody id="ranking-list"></tbody></table>
+              <table><thead><tr><th scope="col">Место</th><th scope="col">Участник</th><th scope="col">Уровень</th><th scope="col">XP</th><th scope="col">Квесты</th></tr></thead><tbody id="ranking-list"></tbody></table>
             </div>
           </article>
         </div>

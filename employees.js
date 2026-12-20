@@ -34,7 +34,11 @@ async function loadAvatars(){
   }catch(error){console.warn('[Police] Activity avatars:',error.message);}
  }
 }
-function identity(p){return `<span class="employee-identity">${avatar(p,'table-avatar')}<span><b>${escape(p.nickname)}</b>${p.login?`<small>@${escape(p.login)}</small>`:''}</span></span>`;}
+function profileLink(p){
+ const href=p.login?'player.html?login='+encodeURIComponent(p.login):'player.html?nick='+encodeURIComponent(p.nickname);
+ return `<a href="${href}">${escape(p.nickname)}</a>`;
+}
+function identity(p){return `<span class="employee-identity">${avatar(p,'table-avatar')}<span><b>${profileLink(p)}</b>${p.login?`<small>@${escape(p.login)}</small>`:''}</span></span>`;}
 document.addEventListener('error',e=>{const image=e.target;if(image instanceof HTMLImageElement&&image.dataset.fallback&&image.getAttribute('src')!==image.dataset.fallback)image.src=image.dataset.fallback;},true);
 $('categories').innerHTML=categories.map((c,i)=>`<button type="button" data-category="${i}" aria-pressed="${i===0}"><img src="png_police_site/${c.icon}.png" alt=""><span>${c.label}</span></button>`).join('');
 function render(){
@@ -56,7 +60,7 @@ function render(){
  $('theftStatus').textContent=loading?'Загружаем реагирования полиции…':loadError||(live?date(live.updated_at)+' МСК'+(outOfDate?' · Данные давно не обновлялись':'')+(live.profiles_available===false?' · Профили недоступны':'')+(ranked.length?'':' · За выбранный период реагирований нет.'):'');
  document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.category)===selected)));
  document.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===period)));
- $('podium').innerHTML=ranked.slice(0,3).map((p,i)=>`<article class="winner place-${i+1}" aria-label="${i+1} место: ${escape(p.nickname)}"><div class="player-card" style="--scene:url('employees_assets/rank-${i+1}.webp')"><div class="rank-tag">${i===0?'★ ':''}${i+1} МЕСТО</div><div class="player-content"><div class="avatar">${avatar(p)}<span class="player-number">${i+1}</span></div><h3 class="player-name">${escape(p.nickname)}</h3><div class="player-login">${p.login?'@'+escape(p.login):''}</div><div class="player-value">${fmt.format(p.count)}</div><div class="player-unit">${c.unit}</div>${isTheft?`<div class="player-rewards"><span>Сумма<strong>${money(p.reward)}</strong></span><span>Средняя<strong>${money(p.average_reward)}</strong></span></div><button class="history-open" type="button" data-history-officer="${i}">История ↗</button>`:''}</div></div><div class="pedestal" aria-hidden="true"></div></article>`).join('');
+ $('podium').innerHTML=ranked.slice(0,3).map((p,i)=>`<article class="winner place-${i+1}" aria-label="${i+1} место: ${escape(p.nickname)}"><div class="player-card" style="--scene:url('employees_assets/rank-${i+1}.webp')"><div class="rank-tag">${i===0?'★ ':''}${i+1} МЕСТО</div><div class="player-content"><div class="avatar">${avatar(p)}<span class="player-number">${i+1}</span></div><h3 class="player-name">${profileLink(p)}</h3><div class="player-login">${p.login?'@'+escape(p.login):''}</div><div class="player-value">${fmt.format(p.count)}</div><div class="player-unit">${c.unit}</div>${isTheft?`<div class="player-rewards"><span>Сумма<strong>${money(p.reward)}</strong></span><span>Средняя<strong>${money(p.average_reward)}</strong></span></div><button class="history-open" type="button" data-history-officer="${i}">История ↗</button>`:''}</div></div><div class="pedestal" aria-hidden="true"></div></article>`).join('');
  $('podium').closest('.podium-stage').hidden=ranked.length===0;
  $('rankingRows').innerHTML=ranked.slice(3).map((p,i)=>`<tr><td>${String(i+4).padStart(2,'0')}</td><td>${isTheft?`<button type="button" class="history-name" data-history-officer="${i+3}">${identity(p)}</button>`:identity(p)}</td>${isTheft?'':`<td>${escape(p.department)}</td>`}<td>${fmt.format(p.count)}</td>${isTheft?`<td>${money(p.reward)}</td><td>${money(p.average_reward)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${isTheft?5:4}" class="empty-row">${ranked.length?'Остальные участники появятся здесь':'Нет данных за период'}</td></tr>`;
  $('resultCount').textContent=ranked.length+' сотрудников'+(isTheft?' · '+({day:'24 часа',week:'7 дней',month:'30 дней'}[period]):' · демо');
