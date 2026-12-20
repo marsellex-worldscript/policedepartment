@@ -85,7 +85,7 @@
 .chief-order-status[data-state=failed] { color: #ffd1d6; background: #542937; }
 .chief-order-status[data-state=completed] { color: #b5f4d9; background: #1c4838; }
 .chief-order-status[data-state=exempt] { color: #ded2ff; background: #42365c; }
-.chief-order-dialog .chief-order-description { white-space: pre-wrap; }
+.chief-order-description { white-space: pre-wrap; }
 #chiefOrderStatus:empty, #chiefOrderError:empty { display: none; }
 #chiefOrderStatus { color: #bdd4ed; }
 #chiefOrderError:not(:empty) { color: #ffc2cb; margin-top: 10px; }

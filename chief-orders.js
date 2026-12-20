@@ -36,8 +36,10 @@
   const end = order => start(order.ends_on)+dayMs;
   const dayText = day => day.split('-').reverse().join('.');
   const now = () => Date.now()+clockOffset;
-  const canReport = order => data && !data.manage && order.department===data.department &&
-      now()>=start(order.starts_on) && now()<end(order) && ['assigned','failed'].includes(order.state);
+  const archived = order => decisions.includes(order.state) || end(order)<=now();
+  const canReport = order => data && (data.developer || (!data.manage &&
+    order.department===data.department && now()>=start(order.starts_on) &&
+    now()<end(order) && ['assigned','failed'].includes(order.state)));
 
   function draw() {
     create.hidden=!data?.manage;
@@ -48,7 +50,7 @@
     for(const dept of shownDepartments){
       const column=node('section','chief-order-column');
       column.append(node('h3','',dept));
-      const orders=data.items.filter(order=>order.department===dept && (end(order)<=now())===(filter==='archive'));
+      const orders=data.items.filter(order=>order.department===dept && archived(order)===(filter==='archive'));
       if(!orders.length)column.append(node('p','','Поручений пока нет.'));
       for(const order of orders)column.append(card(order));
       grid.append(column);
@@ -127,9 +129,12 @@
       field('Комментарий к отчёту','note','textarea',order.report_note,{maxLength:1000});
       actions.append(button('Отправить отчёт'));
     }else if(mode==='decide'){
-      choose('Решение','state',decisions.map(v=>[v,states[v]]),decisions.includes(order.state)?order.state:'completed');
+      choose('Решение','state',decisions.map(v=>[v,({completed:'Одобрить · выполнено',failed:'Отклонить · не выполнено',exempt:'Освобождён по квестам'})[v]]),decisions.includes(order.state)?order.state:'completed');
       field('Комментарий к решению','note','textarea',order.decision_note,{maxLength:1000});
       actions.append(button('Сохранить решение'));
+    }else if(mode==='delete'){
+      fields.append(node('p','','Удалить это поручение и его отчёт из списка и архива?'));
+      actions.append(button('Удалить'),button('Отмена',()=>showDialog('details',order),true));
     }else{
       fields.append(node('p','',order.department+' · '+states[order.state]+' · '+dayText(order.starts_on)+' – '+dayText(order.ends_on)),
         node('p','chief-order-description',order.description),
@@ -155,6 +160,7 @@
       if(data.manage)actions.append(button('Изменить поручение',()=>showDialog('edit',order),true),
         button('Изменить решение',()=>showDialog('decide',order)));
       if(canReport(order))actions.append(button('Сдать отчёт',()=>showDialog('report',order)));
+      if(data.developer)actions.append(button('Удалить поручение',()=>showDialog('delete',order),true));
     }
     if(!dialog.open)dialog.showModal();
   }
@@ -210,8 +216,13 @@
     try{
       await PolicePublicData.writeMinisterOrder(mode,payload);
       dialog.close();
+      if(mode==='decide')selectFilter('archive');
       await load();
-      $('chiefOrderFeedback').textContent=mode==='report'?'Отчёт отправлен на рассмотрение.':'Поручение сохранено.';
+      $('chiefOrderFeedback').textContent={
+        report:'Отчёт отправлен на рассмотрение.',
+        decide:'Решение сохранено. Поручение в архиве.',
+        delete:'Поручение удалено.'
+      }[mode]||'Поручение сохранено.';
     }catch(e){
       error.textContent=e.message;
     }finally{
@@ -232,15 +243,13 @@
     trigger=null;
   });
   department.addEventListener('change',draw);
-  for(const control of document.querySelectorAll('[data-order-filter]')){
-    control.addEventListener('click',()=>{
-      filter=control.dataset.orderFilter;
-      for(const other of document.querySelectorAll('[data-order-filter]')){
-        other.setAttribute('aria-pressed',String(other===control));
-      }
-      draw();
-    });
+  const filters=document.querySelectorAll('[data-order-filter]');
+  function selectFilter(value) {
+    filter=value;
+    for(const choice of filters)choice.setAttribute('aria-pressed',String(choice.dataset.orderFilter===filter));
+    draw();
   }
+  for(const choice of filters)choice.addEventListener('click',()=>selectFilter(choice.dataset.orderFilter));
   window.addEventListener('hashchange',showView);
   window.addEventListener('pd-session-changed',()=>{
     data=null;
