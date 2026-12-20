@@ -57,7 +57,7 @@
   }
 
   async function loadPreviews() {
-    const list = preview.querySelector('.home-news-items');
+    const list = preview.querySelector('.home-news-items') || preview;
     try {
       const posts = await PolicePublicData.newsPreviews();
       list.replaceChildren(...posts.map(previewCard));

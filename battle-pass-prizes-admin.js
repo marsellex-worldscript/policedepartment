@@ -81,7 +81,8 @@
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       const button = event.submitter;
-      if(!data||!button||button.disabled)return;
+      if(!data||!button||form.dataset.saving||Number(form.dataset.uploading)>0)return;
+      form.dataset.saving='1';
       button.disabled=true;
       try {
         const result = await request(root+action,'POST',read());
@@ -92,7 +93,7 @@
         await load();
         status.textContent='Сохранено.';
       } catch (error) { status.textContent=error.message; }
-      finally { button.disabled=false; }
+      finally { delete form.dataset.saving;button.disabled=false; }
     });
   }
 
@@ -108,14 +109,22 @@
     if(!input?.files?.[0]||!request)return;
     const scope=input.closest('fieldset,form');
     const url=scope.querySelector('[name=image_url]');
-    const submit=scope.closest('form').querySelector('[type=submit]');
+    const form=scope.closest('form');
+    const submit=form.querySelector('[type=submit]');
+    form.dataset.uploading=String(Number(form.dataset.uploading||0)+1);
     input.disabled=submit.disabled=true;
     try {
       const base64=await window.PoliceNewsCover(input.files[0]);
       url.value=(await request(root+'prize-image','POST',{base64})).url;
       status.textContent='Изображение загружено.';
     } catch(error){status.textContent=error.message;}
-    finally { input.value='';input.disabled=submit.disabled=false; }
+    finally {
+      input.value='';
+      input.disabled=false;
+      const pending=Number(form.dataset.uploading)-1;
+      form.dataset.uploading=String(pending);
+      submit.disabled=pending>0||Boolean(form.dataset.saving);
+    }
   });
   save(reward,'save-reward',()=>({...readFields(reward),level:Number(rewardSelect.value),
     coins:Number(reward.elements.coins.value),enabled:reward.elements.enabled.checked}));
