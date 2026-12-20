@@ -50,6 +50,7 @@
   color:var(--quest-dept-color);background:var(--quest-dept-fill);
   border-color:color-mix(in srgb,var(--quest-dept-color) 55%,transparent);
 }
+.quest-table-wrap .quest-dept-badge{white-space:nowrap;overflow-wrap:normal}
 .quest-dept-switch .quest-dept-badge:is(:hover,[aria-pressed=true]){
   border-color:var(--quest-dept-color);box-shadow:inset 0 -2px var(--quest-dept-color);
 }
@@ -71,8 +72,8 @@
 .quest-toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;max-width:calc(100% - 24px);width:max-content;margin:0;padding:10px 15px;border:1px solid #436984;border-radius:10px;background:#102739;box-shadow:0 10px 50px #0009}
 @media(max-width:950px){.quest-exchange-grid{grid-template-columns:1fr}}
 @media(max-width:680px){
-  .quest-primary-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .quest-primary-nav button{gap:7px;font-size:.78rem;padding:8px;min-height:55px}
+  .quest-primary-nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+  .quest-primary-nav button{gap:8px;font-size:.78rem;padding:8px 10px;min-height:44px;white-space:nowrap}
   .quest-primary-nav .nav-icon{width:20px;height:20px}
   .quest-chief-grid{grid-template-columns:1fr}
   .quest-subpanel{padding:10px}

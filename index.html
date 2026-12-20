@@ -115,7 +115,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .pd-edit-avatar{display:flex;gap:12px;align-items:center;margin:8px 0}.pd-edit-avatar img{width:58px;height:58px;object-fit:cover;border-radius:12px;border:1px solid #46789e;background:#0a1e30}.pd-edit-avatar span{color:#aac8de;font-size:11px}
 .pd-admin-form{display:grid;gap:10px}.pd-admin-form label{font-size:11px;color:#abc9dc;font-weight:750}.pd-admin-form input,.pd-admin-form select{width:100%;background:#06192a;color:#fff;border:1px solid #355c7e;border-radius:9px;padding:10px}
 .pd-admin-form .pd-admin-btn{margin-top:6px}.pd-empty{font-size:12px;color:#95b4cd;line-height:1.7;padding:12px 4px}
-.roster .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.roster .person{min-width:0}.roster .person strong{white-space:normal}
+.roster .avatar{position:relative;overflow:hidden}
+.roster .avatar img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.roster .person{min-width:0}.roster .person strong{white-space:normal}
 @media(max-width:900px){.pd-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.pd-admin-layout,.pd-admin-grid{grid-template-columns:1fr}.pd-admin-section{scroll-margin-top:75px}.pd-admin-heading{align-items:flex-start}.pd-admin-heading h2{font-size:26px}.pd-admin-tabs button{flex:1;padding:10px 7px;font-size:11px}.pd-admin-grid{gap:11px}}
 body:not(.pd-admin-only) #pdAdminSection{display:none!important}
