@@ -18,6 +18,7 @@
     ['Устав и подразделения', ['upd','factions','divisions']],
     ['Практика службы', ['instructions','roleplay','radio-codes','commands','training','checkpoints','operations']],
     ['Карьерный рост', ['promotions','exams']],
+    ['Информация для старшего состава', ['senior-blacklist','senior-leadership']],
     ['Ссылки', ['resources']]
   ];
   const normalize = value => value.toLocaleLowerCase('ru').replaceAll('ё','е');
