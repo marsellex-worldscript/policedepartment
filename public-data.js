@@ -55,7 +55,7 @@
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.ok === false) {
       const status = response.ok ? (data?.status ?? 502) : response.status;
-      const message = data?.error || (data?.code==='PT404' ? data.message : '') || (status === 401 ? 'Сессия истекла' :
+      const message = data?.error || (data?.code==='PT404' || (name==='pd_minister_order_write' && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
         status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + status + ')');
       throw Object.assign(new Error(message), {status});
     }
@@ -92,6 +92,10 @@
       const data = await callRpc('pd_role_directory',{p_token:requireSession(),p_offset:offset});
       return {...data,items:data.items.map(avatarItem)};
     },
+    ministerOrders: () => callRpc('pd_minister_orders',{p_token:requireSession()}),
+    writeMinisterOrder: (action,data) => callRpc('pd_minister_order_write',{
+      p_token:requireSession(),p_action:action,p_data:data
+    }),
     employeeActivity: (metric,period) => callRpc('pd_employee_activity',{p_metric:metric,p_period:period}),
     activityAvatars: names => callRpc('pd_activity_avatars',{p_names:names}),
     siteNotices: token => callRpc('pd_site_notices',{p_token:requireSession(token)}),

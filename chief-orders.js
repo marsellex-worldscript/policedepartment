@@ -4,180 +4,254 @@
   const $ = id => document.getElementById(id);
   const grid = $('chiefOrderCards');
   const dialog = $('chiefOrderDialog');
+  const form = $('chiefOrderForm');
   const fields = $('chiefOrderFields');
   const actions = $('chiefOrderActions');
-  const role = $('orderRole');
-  const statuses = {
-    open: 'В работе', review: 'На проверке', returned: 'На доработке', accepted: 'Принято'
-  };
-  const orders = [
-    {id: 1, dept: 'LSPD', title: 'Провести совместный патруль', period: 'Следующие 7 дней',
-      description: 'Соберите экипажи департамента, проведите общий патруль и приложите кадры с построения и завершения.', state: 'open'},
-    {id: 2, dept: 'SFPD', title: 'Организовать занятие для новичков', period: 'До конца недели',
-      description: 'Проведите занятие по работе с рацией и приложите запись итогового разбора.', state: 'review',
-      report: {proof: 'https://example.com/demo-report', note: 'Занятие проведено. Приложена тестовая ссылка на запись.'}},
-    {id: 3, dept: 'LVPD', title: 'Обновить памятку департамента', period: 'Следующие 5 дней',
-      description: 'Проверьте контакты старшего состава и приложите ссылку на обновлённую памятку.', state: 'returned',
-      decision: 'Добавьте ссылку на обновлённый раздел с контактами.'},
-    {id: 4, dept: 'LSPD', title: 'Провести разбор работы экипажей', period: 'Прошлая неделя',
-      description: 'Обсудите результаты патрулей со старшим составом.', state: 'accepted',
-      decision: 'Отчёт принят.'}
-  ];
-  let filter = 'current';
-  let selected = null;
-  let lastOrderId = null;
+  const department = $('orderDepartment');
+  const create = $('chiefOrderCreate');
+  const status = $('chiefOrderStatus');
+  const error = $('chiefOrderError');
+  const departments = ['LSPD','SFPD','LVPD'];
+  const states = {assigned:'В работе',review:'На рассмотрении',completed:'Выполнено',failed:'Не выполнено',exempt:'Освобождён'};
+  const decisions = ['completed','failed','exempt'];
+  const dayMs = 86400000;
+  const dateTime = new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'});
+  let data = null, filter = 'current', opened = null, trigger = null, saving = false, revision = 0, clockOffset = 0;
 
-  function node(tag, className, text) {
-    const element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text) element.textContent = text;
-    return element;
+  function node(tag,className,text) {
+    const el = document.createElement(tag);
+    if(className)el.className=className;
+    if(text)el.textContent=text;
+    return el;
   }
 
-  function showView() {
-    const ordersOpen = location.hash === '#orders';
-    $('activity').hidden = ordersOpen;
-    $('chiefActivityControls').hidden = ordersOpen;
-    $('orders').hidden = !ordersOpen;
-    for (const link of document.querySelectorAll('.chief-view-nav a')) {
-      if (link.hash === (ordersOpen ? '#orders' : '#activity')) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
+  function button(label,handler,secondary=false) {
+    const el=node('button','chief-order-button'+(secondary?' secondary':''),label);
+    el.type=handler?'button':'submit';
+    if(handler)el.addEventListener('click',handler);
+    return el;
+  }
+
+  const start = day => Date.parse(day+'T00:00:00+03:00');
+  const end = order => start(order.ends_on)+dayMs;
+  const dayText = day => day.split('-').reverse().join('.');
+  const now = () => Date.now()+clockOffset;
+  const canReport = order => data && !data.manage && order.department===data.department &&
+      now()>=start(order.starts_on) && now()<end(order) && ['assigned','failed'].includes(order.state);
+
+  function draw() {
+    create.hidden=!data?.manage;
+    grid.replaceChildren();
+    if(!data)return;
+    grid.dataset.all=String(department.value==='all');
+    const shownDepartments=department.value==='all'?departments:[department.value];
+    for(const dept of shownDepartments){
+      const column=node('section','chief-order-column');
+      column.append(node('h3','',dept));
+      const orders=data.items.filter(order=>order.department===dept && (end(order)<=now())===(filter==='archive'));
+      if(!orders.length)column.append(node('p','','Поручений пока нет.'));
+      for(const order of orders)column.append(card(order));
+      grid.append(column);
     }
   }
 
-  function button(label, action, secondary = false) {
-    const element = node('button', 'chief-order-button' + (secondary ? ' secondary' : ''), label);
-    element.type = 'submit';
-    element.value = action;
-    return element;
+  function card(order) {
+    const el=node('article','chief-order-card');
+    el.dataset.dept=order.department;
+    const header=node('header');
+    const badge=node('span','chief-order-status',states[order.state]);
+    badge.dataset.state=order.state;
+    header.append(node('span','chief-order-dept',order.department),badge);
+    const title=node('h4');
+    const details=node('button','chief-order-details',order.title);
+    details.type='button';
+    details.addEventListener('click',()=>showDialog('details',order,details));
+    title.append(details);
+    const footer=node('footer');
+    footer.append(node('span','chief-order-deadline',dayText(order.starts_on)+' – '+dayText(order.ends_on)));
+    if(canReport(order)){
+      const submit=button('Сдать отчёт',()=>showDialog('report',order,submit));
+      footer.append(submit);
+    }
+    const progress=node('progress');
+    progress.max=100;
+    updateProgress(progress,order.starts_on,order.ends_on);
+    progress.dataset.start=order.starts_on;
+    progress.dataset.end=order.ends_on;
+    el.append(header,title,node('p','chief-order-description',order.description),footer,progress);
+    return el;
   }
 
-  function canReport(order) {
-    return role.value === order.dept && ['open', 'returned'].includes(order.state);
+  function updateProgress(progress,startsOn,endsOn) {
+    const from=start(startsOn),to=start(endsOn)+dayMs;
+    const pct=Math.min(100,Math.max(0,Math.round((now()-from)*100/(to-from))));
+    progress.value=pct;
+    progress.setAttribute('aria-label','Прошло '+pct+'% срока поручения');
   }
 
-  function canReview(order) {
-    return role.value === 'minister' && order.state === 'review';
-  }
-
-  function draw() {
-    const isMinister = role.value === 'minister';
-    const visible = orders.filter(order => (isMinister || order.dept === role.value)
-      && (order.state === 'accepted') === (filter === 'archive'));
-    const cards = visible.map(order => {
-      const card = node('article', 'chief-order-card');
-      card.dataset.dept = order.dept;
-      const header = node('header');
-      const status = node('span', 'chief-order-status', statuses[order.state]);
-      status.dataset.state = order.state;
-      header.append(node('span', 'chief-order-dept', order.dept), status);
-      const footer = node('footer');
-      const open = node('button', 'chief-order-button', canReport(order) ? 'Сдать отчёт' : canReview(order) ? 'Проверить' : 'Подробнее');
-      open.type = 'button';
-      open.dataset.orderId = order.id;
-      open.addEventListener('click', () => openOrder(order));
-      footer.append(node('span', 'chief-order-deadline', order.period), open);
-      card.append(header, node('h4', '', order.title), node('p', '', order.description), footer);
-      return card;
-    });
-    grid.replaceChildren(...(cards.length ? cards : [node('p', '', 'Поручений пока нет.')]));
-  }
-
-  function addField(label, tag, name) {
-    const group = node('label', 'chief-order-field', label);
-    const input = node(tag);
-    input.name = name;
+  function field(label,name,tag,value='',options={}) {
+    const group=node('label','chief-order-field',label);
+    const input=node(tag);
+    input.name=name;
+    Object.assign(input,options);
     group.append(input);
     fields.append(group);
+    input.value=value;
     return input;
   }
 
-  function openOrder(order) {
-    selected = order;
-    lastOrderId = order.id;
-    $('chiefOrderTitle').textContent = order.title;
-    fields.replaceChildren(node('p', '', 'Шеф ' + order.dept + ' · ' + order.period), node('p', '', order.description));
-    actions.replaceChildren();
-    if (order.decision) fields.append(node('p', '', 'Комментарий министра: ' + order.decision));
-    if (order.report && !canReport(order)) {
-      const proof = node('a', '', 'Доказательства');
-      proof.href = order.report.proof;
-      proof.target = '_blank';
-      proof.rel = 'noopener noreferrer';
-      fields.append(proof);
-      if (order.report.note) fields.append(node('p', '', order.report.note));
-    }
-    if (canReport(order)) {
-      const proof = addField('Ссылка на доказательства', 'input', 'proof');
-      proof.type = 'url';
-      proof.placeholder = 'https://…';
-      proof.pattern = 'https://.+';
-      proof.required = true;
-      proof.maxLength = 850;
-      proof.value = order.report?.proof || '';
-      const note = addField('Комментарий к отчёту', 'textarea', 'note');
-      note.maxLength = 700;
-      note.value = order.report?.note || '';
-      actions.append(button('Отправить отчёт', 'report'));
-    } else if (canReview(order)) {
-      const note = addField('Комментарий к решению', 'textarea', 'note');
-      note.maxLength = 700;
-      note.addEventListener('input', () => note.setCustomValidity(''));
-      actions.append(button('Принять', 'accept'), button('Вернуть на доработку', 'return', true));
-    }
-    dialog.showModal();
+  function choose(label,name,values,value) {
+    const select=field(label,name,'select','',{required:true});
+    for(const [key,text] of values)select.add(new Option(text,key));
+    if(value)select.value=value;
+    return select;
   }
 
-  $('chiefOrderForm').addEventListener('submit', event => {
+  function showDialog(mode,order=null,source=null) {
+    if(source)trigger=source;
+    opened={mode,order};
+    fields.replaceChildren();
+    actions.replaceChildren();
+    error.textContent='';
+    $('chiefOrderTitle').textContent=order?.title||'Новое поручение';
+    if(mode==='create'||mode==='edit'){
+      const today=new Date(now()+3*3600000).toISOString().slice(0,10);
+      field('Название','title','input',order?.title||'',{required:true,maxLength:160});
+      choose('Департамент','department',departments.map(d=>[d,d]),order?.department||(department.value==='all'?'LSPD':department.value));
+      field('Начало по Москве','starts_on','input',order?.starts_on||today,{type:'date',required:true});
+      field('Окончание по Москве','ends_on','input',order?.ends_on||today,{type:'date',required:true});
+      field('Описание','description','textarea',order?.description||'',{required:true,maxLength:7000});
+      actions.append(button('Сохранить'));
+    }else if(mode==='report'){
+      field('Доказательства (HTTPS-ссылки, по одной на строку)','proofs','textarea',order.proofs.join('\n'),{required:true,maxLength:8510});
+      field('Комментарий к отчёту','note','textarea',order.report_note,{maxLength:1000});
+      actions.append(button('Отправить отчёт'));
+    }else if(mode==='decide'){
+      choose('Решение','state',decisions.map(v=>[v,states[v]]),decisions.includes(order.state)?order.state:'completed');
+      field('Комментарий к решению','note','textarea',order.decision_note,{maxLength:1000});
+      actions.append(button('Сохранить решение'));
+    }else{
+      fields.append(node('p','',order.department+' · '+states[order.state]+' · '+dayText(order.starts_on)+' – '+dayText(order.ends_on)),
+        node('p','chief-order-description',order.description),
+        node('p','','Назначил: '+order.author+' · '+dateTime.format(new Date(order.created_at))+' МСК'));
+      if(order.report_at){
+        fields.append(node('p','','Отчёт: '+order.reporter+' · '+dateTime.format(new Date(order.report_at))+' МСК'));
+        order.proofs.forEach((url,index)=>{
+          const address=new URL(url);
+          if(address.protocol!=='https:'||address.username||address.password)return;
+          const link=node('a','','Доказательство '+(index+1));
+          link.href=address.href;
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+          fields.append(link);
+        });
+        if(order.report_note)fields.append(node('p','chief-order-description',order.report_note));
+      }
+      if(order.decision_at){
+        fields.append(node('p','','Решение: '+states[order.state]+' · '+order.reviewer+' · '+dateTime.format(new Date(order.decision_at))+' МСК'));
+        if(order.decision_note)fields.append(node('p','chief-order-description',order.decision_note));
+      }
+      if(order.state==='exempt')fields.append(node('p','','Освобождён по системе квестов.'));
+      if(data.manage)actions.append(button('Изменить поручение',()=>showDialog('edit',order),true),
+        button('Изменить решение',()=>showDialog('decide',order)));
+      if(canReport(order))actions.append(button('Сдать отчёт',()=>showDialog('report',order)));
+    }
+    if(!dialog.open)dialog.showModal();
+  }
+
+  async function load() {
+    const id=++revision;
+    if(!PoliceSession.get()){
+      data=null;
+      draw();
+      status.textContent='Войдите в аккаунт лидера или руководителя, чтобы открыть поручения.';
+      return;
+    }
+    if(!data)status.textContent='Загружаем поручения…';
+    try{
+      const result=await PolicePublicData.ministerOrders();
+      if(id!==revision)return;
+      data=result;
+      clockOffset=Date.parse(result.now)-Date.now();
+      status.textContent='';
+      draw();
+    }catch(e){
+      if(id!==revision)return;
+      data=null;
+      draw();
+      status.textContent=e.status===403?'Поручения доступны лидерам и руководству.':e.message;
+    }
+  }
+
+  function showView() {
+    const active=location.hash==='#orders';
+    $('activity').hidden=active;
+    $('chiefActivityControls').hidden=active;
+    $('orders').hidden=!active;
+    for(const link of document.querySelectorAll('.chief-view-nav a')){
+      if(link.hash===(active?'#orders':'#activity'))link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    if(active)void load();
+    else if(dialog.open)dialog.close();
+  }
+
+  form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if (!selected || !event.submitter) return;
-    const data = new FormData(event.currentTarget);
-    const note = String(data.get('note') || '').trim();
-    const action = event.submitter.value;
-    if (action === 'report' && canReport(selected)) {
-      const proof = new URL(data.get('proof'));
-      const input = fields.querySelector('[name=proof]');
-      if (proof.username || proof.password || proof.protocol !== 'https:') {
-        input.setCustomValidity('Укажите HTTPS-ссылку без логина и пароля');
-        input.addEventListener('input', () => input.setCustomValidity(''), {once:true});
-        input.reportValidity();
-        return;
-      }
-      selected.report = {proof: proof.href, note};
-      selected.state = 'review';
-      selected.decision = '';
-    } else if (canReview(selected) && ['accept', 'return'].includes(action)) {
-      if (action === 'return' && !note) {
-        const input = fields.querySelector('[name=note]');
-        input.setCustomValidity('Укажите, что нужно доработать');
-        input.reportValidity();
-        return;
-      }
-      selected.state = action === 'accept' ? 'accepted' : 'returned';
-      selected.decision = note;
-    } else return;
-    $('chiefOrderFeedback').textContent = selected.title + ' · ' + statuses[selected.state];
-    draw();
-    dialog.close();
+    if(!opened||saving||opened.mode==='details')return;
+    const {mode,order}=opened;
+    const payload=Object.fromEntries(new FormData(form));
+    if(order)Object.assign(payload,{id:order.id,version:order.version});
+    if(mode==='report')payload.proofs=payload.proofs.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+    saving=true;
+    const submit=event.submitter;
+    if(submit)submit.disabled=true;
+    error.textContent='';
+    try{
+      await PolicePublicData.writeMinisterOrder(mode,payload);
+      dialog.close();
+      await load();
+      $('chiefOrderFeedback').textContent=mode==='report'?'Отчёт отправлен на рассмотрение.':'Поручение сохранено.';
+    }catch(e){
+      error.textContent=e.message;
+    }finally{
+      saving=false;
+      if(submit)submit.disabled=false;
+    }
   });
 
-  dialog.querySelector('.chief-order-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    const trigger = grid.querySelector('[data-order-id="' + lastOrderId + '"]');
-    (trigger || role).focus();
-    selected = null;
+  create.addEventListener('click',()=>showDialog('create',null,create));
+  dialog.querySelector('.chief-order-close').addEventListener('click',()=>{if(!saving)dialog.close();});
+  dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
+  dialog.addEventListener('close',()=>{
+    opened=null;
+    fields.replaceChildren();
+    actions.replaceChildren();
+    error.textContent='';
+    (trigger?.isConnected?trigger:department).focus();
+    trigger=null;
   });
-  role.addEventListener('change', draw);
-  for (const control of document.querySelectorAll('[data-order-filter]')) {
-    control.addEventListener('click', () => {
-      filter = control.dataset.orderFilter;
-      for (const other of document.querySelectorAll('[data-order-filter]')) {
-        other.setAttribute('aria-pressed', String(other === control));
+  department.addEventListener('change',draw);
+  for(const control of document.querySelectorAll('[data-order-filter]')){
+    control.addEventListener('click',()=>{
+      filter=control.dataset.orderFilter;
+      for(const other of document.querySelectorAll('[data-order-filter]')){
+        other.setAttribute('aria-pressed',String(other===control));
       }
       draw();
     });
   }
-  window.addEventListener('hashchange', showView);
+  window.addEventListener('hashchange',showView);
+  window.addEventListener('pd-session-changed',()=>{
+    data=null;
+    if(dialog.open)dialog.close();
+    draw();
+    if(location.hash==='#orders')void load();
+  });
+  setInterval(()=>{
+    for(const bar of grid.querySelectorAll('progress')){
+      updateProgress(bar,bar.dataset.start,bar.dataset.end);
+    }
+  },60000);
   showView();
-  draw();
 })();
