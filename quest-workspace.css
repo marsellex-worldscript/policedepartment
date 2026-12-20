@@ -61,7 +61,7 @@
 .quest-edit[open]>*:not(summary){animation:quest-enter .23s ease-out both}
 .quest-editor{display:grid;gap:7px;min-width:170px;padding:9px 1px 5px}
 .quest-editor .field{margin:0}
-.quest-editor input,.quest-editor select,.quest-log-tools input,.quest-log-tools select{width:100%;background:#081a2b;color:#e3f2ff;border:1px solid #375773;border-radius:8px;padding:7px 9px}
+#rewardOption,.quest-editor input,.quest-editor select,.quest-log-tools input,.quest-log-tools select{width:100%;background:#081a2b;color:#e3f2ff;border:1px solid #375773;border-radius:8px;padding:7px 9px}
 .quest-editor button{justify-self:start}
 .quest-work-form{margin:0 0 18px}
 .quest-work-form .quest-editor{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px}

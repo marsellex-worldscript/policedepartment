@@ -127,12 +127,12 @@
 <main class="shell">
   <h1 class="title bonuses-main-title pd-page-title pd-page-title--center"><span class="pd-page-title__part">БОНУСЫ</span> <span class="pd-page-title__part pd-page-title__part--pink">POLICE DEPARTMENT</span></h1>
   <div class="tabs" role="tablist" aria-label="Разделы бонусов">
-    <button type="button" role="tab" id="tab-cases" aria-controls="panel-cases" aria-selected="false">КЕЙСЫ</button>
-    <button type="button" role="tab" id="tab-roulette" aria-controls="panel-roulette" aria-selected="true">ТИР</button>
+    <button type="button" role="tab" id="tab-cases" aria-controls="panel-cases" aria-selected="true">КЕЙСЫ</button>
+    <button type="button" role="tab" id="tab-roulette" aria-controls="panel-roulette" aria-selected="false">ТИР</button>
     <button type="button" role="tab" id="tab-scratch" aria-controls="panel-scratch" aria-selected="false">СКРЕТЧ</button>
     <button type="button" role="tab" id="tab-contests" aria-controls="panel-contests" aria-selected="false">КОНКУРСЫ</button>
   </div>
-  <section id="panel-roulette" class="tab-panel" role="tabpanel" aria-labelledby="tab-roulette">
+  <section id="panel-roulette" class="tab-panel" role="tabpanel" aria-labelledby="tab-roulette" hidden>
     <div class="arena-frame">
       <div class="hud" aria-label="Таймер раунда">
         <div class="timer-panel"><small>ВРЕМЯ РАУНДА</small><strong id="timeLeft">15.0</strong><div class="timer-track"><i id="timeMeter"></i></div></div>
@@ -148,7 +148,7 @@
       <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
     </div>
   </section>
-  <section id="panel-cases" class="tab-panel case-panel" role="tabpanel" aria-labelledby="tab-cases" hidden>
+  <section id="panel-cases" class="tab-panel case-panel" role="tabpanel" aria-labelledby="tab-cases">
     <h2>КЕЙСЫ</h2>
     <p>Один кейс в сутки</p>
     <div class="case-viewport"><div class="case-track"></div><div class="case-pointer" aria-hidden="true"></div></div>
@@ -418,6 +418,7 @@ import {targetPosition,targetHit} from './range-rules.mjs?v=20261201';
  for(const item of bonusTabs){$('tab-'+item).addEventListener('click',()=>setBonusTab(item));}
  window.addEventListener('resize',()=>{if(!official)targets.forEach(positionTarget);if(bonus)moveBonus(bonus)});
  window.addEventListener('pd-session-changed',()=>{if(mode==='idle')resetGame()});
+ setBonusTab('cases');
  resetGame();requestAnimationFrame(tick);loadCatalog();
 })();
 </script>

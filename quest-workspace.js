@@ -1,7 +1,7 @@
 'use strict';
 
 /* Quests workspace. Reads use the Supabase session RPC and every change goes through Police API. */
-window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canApply}) {
+window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canApply,rewardOptions}) {
   const base='/api/portal/quests/';
   const departments=['LSPD','SFPD','LVPD'];
   const panels={shop:'shopCards',chiefs:'questChiefs',seniors:'questSeniors',
@@ -125,7 +125,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       const body=list.map(row=>`<tr><td class="reason">${h(cash(row)&&row.title.startsWith('Получение виртуальной валюты')?'Виртуальная валюта · до 1 500 000 $':row.title)}
       ${row.conditions?`<small>${h(row.conditions)}</small>`:''}${managing()?rewardForm(track,row):''}</td>
       <td class="quest-score">${h(cash(row)&&row.cost!=null?fmt(row.cost)+' / 100 000 $':row.cost_label||(row.cost==null?'По согласованию':fmt(row.cost)))}</td>
-      ${eligible?`<td>${row.cost==null?'—':`<button class="btn-secondary" type="button" data-reward="${h(row.id)}">Обменять</button>`}</td>`:''}</tr>`);
+      ${eligible?`<td>${row.cost==null&&!rewardOptions(row).length?'—':`<button class="btn-secondary" type="button" data-reward="${h(row.id)}">Обменять</button>`}</td>`:''}</tr>`);
       return `<section class="quest-subpanel" data-track="${track}"><div class="quest-section-title"><h3>${title}</h3><span class="tiny-tag">${list.length}</span></div>
         ${body.length?table(['Вариант обмена','Баллы',...(eligible?['Действие']:[])],body,'quest-exchange-table'):empty('Вариантов обмена пока нет.')}${managing()?rewardForm(track):''}</section>`;
     }).join('')}</div>`;

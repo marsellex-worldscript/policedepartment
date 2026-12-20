@@ -18,7 +18,13 @@ const announce=(message,bad=false)=>{const n=$('notice');n.textContent=message||
 const niceDate=v=>{if(!v)return '—';const raw=String(v).trim();return /^\d{4}-\d{2}-\d{2}/.test(raw)?raw.slice(0,10).split('-').reverse().join('.'):raw;};
 const price=x=>Number(x.points_min)===Number(x.points_max)?fmt(x.points_min):fmt(x.points_min)+'–'+fmt(x.points_max);
 const views=['shop','chiefs','seniors','senior-exchange','chief-work','leader-exchange','balance-audit','jobs','requests'];
-const workspace=PoliceQuestWorkspace({me,auth,announce,h,fmt,niceDate,canApply});
+function rewardOptions(reward){
+ const choices=reward.id==='leader_15'?[[1,'1 срок'],[2,'2 срока']]:
+   reward.id==='leader_22'?[[50000,'50 000 патронов'],[100000,'100 000 патронов']]:[];
+ const price=/^\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*$/.exec(reward.cost_label||'');
+ return price?choices.map(([quantity,label],index)=>({quantity,label,cost:Number(price[index+1].replace(',','.'))})):[];
+}
+const workspace=PoliceQuestWorkspace({me,auth,announce,h,fmt,niceDate,canApply,rewardOptions});
 const managementViews=['chief-work','leader-exchange','balance-audit'];
 const canManageChiefs=()=>me().permissions==='all';
 function setView(view){
@@ -99,29 +105,37 @@ function closeModal(force=false){if(state.busy&&force!==true)return;$('requestMo
 const currencyReward=x=>['senior_14','leader_14'].includes(x.id);
 function updateEstimate(){
  const x=state.openItem;if(!x)return;const qty=Number($('quantity').value)||0;
- const value=state.openKind==='reward'?Number(x.cost)*(currencyReward(x)?qty/100000:1):x.calc_type==='online'?qty*.2:x.calc_type==='premium'?Math.floor(qty/50000)*4:x.calc_type==='per_unit'?qty*Number(x.points_min):x.calc_type==='range'?Number($('requestedPoints').value):Number(x.points_min);
+ const option=rewardOptions(x).find(row=>row.quantity===Number($('rewardOption').value));
+ const value=state.openKind==='reward'?(option?.cost??Number(x.cost)*(currencyReward(x)?qty/100000:1)):x.calc_type==='online'?qty*.2:x.calc_type==='premium'?Math.floor(qty/50000)*4:x.calc_type==='per_unit'?qty*Number(x.points_min):x.calc_type==='range'?Number($('requestedPoints').value):Number(x.points_min);
  $('pointsEstimate').textContent=(state.openKind==='reward'?'К списанию: ':'К начислению после одобрения: ')+fmt(value)+' баллов';
 }
 document.addEventListener('keydown',e=>{
  if($('requestModal').hidden||e.key!=='Tab')return;
- const nodes=[...$('questForm').querySelectorAll('button,input,textarea')].filter(n=>!n.disabled&&n.getClientRects().length);
+ const nodes=[...$('questForm').querySelectorAll('button,input,textarea,select')].filter(n=>!n.disabled&&n.getClientRects().length);
  const first=nodes[0],last=nodes.at(-1);
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 });
 
 function renderRequests(){const own=state.requests.filter(x=>x.requested_by===me().login);$('myRequests').textContent=own.length;$('requestList').innerHTML=own.length?own.map(x=>{const status=x.status==='approved'?'approved':x.status==='rejected'?'rejected':'pending';const label={approved:'ОДОБРЕНО',rejected:'ОТКЛОНЕНО',pending:'НА ПРОВЕРКЕ'}[status];return `<article class="request-row"><div class="request-info"><div class="request-top"><div class="quest-name">${h(x.item_title)}${currencyReward({id:x.item_id})?' · '+fmt(Number(x.quantity)===1?100000:x.quantity)+' $':''}</div><span class="status-pill ${status}">${label}</span></div><div class="request-meta">${x.kind==='reward'?'Обмен баллов':'Отчёт'} · ${niceDate(x.created_at)} · ${h(x.department)}</div>${x.note?`<div class="quest-desc">${h(x.note)}</div>`:''}${x.evidence_url?`<a class="details-link" href="${h(safeImg(x.evidence_url,'#'))}" target="_blank" rel="noopener noreferrer">Доказательства</a>`:''}${x.review_note?`<div class="quest-desc">Решение: ${h(x.review_note)}</div>`:''}</div><span class="points-chip ${x.kind==='reward'?'purple':''}">${x.kind==='reward'?'−':'+'}${fmt(x.points)}</span></article>`}).join(''):'<div class="empty-state">Заявок пока нет.</div>'}
 async function loadRequests(force=false){if(state.requestsLoaded&&!force){renderRequests();return}const el=$('requestList');el.innerHTML='<div class="empty-state loading">Загружаем заявки</div>';try{const r=await PolicePublicData.protectedRead('quest-requests');state.requests=r.items||[];state.requestsLoaded=true;renderRequests()}catch(e){el.innerHTML='<div class="empty-state">Не удалось загрузить заявки</div>';announce(e.message,true)}}
-function formOpen(k,id){if(!canApply())return;const x=k==='quest'?(state.boot.jobs||[]).find(t=>t.id===id):workspace.reward(id);if(!x)return;state.openKind=k;state.openItem=x;$('questForm').reset();$('modalError').textContent='';$('modalError').classList.remove('error');$('modalTitle').textContent=k==='quest'?'Отчёт: '+x.title:'Обмен: '+x.title;$('modalDesc').textContent=k==='quest'?(x.requirements||'')+'\nДоказательства по порядку, с /time.':'Цена: '+fmt(x.cost)+' баллов. '+(x.conditions||'');const cash=k==='reward'&&currencyReward(x);const qty=cash||k==='quest'&&['per_unit','online','premium'].includes(x.calc_type);$('qtyField').hidden=!qty;$('quantity').required=qty;$('qtyField').firstChild.textContent=x.calc_type==='online'?'Онлайн сотрудников':x.calc_type==='premium'?'Сумма премий ($)':'Количество';$('quantity').step=x.calc_type==='premium'?50000:1;$('quantity').min=x.calc_type==='premium'?50000:1;$('quantity').max=x.calc_type==='premium'?500000:x.calc_type==='per_unit'?20:1000000;$('quantity').value=x.calc_type==='premium'?50000:1;if(cash){
+function formOpen(k,id){if(!canApply())return;const x=k==='quest'?(state.boot.jobs||[]).find(t=>t.id===id):workspace.reward(id);if(!x)return;state.openKind=k;state.openItem=x;$('questForm').reset();$('modalError').textContent='';$('modalError').classList.remove('error');$('modalTitle').textContent=k==='quest'?'Отчёт: '+x.title:'Обмен: '+x.title;$('modalDesc').textContent=k==='quest'?(x.requirements||'')+'\nДоказательства по порядку, с /time.':'Цена: '+fmt(x.cost)+' баллов. '+(x.conditions||'');const options=k==='reward'?rewardOptions(x):[];
+ const choice=$('rewardOption');
+ choice.replaceChildren(...options.map(row=>new Option(row.label+' · '+fmt(row.cost)+' баллов',row.quantity)));
+ choice.disabled=!options.length;
+ $('rewardOptionField').hidden=!options.length;
+ if(options.length)$('modalDesc').textContent=x.conditions||'';
+ const cash=k==='reward'&&currencyReward(x);const qty=cash||k==='quest'&&['per_unit','online','premium'].includes(x.calc_type);$('qtyField').hidden=!qty;$('quantity').required=qty;$('qtyField').firstChild.textContent=x.calc_type==='online'?'Онлайн сотрудников':x.calc_type==='premium'?'Сумма премий ($)':'Количество';$('quantity').step=x.calc_type==='premium'?50000:1;$('quantity').min=x.calc_type==='premium'?50000:1;$('quantity').max=x.calc_type==='premium'?500000:x.calc_type==='per_unit'?20:1000000;$('quantity').value=x.calc_type==='premium'?50000:1;if(cash){
  $('qtyField').firstChild.textContent='Сумма в виртах';
  $('quantity').min=100000;$('quantity').step=100000;$('quantity').value=100000;
- $('quantity').max=Math.min(1500000,Math.floor(Number(state.boot?.member?.balance||0)/Number(x.cost))*100000);
+ $('quantity').max=1500000;
  $('modalDesc').textContent='Курс: '+fmt(x.cost)+' баллов за 100 000 виртов.';
  }const dynamic=k==='quest'&&x.calc_type==='range';$('pointsField').hidden=!dynamic;$('requestedPoints').required=dynamic;$('requestedPoints').min=x.points_min??0;$('requestedPoints').max=x.points_max??500;$('requestedPoints').value=x.points_min||0;$('evidenceField').hidden=k!=='quest';$('evidence').required=k==='quest';state.returnFocus=document.activeElement;$('requestModal').hidden=false;document.body.classList.add('modal-open');updateEstimate();$('modalCancel').focus();}
-async function submitRequest(e){e.preventDefault();if(state.busy||!state.openItem)return;state.busy=true;const b=$('modalSubmit');b.disabled=true;b.classList.add('loading');$('modalError').textContent='';const request={kind:state.openKind,item_id:state.openItem.id,quantity:Number($('quantity').value)||1,points:Number($('requestedPoints').value)||0,evidence_url:$('evidence').value.trim(),note:$('reqNote').value.trim()};try{await auth('/api/portal/quests/requests','POST',request);closeModal(true);state.requestsLoaded=false;state.requests=[];setView('requests');announce('Заявка отправлена на проверку')}catch(e){$('modalError').classList.add('error');$('modalError').textContent=e.message}finally{state.busy=false;b.disabled=false;b.classList.remove('loading')}}
+async function submitRequest(e){e.preventDefault();if(state.busy||!state.openItem)return;state.busy=true;const b=$('modalSubmit');b.disabled=true;b.classList.add('loading');$('modalError').textContent='';const request={kind:state.openKind,item_id:state.openItem.id,quantity:Number($('rewardOption').value||$('quantity').value)||1,points:Number($('requestedPoints').value)||0,evidence_url:$('evidence').value.trim(),note:$('reqNote').value.trim()};try{await auth('/api/portal/quests/requests','POST',request);closeModal(true);state.requestsLoaded=false;state.requests=[];setView('requests');announce('Заявка отправлена на проверку')}catch(e){$('modalError').classList.add('error');$('modalError').textContent=e.message}finally{state.busy=false;b.disabled=false;b.classList.remove('loading')}}
 function bind(){
  $('jobSearch').addEventListener('input',renderJobs);
  $('jobSort').addEventListener('change',renderJobs);
  $('quantity').addEventListener('input',updateEstimate);
+ $('rewardOption').addEventListener('change',updateEstimate);
  $('requestedPoints').addEventListener('input',updateEstimate);
  document.querySelectorAll('.side-nav [data-tab]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.tab)));
  document.querySelectorAll('[data-job-filter]').forEach(button=>button.addEventListener('click',()=>{
