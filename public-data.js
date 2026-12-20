@@ -92,6 +92,7 @@
       const data = await callRpc('pd_role_directory',{p_token:requireSession(),p_offset:offset});
       return {...data,items:data.items.map(avatarItem)};
     },
+    employeeActivity: (metric,period) => callRpc('pd_employee_activity',{p_metric:metric,p_period:period}),
     activityAvatars: names => callRpc('pd_activity_avatars',{p_names:names}),
     siteNotices: token => callRpc('pd_site_notices',{p_token:requireSession(token)}),
     seeSiteNotices: ids => callRpc('pd_site_notice_seen',{p_token:requireSession(),p_ids:ids}),
