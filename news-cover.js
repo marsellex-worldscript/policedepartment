@@ -9,7 +9,7 @@
     return new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
   }
 
-  async function compress(file) {
+  async function compress(file, {maxBytes:byteLimit=maxBytes,maxSide:sideLimit=maxSide} = {}) {
     if (!file.size) throw Error('Файл пуст');
     if (file.type ? !formats.has(file.type) : !/\.(?:png|jpe?g|webp)$/i.test(file.name)) {
       throw Error('Поддерживаются только PNG, JPG и WebP');
@@ -26,7 +26,7 @@
     const context = canvas.getContext('2d');
     try {
       if (!context) throw Error('Браузер не смог подготовить картинку');
-      let scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+      let scale = Math.min(1, sideLimit / Math.max(image.width, image.height));
       for (let attempt = 0; attempt < 8; attempt++) {
         canvas.width = Math.max(1, Math.round(image.width * scale));
         canvas.height = Math.max(1, Math.round(image.height * scale));
@@ -34,11 +34,11 @@
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         for (const quality of [.88, .72, .55]) {
           const compressed = await encode(canvas, quality);
-          if (compressed?.size && compressed.size <= maxBytes) return compressed;
+          if (compressed?.size && compressed.size <= byteLimit) return compressed;
         }
         scale *= .75;
       }
-      throw Error('Браузер не смог сжать картинку до 2 МБ');
+      throw Error('Браузер не смог сжать изображение до допустимого размера');
     } finally {
       image.close();
     }
@@ -53,5 +53,5 @@
     });
   }
 
-  window.PoliceNewsCover = async file => asBase64(await compress(file));
+  window.PoliceNewsCover = async (file, options) => asBase64(await compress(file,options));
 })();

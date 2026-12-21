@@ -1,7 +1,8 @@
 (() => {
   'use strict';
-  function bindFormatting(toolbar, editor, {markDirty, message, escapeTarget}) {
+  function bindFormatting(toolbar, editor, {markDirty, message, escapeTarget, uploadImage, setUploading, imageInserted}) {
     let savedRange;
+    let imageUpload = false;
     function rememberSelection() {
       const selection = window.getSelection();
       if (selection.rangeCount && editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
@@ -41,6 +42,48 @@
 
     function insert(node) {
       exec('insertHTML',node.outerHTML);
+    }
+
+    function insertionPoint() {
+      rememberSelection();
+      if (savedRange && editor.contains(savedRange.commonAncestorContainer)) return savedRange.cloneRange();
+      const range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+      return range;
+    }
+
+    async function insertImages(files, range = insertionPoint()) {
+      if (imageUpload || editor.contentEditable !== 'true' || !uploadImage) return;
+      imageUpload = true;
+      setUploading(true);
+      message('Загрузка изображения…');
+      const fragment = document.createDocumentFragment();
+      let lastImage;
+      try {
+        for (const file of files) {
+          const image = document.createElement('img');
+          image.src = await uploadImage(file);
+          image.alt = '';
+          fragment.append(image);
+          lastImage = image;
+        }
+        if (!editor.contains(range.commonAncestorContainer)) throw Error('Поле текста изменилось. Вставьте изображение ещё раз.');
+        range.deleteContents();
+        range.insertNode(fragment);
+        range.setStartAfter(lastImage);
+        range.collapse(true);
+        savedRange = range;
+        imageInserted?.(lastImage);
+        markDirty();
+        message(files.length === 1 ? 'Изображение вставлено' : 'Изображения вставлены');
+      } catch (error) {
+        message(error.message || 'Не удалось вставить изображение', true);
+      } finally {
+        imageUpload = false;
+        setUploading(false);
+        if (lastImage?.isConnected && !editor.closest('[hidden],.hidden')) restoreSelection();
+      }
     }
 
     function insertSpoiler() {
@@ -144,15 +187,32 @@
       }
     });
     editor.addEventListener('paste',event => {
+      if (editor.contentEditable !== 'true') return;
       event.preventDefault();
-      const text = event.clipboardData?.getData('text/plain');
+      const clipboard = event.clipboardData;
+      const files = [...(clipboard?.items || [])]
+        .filter(item => item.kind === 'file' && item.type.startsWith('image/'))
+        .map(item => item.getAsFile()).filter(Boolean);
+      if (!files.length) files.push(...[...(clipboard?.files || [])].filter(file => file.type.startsWith('image/')));
+      if (files.length && uploadImage) {
+        void insertImages(files);
+        return;
+      }
+      const text = clipboard?.getData('text/plain');
       if (text) exec('insertText',text);
     });
     editor.addEventListener('drop',event => event.preventDefault());
     editor.addEventListener('input',markDirty);
-    return {reset(){savedRange=null;}};
+    return {insertionPoint, insertImages, reset(){savedRange=null;}};
   }
-  window.PoliceRichText = Object.freeze({bind:bindFormatting});
+
+  async function uploadPublishedImage(request, file) {
+    const {image_url} = await request('/api/portal/admin/news/image','POST',{base64:await PoliceNewsCover(file)});
+    const url = new URL(image_url);
+    if (url.protocol !== 'https:' || url.username || url.password) throw Error('Не удалось получить ссылку на изображение');
+    return url.href;
+  }
+  window.PoliceRichText = Object.freeze({bind:bindFormatting, uploadPublishedImage});
 
   function createEditor(root,options) {
     if (!root) return null;
@@ -273,7 +333,14 @@
       }
     }
 
-    const formatting = bindFormatting(toolbar, editor, {markDirty, message, escapeTarget:()=>save.disabled ? reload : save});
+    const formatting = bindFormatting(toolbar, editor, {
+      markDirty, message, escapeTarget:()=>save.disabled ? reload : save,
+      uploadImage:file=>uploadPublishedImage(request,file),
+      setUploading(value) {
+        busy = value;
+        controls();
+      }
+    });
     title.addEventListener('input',markDirty);
     important.addEventListener('change',markDirty);
     sectionPicker.addEventListener('change',() => load(sectionPicker.value));

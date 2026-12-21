@@ -7,8 +7,10 @@
   const inbox = document.getElementById('suggestionInbox');
   const body = document.getElementById('suggestionBody');
   const more = document.getElementById('suggestionMore');
+  const api = 'https://police-api-b2y4.onrender.com';
   let revision = 0;
   let before = null;
+  let inlineImagesAvailable = false;
 
   async function refresh() {
     const run = ++revision;
@@ -70,21 +72,42 @@
   }
 
   if (form) {
-    const editor = PoliceRichText.bind(form.querySelector('[data-handbook-tools]'),body,{
-      markDirty(){},message(value){status.textContent=value;},escapeTarget:()=>form.elements.title
+    const toolbar = form.querySelector('[data-handbook-tools]');
+    const submit = form.querySelector('[type=submit]');
+    const editor = PoliceRichText.bind(toolbar,body,{
+      markDirty(){},message(value){status.textContent=value;},escapeTarget:()=>form.elements.title,
+      async uploadImage(file) {
+        if (!inlineImagesAvailable) {
+          const response = await fetch(api+'/health',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+          if (!response.ok || (await response.json())?.features?.suggestion_inline_images !== true)
+            throw Error('Вставка изображений в предложения пока недоступна');
+          inlineImagesAvailable = true;
+        }
+        return 'data:image/webp;base64,' + await PoliceNewsCover(file,{maxBytes:40_000,maxSide:1280});
+      },
+      setUploading(value) {
+        toolbar.disabled = submit.disabled = value;
+        body.contentEditable = String(!value);
+      }
     });
     more.onclick = loadInbox;
     form.onsubmit = async event => {
       event.preventDefault();
+      if (submit.disabled) return;
       if (!body.innerText.trim()) { status.textContent = 'Добавьте текст предложения'; return; }
-      const button = event.submitter;
-      button.disabled = true;
+      const html = body.innerHTML;
+      if (new TextEncoder().encode(html).length > 60_000) {
+        status.textContent = 'Текст с изображениями превышает допустимый размер. Уберите лишние изображения.';
+        return;
+      }
+      submit.disabled = true;
+      toolbar.disabled = true;
       body.contentEditable = 'false';
       try {
-        const response = await fetch('https://police-api-b2y4.onrender.com/api/portal/suggestions',{
+        const response = await fetch(api+'/api/portal/suggestions',{
           method:'POST',
           headers:{'Content-Type':'application/json',Authorization:'Bearer '+PoliceSession.get()},
-          body:JSON.stringify({title:form.elements.title.value,body_html:body.innerHTML})
+          body:JSON.stringify({title:form.elements.title.value,body_html:html})
         });
         const result = await response.json();
         if (!response.ok || !result.ok) throw Error(result.error || 'Не удалось отправить предложение');
@@ -95,7 +118,8 @@
         status.textContent = 'Предложение отправлено';
       } catch (error) { status.textContent = error.message; }
       finally {
-        button.disabled = false;
+        submit.disabled = false;
+        toolbar.disabled = false;
         body.contentEditable = 'true';
       }
     };
