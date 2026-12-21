@@ -1,23 +1,13 @@
 .police-statistics > .panel {
-  padding: clamp(12px, 2vw, 26px);
+  padding: clamp(10px, 1.25vw, 16px);
   border: 1px solid #294764;
   border-radius: 18px;
   background: linear-gradient(145deg,#0c1a2d,#081424);
 }
 .police-statistics-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: clamp(14px,2vw,24px);
-}
-.police-statistics-head h2 {
-  margin: 0;
-  color: #f3f7ff;
-  font-size: clamp(23px,3.3vw,47px);
-  font-weight: 800;
-  line-height: 1.09;
-  letter-spacing: -.035em;
+  margin-bottom: 12px;
+  padding: 0;
+  border-bottom: 0;
 }
 .police-statistics-periods {
   display: flex;
@@ -27,14 +17,14 @@
   overflow: hidden;
 }
 .police-statistics-periods button {
-  min-height: 38px;
-  padding: 6px clamp(10px,1.85vw,28px);
+  min-height: 32px;
+  padding: 5px clamp(8px,1.15vw,14px);
   border: 0;
   border-radius: 10px;
   color: #e9f3ff;
   background: transparent;
   font: inherit;
-  font-size: clamp(12px,1.4vw,17px);
+  font-size: 11px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -49,7 +39,7 @@
 .police-statistics-grid {
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: clamp(9px,1vw,15px);
+  gap: clamp(8px,1vw,12px);
 }
 .police-statistics-card {
   --tone: #32dccc;
@@ -57,9 +47,9 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: clamp(190px,21vw,304px);
+  min-height: clamp(136px,12.2vw,176px);
   overflow: hidden;
-  padding: clamp(11px,1.55vw,22px);
+  padding: clamp(9px,1vw,14px);
   border: 1px solid #45617f;
   border-radius: 16px;
   background: linear-gradient(0deg,#0d1729 1%,#0d172913 56%,#0d1729ba 100%),
@@ -71,16 +61,16 @@
 .police-statistics-card-title {
   display: flex;
   align-items: center;
-  gap: clamp(6px,1vw,12px);
-  margin: 0 0 clamp(10px,1.3vw,19px);
+  gap: 7px;
+  margin: 0 0 7px;
   color: #f5f8ff;
-  font-size: clamp(13px,1.55vw,22px);
+  font-size: clamp(11px,1.05vw,14px);
   line-height: 1.2;
 }
-.police-statistics-card-title img { display:block; flex:none; object-fit:contain; }
+.police-statistics-card-title img { display:block; flex:none; width:21px; height:21px; object-fit:contain; }
 .police-statistics-value {
   color: #f8faff;
-  font-size: clamp(36px,5.3vw,72px);
+  font-size: clamp(27px,2.7vw,38px);
   font-variant-numeric: tabular-nums;
   font-weight: 850;
   line-height: 1;
@@ -88,10 +78,10 @@
 }
 .police-statistics-detail {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   min-height: 1.3em;
   color: #bfcbdd;
-  font-size: clamp(11px,1.25vw,16px);
+  font-size: 11px;
 }
 .police-statistics-chart {
   display: flex;
@@ -111,7 +101,7 @@
   display: grid;
   grid-template-columns: repeat(var(--points),minmax(0,1fr));
   gap: clamp(2px,.5vw,8px);
-  height: clamp(32px,4.9vw,72px);
+  height: clamp(27px,3vw,44px);
 }
 .police-statistics-plot[data-plot=line] { gap:0; }
 .police-statistics-point {
@@ -155,9 +145,9 @@
   display: grid;
   grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr);
   align-items: center;
-  margin-top: clamp(13px,1.65vw,24px);
-  padding: clamp(12px,2.5vw,38px);
-  gap: clamp(12px,3vw,48px);
+  margin-top: 12px;
+  padding: clamp(10px,1.5vw,18px);
+  gap: clamp(10px,1.8vw,24px);
   border: 1px solid #edbe65;
   border-radius: 17px;
   background: radial-gradient(ellipse at 73% 0%,#72512555,transparent 70%),
@@ -168,10 +158,10 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  gap: clamp(12px,2vw,32px);
+  gap: 12px;
 }
 .police-statistics-avatar {
-  width: clamp(63px,10vw,144px);
+  width: clamp(49px,5vw,72px);
   height: auto;
   flex: none;
   aspect-ratio: 1;
@@ -189,7 +179,7 @@
   border: 1px solid #bd9250;
   border-radius: 8px;
   background: #72531f55;
-  font-size: clamp(12px,1.65vw,22px);
+  font-size: 11px;
   font-weight: 750;
 }
 .police-statistics-name {
@@ -197,13 +187,13 @@
   margin: .15em 0;
   color: #fff;
   overflow-wrap: anywhere;
-  font-size: clamp(23px,3.65vw,53px);
+  font-size: clamp(17px,1.6vw,23px);
   font-weight: 850;
   letter-spacing: -.035em;
   line-height: 1.06;
 }
 .police-statistics-name:hover { text-decoration: underline; }
-.police-statistics-department { color: #c5c8d2; font-size: clamp(12px,1.45vw,20px); }
+.police-statistics-department { color: #c5c8d2; font-size: 11px; }
 .police-statistics-leader-details { min-width: 0; }
 .police-statistics-leader-numbers {
   display: grid;
@@ -220,13 +210,13 @@
 .police-statistics-leader-numbers div + div { border-left: 1px solid #e1b4616b; }
 .police-statistics-leader-numbers dt {
   color: #d5d0ce;
-  font-size: clamp(11px,1.35vw,18px);
+  font-size: clamp(10px,1vw,13px);
   overflow-wrap: anywhere;
 }
 .police-statistics-leader-numbers dd {
   margin: 0;
   color: #fff;
-  font-size: clamp(24px,3.85vw,56px);
+  font-size: clamp(20px,1.95vw,28px);
   font-weight: 800;
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
@@ -236,11 +226,11 @@
   justify-content: center;
   align-items: baseline;
   gap: 9px;
-  margin: clamp(10px,1.6vw,20px) 0 0;
+  margin: 8px 0 0;
   padding: .5em 0 0;
   border-top: 1px solid #e1b46199;
   color: #ffd889;
-  font-size: clamp(12px,1.5vw,21px);
+  font-size: clamp(11px,1.05vw,14px);
   font-weight: 700;
   text-align: center;
 }
@@ -251,9 +241,8 @@
   .police-statistics-head { flex-wrap: wrap; }
   .police-statistics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .police-statistics-leader { grid-template-columns:1fr; }
-  .police-statistics-identity { gap:14px; }
 }
 @media (max-width:420px) {
-  .police-statistics-card-title img { width:21px; height:21px; }
-  .police-statistics-card { min-height:165px; }
+  .police-statistics-card-title img { width:17px; height:17px; }
+  .police-statistics-card { min-height:124px; }
 }
