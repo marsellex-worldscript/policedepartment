@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const grid = $('chiefOrderCards');
   const dialog = $('chiefOrderDialog');
+  const viewer = $('chiefOrderImageViewer');
   const form = $('chiefOrderForm');
   const fields = $('chiefOrderFields');
   const actions = $('chiefOrderActions');
@@ -16,6 +17,10 @@
   const decisions = ['completed','failed','exempt'];
   const dayMs = 86400000;
   const dateTime = new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'});
+  const issuedDate = new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',timeZone:'Europe/Moscow'});
+  const issuedTime = new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
+  const maxImages = 6;
+  const blankAvatar = 'employees_assets/blank-avatar.png';
   let data = null, filter = 'current', opened = null, trigger = null, saving = false, revision = 0, clockOffset = 0;
 
   function node(tag,className,text) {
@@ -109,6 +114,143 @@
     return select;
   }
 
+  function orderAuthor(order) {
+    const profile=order.author_identity || {};
+    const author=node('div','chief-order-author');
+    const avatar=node('img','chief-order-author-avatar');
+    const safe=typeof profile.avatar_url==='string' &&
+      profile.avatar_url.startsWith('https://pbwgvyhchpzmgqjyqxzv.supabase.co/storage/v1/object/public/ws-avatars/');
+    avatar.src=safe?profile.avatar_url:blankAvatar;
+    avatar.alt='';
+    avatar.addEventListener('error',()=>{avatar.src=blankAvatar;},{once:true});
+    const copy=node('div');
+    const identity=node('div','chief-order-author-identity');
+    const badges=node('span');
+    window.PoliceRoleUI?.renderBadges(badges,profile);
+    identity.append(node('strong','',order.author),badges);
+    const timestamp=new Date(order.created_at);
+    const issued=node('time','','выдал поручение '+issuedDate.format(timestamp)+' в '+issuedTime.format(timestamp)+' МСК');
+    issued.dateTime=order.created_at;
+    copy.append(identity,issued);
+    author.append(avatar,copy);
+    return author;
+  }
+
+  function picture(attachment,index) {
+    const img=node('img');
+    img.src='data:image/webp;base64,'+attachment.base64;
+    img.alt=attachment.comment || 'Изображение '+(index+1);
+    return img;
+  }
+
+  function gallery(items) {
+    const list=node('div','chief-order-gallery');
+    items.forEach((attachment,index)=>{
+      const item=node('figure','chief-order-gallery-item');
+      const expand=button('',()=>{
+        $('chiefOrderImageContent').replaceChildren(picture(attachment,index));
+        $('chiefOrderImageComment').textContent=attachment.comment;
+        viewer.showModal();
+      });
+      expand.className='chief-order-thumb';
+      expand.setAttribute('aria-label','Развернуть изображение '+(index+1));
+      const plus=node('span','chief-order-zoom','+');
+      plus.setAttribute('aria-hidden','true');
+      expand.append(picture(attachment,index),plus);
+      item.append(expand);
+      if(attachment.comment)item.append(node('figcaption','',attachment.comment));
+      list.append(item);
+    });
+    return list;
+  }
+
+  async function orderImages(view) {
+    if (!view.order?.attachment_count) return [];
+    const result=await PolicePublicData.ministerOrderImages(view.order.id);
+    if(result.version!==view.order.version){
+      void load();
+      throw Error('Поручение изменилось. Закройте его и откройте снова.');
+    }
+    return result.items;
+  }
+
+  function imageFields(view,submit) {
+    const section=node('section','chief-order-image-fields');
+    const label=node('label','chief-order-field','Изображения с компьютера');
+    const input=node('input');
+    input.type='file';
+    input.accept='image/png,image/jpeg,image/webp';
+    input.multiple=true;
+    label.append(input);
+    const message=node('p','chief-order-image-message','До 6 изображений, каждое сжимается до 300 КБ.');
+    message.setAttribute('role','status');
+    const list=node('div','chief-order-image-list');
+    section.append(label,message,list);
+    fields.append(section);
+    view.images=[];
+    function drawImages(){
+      input.disabled=view.imageBusy || view.images.length>=maxImages;
+      list.replaceChildren(...view.images.map((attachment,index)=>{
+        const row=node('div','chief-order-image-edit');
+        const group=node('label','chief-order-field','Комментарий к изображению '+(index+1));
+        const comment=node('textarea');
+        comment.maxLength=400;
+        comment.rows=2;
+        comment.value=attachment.comment;
+        comment.addEventListener('input',()=>{attachment.comment=comment.value;});
+        group.append(comment);
+        const remove=button('Убрать',()=>{
+          view.images.splice(index,1);
+          drawImages();
+        },true);
+        remove.disabled=view.imageBusy;
+        row.append(picture(attachment,index),group,remove);
+        return row;
+      }));
+    }
+    function lock(value){
+      view.imageBusy=value;
+      submit.disabled=value;
+      input.disabled=value || view.images.length>=maxImages;
+      for(const remove of list.querySelectorAll('button'))remove.disabled=value;
+    }
+    input.addEventListener('change',async()=>{
+      const files=[...input.files];
+      input.value='';
+      if(!files.length || view.imageBusy)return;
+      if(files.length+view.images.length>maxImages){
+        message.textContent='Можно прикрепить не более шести изображений.';
+        return;
+      }
+      lock(true);
+      message.textContent='Сжимаем изображения…';
+      try{
+        const pictures=[];
+        for(const file of files){
+          const base64=await PoliceNewsCover(file,{maxBytes:300000,maxSide:1600});
+          pictures.push({base64,comment:''});
+        }
+        if(opened!==view)return;
+        view.images.push(...pictures);
+        message.textContent='Изображения готовы к сохранению.';
+        drawImages();
+      }catch(e){
+        if(opened===view)message.textContent=e.message;
+      }finally{ if(opened===view)lock(false); }
+    });
+    if(view.order?.attachment_count){
+      lock(true);
+      message.textContent='Загружаем изображения…';
+      orderImages(view).then(items=>{
+        if(opened!==view)return;
+        view.images=items;
+        lock(false);
+        drawImages();
+        message.textContent='До 6 изображений, каждое сжимается до 300 КБ.';
+      }).catch(e=>{if(opened===view)message.textContent=e.message;});
+    }
+  }
+
   function showDialog(mode,order=null,source=null) {
     if(source)trigger=source;
     opened={mode,order};
@@ -123,7 +265,9 @@
       field('Начало по Москве','starts_on','input',order?.starts_on||today,{type:'date',required:true});
       field('Окончание по Москве','ends_on','input',order?.ends_on||today,{type:'date',required:true});
       field('Описание','description','textarea',order?.description||'',{required:true,maxLength:7000});
-      actions.append(button('Сохранить'));
+      const save=button('Сохранить');
+      imageFields(opened,save);
+      actions.append(save);
     }else if(mode==='report'){
       field('Доказательства (HTTPS-ссылки, по одной на строку)','proofs','textarea',order.proofs.join('\n'),{required:true,maxLength:8510});
       field('Комментарий к отчёту','note','textarea',order.report_note,{maxLength:1000});
@@ -137,8 +281,17 @@
       actions.append(button('Удалить'),button('Отмена',()=>showDialog('details',order),true));
     }else{
       fields.append(node('p','',order.department+' · '+states[order.state]+' · '+dayText(order.starts_on)+' – '+dayText(order.ends_on)),
-        node('p','chief-order-description',order.description),
-        node('p','','Назначил: '+order.author+' · '+dateTime.format(new Date(order.created_at))+' МСК'));
+        node('p','chief-order-description',order.description));
+      if(order.attachment_count){
+        const view=opened;
+        const images=node('div');
+        images.append(node('p','','Загружаем изображения…'));
+        fields.append(images);
+        orderImages(view).then(items=>{
+          if(opened===view)images.replaceChildren(gallery(items));
+        }).catch(e=>{if(opened===view)images.textContent=e.message;});
+      }
+      fields.append(orderAuthor(order));
       if(order.report_at){
         fields.append(node('p','','Отчёт: '+order.reporter+' · '+dateTime.format(new Date(order.report_at))+' МСК'));
         order.proofs.forEach((url,index)=>{
@@ -204,10 +357,11 @@
 
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(!opened||saving||opened.mode==='details')return;
+    if(!opened||saving||opened.imageBusy||opened.mode==='details')return;
     const {mode,order}=opened;
     const payload=Object.fromEntries(new FormData(form));
     if(order)Object.assign(payload,{id:order.id,version:order.version});
+    if(mode==='create'||mode==='edit')payload.attachments=opened.images;
     if(mode==='report')payload.proofs=payload.proofs.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
     saving=true;
     const submit=event.submitter;
@@ -235,6 +389,7 @@
   dialog.querySelector('.chief-order-close').addEventListener('click',()=>{if(!saving)dialog.close();});
   dialog.addEventListener('cancel',event=>{if(saving)event.preventDefault();});
   dialog.addEventListener('close',()=>{
+    if(viewer.open)viewer.close();
     opened=null;
     fields.replaceChildren();
     actions.replaceChildren();
@@ -242,6 +397,8 @@
     (trigger?.isConnected?trigger:department).focus();
     trigger=null;
   });
+  viewer.querySelector('button').addEventListener('click',()=>viewer.close());
+  viewer.addEventListener('close',()=>$('chiefOrderImageContent').replaceChildren());
   department.addEventListener('change',draw);
   const filters=document.querySelectorAll('[data-order-filter]');
   function selectFilter(value) {

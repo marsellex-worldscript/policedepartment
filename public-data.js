@@ -93,6 +93,7 @@
       return {...data,items:data.items.map(avatarItem)};
     },
     ministerOrders: () => callRpc('pd_minister_orders',{p_token:requireSession()}),
+    ministerOrderImages: id => callRpc('pd_minister_order_images',{p_token:requireSession(),p_id:id}),
     writeMinisterOrder: (action,data) => callRpc('pd_minister_order_write',{
       p_token:requireSession(),p_action:action,p_data:data
     }),

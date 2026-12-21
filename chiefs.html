@@ -11,12 +11,13 @@
   <link rel="preload" href="chiefs_assets/city-night.webp" as="image" type="image/webp">
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=minister-orders-1"></script>
+  <script src="public-data.js?v=minister-images-1"></script>
   <script src="chief-terms.js?v=20261127"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=portal-versions-1" defer></script>
-  <link rel="stylesheet" href="chief-orders.css?v=live-2">
-  <script src="chief-orders.js?v=live-2" defer></script>
+  <link rel="stylesheet" href="chief-orders.css?v=minister-images-1">
+  <script src="news-cover.js?v=clipboard-images-1" defer></script>
+  <script src="chief-orders.js?v=minister-images-1" defer></script>
   <style>
     :root{
       color-scheme:dark;
@@ -610,6 +611,11 @@
       <p id="chiefOrderError" role="alert"></p>
       <footer id="chiefOrderActions"></footer>
     </form>
+  </dialog>
+  <dialog id="chiefOrderImageViewer" class="chief-order-image-viewer" aria-label="Изображение поручения">
+    <button type="button" class="chief-order-close" aria-label="Закрыть изображение">×</button>
+    <div id="chiefOrderImageContent"></div>
+    <p id="chiefOrderImageComment"></p>
   </dialog>
 </main>
 
