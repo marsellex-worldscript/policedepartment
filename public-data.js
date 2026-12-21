@@ -197,6 +197,7 @@
       if (data?.ok !== true || !Array.isArray(data.items)) throw new Error('Не удалось получить список шефов');
       return data;
     },
+    homePoliceStatistics: (period, signal) => read(url('rpc/pd_home_police_statistics', {p_period:period}), signal),
     async staffOnline(signal) {
       const result = await read(urls.staffOnline, signal);
       const isCount = value => value === null || (Number.isInteger(value) && value >= 0);

@@ -71,31 +71,6 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.stat-online { --stat-art: url("png_police_site/stat-online-night.webp"); --stat-art-position: 84%; }
-.stat-thefts { --stat-art: url("png_police_site/stat-thefts-night.webp"); }
-.stat-fines { --stat-art: url("png_police_site/stat-fines-night.webp"); --stat-art-position: 91%; }
-.stat-arrests { --stat-art: url("png_police_site/stat-arrests-night.webp"); --stat-art-position: 92%; }
-.stat:is(.stat-online, .stat-thefts, .stat-fines, .stat-arrests) {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-image: none;
-}
-.stat:is(.stat-online, .stat-thefts, .stat-fines, .stat-arrests)::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  inset: -4px;
-  background: var(--stat-art) var(--stat-art-position, 72%) center / cover no-repeat;
-  filter: blur(1.7px);
-}
-.stat:is(.stat-online, .stat-thefts, .stat-fines, .stat-arrests)::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: linear-gradient(95deg,#071726f1 0%,#0a1b2cba 44%,#0d213752 100%);
-}
 @media (max-width:380px) {
   .home-rank-card .home-rank-name { display: grid; justify-items: start; gap: 4px; }
   .home-rank-place { min-width: 18px; }

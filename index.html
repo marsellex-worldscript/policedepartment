@@ -16,14 +16,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .hero{position:relative;overflow:hidden;min-height:345px;border-bottom:1px solid #5cadd42e;background:radial-gradient(circle at 81% 42%,#2458995b,transparent 34%),linear-gradient(110deg,#07131ff8 3%,#081a2bcf 49%,#071423 100%)}.hero:before{content:"";position:absolute;inset:0;opacity:.55;background:repeating-linear-gradient(90deg,transparent 0 24px,#9bdbff08 25px 26px,transparent 27px 65px);mask-image:linear-gradient(0deg,#000,transparent 85%)}.hero:after{content:"";position:absolute;bottom:0;inset-inline:0;height:4px;background:linear-gradient(90deg,#4eaaff,transparent 42%,#ef5277 84%,transparent);opacity:.65;filter:blur(4px)}.hero-content{position:relative;z-index:2;min-height:345px;display:flex;align-items:center}.hero-copy{width:min(680px,61%);padding:48px 0 54px}.hero h1{font-size:clamp(38px,4.7vw,70px);line-height:1.04;letter-spacing:-.055em;margin:18px 0 13px;font-weight:950;text-transform:uppercase;text-shadow:0 8px 30px #020b18}.hero h1 span{display:block;color:transparent;background:linear-gradient(105deg,#a5d8ff,#3596ff 66%,#ddf3ff);background-clip:text;-webkit-background-clip:text}.hero-copy p{max-width:570px;font-size:14px;line-height:1.75;color:#b2cbe0;margin:0 0 25px}.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}.button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:11px;border:1px solid #4c7593;background:linear-gradient(135deg,#163652,#0c2137);padding:12px 18px;color:#ebf7ff;font-size:12px;font-weight:850;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}.button.primary{background:linear-gradient(120deg,#1775e5,#33aaff);border-color:#62bbff;box-shadow:0 8px 22px #137aea55}.button:before,.feature:before{content:"";position:absolute;inset:0;left:-170%;background:linear-gradient(100deg,transparent 26%,#ffffff22 50%,transparent 72%);pointer-events:none}.button:hover,.feature:hover{transform:translateY(-3px);border-color:#8fd5ff;box-shadow:0 12px 30px #0007,0 0 20px #419bff26}.button:hover:before,.feature:hover:before{animation:sheen 3s linear infinite}.hero-art{position:absolute;inset:0;z-index:0;pointer-events:none}.hero-art svg{height:100%;width:100%;position:absolute;inset:0}.emergency{position:absolute;width:320px;height:240px;border-radius:50%;filter:blur(44px);opacity:.37;animation:beacon 5s ease-in-out infinite alternate;pointer-events:none}.emergency.blue{right:26%;bottom:-105px;background:#0787fb}.emergency.red{right:1%;bottom:-90px;background:#ff3f5d;animation-delay:-2.5s}.hero-shine{position:absolute;right:6%;top:40px;color:#bfdcff88;font-weight:850;letter-spacing:.26em;font-size:10px;text-align:center;z-index:2}.hero-shine b{display:block;color:#c5e9ff;font-size:15px;letter-spacing:.12em;margin-top:5px}
 .quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;position:relative;z-index:3;margin-top:-15px;margin-bottom:18px}.feature{--accent:#62bbff;position:relative;min-height:115px;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 40%,#17374b);border-radius:14px;padding:17px;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 12%,#0c2035),#081724 80%);box-shadow:0 13px 32px #020a187a;transition:transform .28s,border-color .28s,box-shadow .28s}.feature .icon{width:27px;height:27px;color:var(--accent);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--accent) 55%,transparent))}.feature strong{font-size:12px}.feature small{font-size:10px;color:#95b3c9}.feature .arrow{position:absolute;right:15px;bottom:18px;font-size:18px;color:#b8d7ee}.feature:focus-visible{outline-offset:2px}
 .dashboard{display:grid;grid-template-columns:minmax(0,1.09fr) repeat(2,minmax(0,1fr));gap:15px;align-items:stretch}.panel{min-width:0;position:relative;overflow:hidden;border:1px solid #33506d9e;border-radius:15px;background:linear-gradient(160deg,#12263acc,#081727e8 90%);box-shadow:inset 0 1px #ffffff06,0 14px 42px #01091857}.panel:after{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:inherit;background:linear-gradient(120deg,transparent 20%,#79c6ff0c 50%,transparent 80%);opacity:0;transition:opacity .3s}.panel:hover:after{opacity:1}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px 13px;border-bottom:1px solid #42628336}.panel-head h2{display:flex;align-items:center;gap:9px;margin:0;font-size:15px;font-weight:850;white-space:nowrap}.panel-head h2 .icon{color:#6cbaff;width:18px;height:18px}.panel-link{font-size:11px;color:#78c4fc;white-space:nowrap}.panel-link:hover{color:#fff}.tabs{display:flex;align-items:center;gap:5px;margin:12px 14px;overflow-x:auto;scrollbar-width:none}.tabs button{padding:8px 12px;color:#93afc7;background:#102638;border:1px solid #284864a0;border-radius:8px;font-size:10px;font-weight:800;white-space:nowrap;transition:.22s}.tabs button.active,.tabs button:hover{color:#fff;background:#164c80;border-color:#4eaaff;box-shadow:inset 0 -2px #78ceff,0 0 13px #358fff25}.roster,.ranking{padding:0 13px 14px}.person,.rank-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 5px;border-bottom:1px solid #789fba14;min-height:58px}.person:last-child,.rank-row:last-child{border:0}.avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:11px;font-weight:850;color:#c9e6ff;background:linear-gradient(140deg,#286188,#152b42);border:1px solid #608bad66}.person strong,.rank-row strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person small,.rank-row small{display:block;font-size:10px;color:#8faec4;margin-top:3px}.contact{display:flex;gap:6px}.contact a{display:grid;place-items:center;width:27px;height:27px;color:#91cfff;background:#1a3854;border-radius:7px;font-size:10px;font-weight:900}.contact a:hover{background:#285d8a;color:#fff}.rank-index{font-size:15px;font-weight:900;color:#b7cce0;width:27px;text-align:center}.rank-row:first-child .rank-index{color:#ffd16e}.rank-row:nth-child(2) .rank-index{color:#d5e9fa}.rank-row:nth-child(3) .rank-index{color:#f3aa73}.score{font-weight:900;font-variant-numeric:tabular-nums;color:#dff5ff;font-size:12px}.tag{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:900;background:#155795;color:#b8e2ff;margin-bottom:5px}.tag.red{background:#77253b;color:#ffc1d0}.tag.green{background:#125a55;color:#a7ffe9}
-.lower{margin-top:15px}.stats{padding:16px}.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{padding:13px;border:1px solid #41658160;border-radius:10px;background:#0f2940a8}.stat .icon{color:#69bdff;width:18px;height:18px;margin-bottom:8px}.stat small{color:#96b5cb;display:block;font-size:10px;line-height:1.2}.stat strong{font-size:25px;display:block;margin:3px 0;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.bar{height:7px;border-radius:40px;background:#24415a;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:var(--value);border-radius:inherit;background:linear-gradient(90deg,#217bec,#59c0ff);box-shadow:0 0 12px #4ca8ff70;animation:grow .95s both}
+.lower{margin-top:15px}.bar{height:7px;border-radius:40px;background:#24415a;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:var(--value);border-radius:inherit;background:linear-gradient(90deg,#217bec,#59c0ff);box-shadow:0 0 12px #4ca8ff70;animation:grow .95s both}
 .bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0 40px}.promo{min-height:150px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(100deg,#122d49,#0a1d31);border:1px solid #3b6a908c;border-radius:15px}.promo.future{background:linear-gradient(115deg,#1f1938,#0a1b2f);border-color:#7063a76e}.promo h3{margin:0 0 6px;font-size:16px}.promo p{margin:0 0 13px;color:#9bb9d1;font-size:11px;max-width:350px}.promo>.icon{width:58px;height:58px;color:#57c5f4;filter:drop-shadow(0 0 18px #36bfff48)}.promo.future>.icon{color:#d89dff}.copyright{color:#819eb5;font-size:10px;text-align:right}
 @keyframes beacon{to{opacity:.64;transform:translate(-30px,-15px)}}@keyframes sheen{to{transform:translateX(320%)}}@keyframes grow{from{width:0}to{width:var(--value)}}
 @media(max-width:1420px){.nav a{padding:11px 7px;font-size:11px}.brand-title{font-size:14px}}
 @media(max-width:1180px){.nav{display:none;position:absolute;top:76px;left:0;right:0;background:#091b2cee;padding:15px 25px;border-bottom:1px solid #345975;box-shadow:0 20px 30px #0008;flex-wrap:wrap}.nav.open{display:flex}.menu-toggle{display:grid}.quick{grid-template-columns:repeat(5,1fr)}}
 @media(max-width:1000px){.dashboard{grid-template-columns:1fr}}
-@media(max-width:850px){.shell{width:min(100% - 28px,1560px)}.hero-copy{width:95%}.hero-shine{display:none}.hero-art{opacity:.48}.quick{grid-template-columns:repeat(3,1fr)}.stats-grid{grid-template-columns:repeat(4,1fr)}.copyright{text-align:center}}
-@media(max-width:620px){.nav{top:66px}.brand-title{font-size:12px}.brand-sub{font-size:8px}.badge-logo,.badge-logo svg{width:35px;height:35px}.hero{min-height:315px}.hero-content{min-height:315px}.hero-copy{padding:35px 0 50px}.hero h1{font-size:38px}.hero-copy p{font-size:12px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.feature{min-height:105px;padding:13px}.stats-grid{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}.panel-head h2{font-size:13px}.hero-shine{display:none}}
+@media(max-width:850px){.shell{width:min(100% - 28px,1560px)}.hero-copy{width:95%}.hero-shine{display:none}.hero-art{opacity:.48}.quick{grid-template-columns:repeat(3,1fr)}.copyright{text-align:center}}
+@media(max-width:620px){.nav{top:66px}.brand-title{font-size:12px}.brand-sub{font-size:8px}.badge-logo,.badge-logo svg{width:35px;height:35px}.hero{min-height:315px}.hero-content{min-height:315px}.hero-copy{padding:35px 0 50px}.hero h1{font-size:38px}.hero-copy p{font-size:12px}.quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.feature{min-height:105px;padding:13px}.bottom{grid-template-columns:1fr}.panel-head h2{font-size:13px}.hero-shine{display:none}}
 @media(max-width:620px){.brand-title{font-size:10px;letter-spacing:.02em}.brand-sub{display:none}.brand{gap:6px}}
 @media(max-width:380px){.badge-logo,.badge-logo svg{width:28px;height:28px}.brand-title{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -35,11 +35,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .hero:before{opacity:.15}.hero-content{min-height:410px}.hero-copy{padding:57px 0 68px;max-width:705px}.hero h1{font-size:clamp(43px,4.3vw,70px);letter-spacing:-.04em}.hero-copy p{font-size:14px;max-width:530px;color:#c8dbed;text-shadow:0 1px 9px #06101f}.hero-shine{top:auto;right:4%;bottom:15px;color:#9bc9fa88}.hero-shine b{font-size:11px;color:#8dbff5a8}
 .hero .emergency{opacity:.16;filter:blur(70px)}
 .quick{gap:13px;margin-top:-23px;margin-bottom:21px}
-.stat-online > :not(.staff-chart){position:relative;z-index:1}
-.staff-chart{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));align-items:end;gap:2px;height:53%;padding:0 6px;z-index:0;pointer-events:none}
-.staff-chart i{display:block;height:var(--bar-height);border-radius:3px 3px 0 0;background:linear-gradient(180deg,#74c5ff8c,#2379b812);pointer-events:auto}
-.staff-chart i[data-missing]{visibility:hidden}
-.stat-online .online-empty{color:var(--muted);font-size:11px;line-height:1.3}
 
 #services[data-layout-pending] > [data-home-tile]{visibility:hidden}
 #services > [data-layout-retry]{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;max-width:100%}
@@ -59,7 +54,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .feature .arrow{position:relative;right:auto;bottom:auto;flex:none;font-size:19px;font-weight:600;color:var(--accent);align-self:center}
 .panel-head h2 .panel-png{width:21px;height:21px;object-fit:contain;filter:drop-shadow(0 0 7px #55baff88)}
 
-.stat{background-image:linear-gradient(155deg,#0f2940e3,#0b1c2bdb),url('png_police_site/panel_navy.webp');background-size:cover}.stat .stat-png{display:block;width:26px;height:26px;object-fit:contain;margin-bottom:9px;filter:drop-shadow(0 0 8px #52aaf96b)}
+
 .promo{position:relative;isolation:isolate;background:linear-gradient(90deg,#071728ef,#091d33bb),url('png_police_site/09_quests.webp') center / cover}.promo.future{background:linear-gradient(90deg,#11132aee,#1018309c),url('png_police_site/10_giveaways.webp') center / cover}.promo>*{position:relative;z-index:2}
 @media(max-width:1180px){.quick{grid-template-columns:repeat(5,minmax(0,1fr))}.feature{min-height:164px}.feature-caption{padding:8px}.feature-ico{width:34px;height:36px}.feature-ico img{width:26px;height:26px}.feature small{font-size:9px}}
 @media(max-width:850px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}.feature{min-height:175px}.hero{background-position:57% center}.hero-copy{width:95%}}
@@ -255,7 +250,9 @@ header.top a.brand.pd-unified-brand small {
 .hero-greeting-name{color:#e4f2ff;font-weight:800}
 </style>
 <link rel="stylesheet" href="portal-docks.css?v=20261127">
-<link rel="stylesheet" href="home-employee-ranks.css?v=stat-art-20261204">
+<link rel="stylesheet" href="home-employee-ranks.css?v=home-stats-1">
+<link rel="stylesheet" href="home-police-statistics.css?v=1">
+<script src="home-police-statistics.js?v=1" defer></script>
 <script src="home-employee-ranks.js?v=public-player-1" defer></script>
 <link rel="stylesheet" href="news.css?v=home-columns-1">
 <script src="news.js?v=home-news-3" defer></script>
@@ -265,7 +262,7 @@ header.top a.brand.pd-unified-brand small {
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=profile-release-home-news-2"></script>
+  <script src="public-data.js?v=home-stats-1"></script>
   <script>window.pdHomePanelSettings = Promise.resolve().then(() => PolicePublicData.binder()).catch(() => null);</script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
@@ -368,7 +365,20 @@ header.top a.brand.pd-unified-brand small {
 <div class="home-news-items"></div>
 </section>
 </section>
-<section class="lower" id="analytics"><div class="panel"><div class="panel-head"><h2><img class="panel-png" src="png_police_site/statistics.png" alt="" width="21" height="21"> Статистика и активность</h2><div class="tabs" style="margin:0"><button class="active" data-period="today">Сегодня</button><button data-period="week">Неделя</button><button data-period="month">Месяц</button></div></div><div class="stats"><div class="stats-grid" id="statsGrid"></div></div></div></section>
+<section class="lower police-statistics" id="analytics" aria-labelledby="statisticsTitle">
+  <div class="panel">
+    <header class="police-statistics-head">
+      <h2 id="statisticsTitle">Статистика и активность</h2>
+      <div class="police-statistics-periods" role="group" aria-label="Период статистики">
+        <button type="button" data-stat-period="day" aria-pressed="false">Сегодня</button>
+        <button type="button" data-stat-period="week" aria-pressed="true">7 дней</button>
+        <button type="button" data-stat-period="month" aria-pressed="false">30 дней</button>
+      </div>
+    </header>
+    <div class="police-statistics-grid" data-stat-grid></div>
+    <div data-stat-leader aria-live="polite"></div>
+  </div>
+</section>
 
 </div></main>
 <footer class="footer"><div class="shell footer-inner"><p class="footer-copyright">© marsellex · С 2024 по настоящее время</p><nav class="footer-links" aria-label="Контакты"><a href="https://vk.com/marsellex" target="_blank" rel="noopener noreferrer">VK</a><a href="https://t.me/marsellex1" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://vk.com/absroleplay1script" target="_blank" rel="noopener noreferrer">World Script</a><a href="https://vk.com/police_absone" target="_blank" rel="noopener noreferrer">Police Platinum</a><a href="https://vk.com/melanie_hanter" target="_blank" rel="noopener noreferrer">Ответственная за полицию</a></nav></div></footer>
@@ -381,7 +391,6 @@ header.top a.brand.pd-unified-brand small {
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const roster={watchers:[['Куратор полиции','Следящий · все PD','КП','https://vk.com/melanie_hanter'],['Министр полиции','Руководство полиции','МП','https://vk.com/police_absone'],['Администрация','Контроль подразделений','АД','https://vk.com/police_absone']],leaders:[['Шеф LSPD','Los Santos Police Department','LS','https://vk.com/police_absone'],['Шеф SFPD','San Fierro Police Department','SF','https://vk.com/police_absone'],['Шеф LVPD','Las Venturas Police Department','LV','https://vk.com/police_absone']],senior:[['Старший состав LSPD','Отдел LSPD','LS','https://vk.com/police_absone'],['Старший состав SFPD','Отдел SFPD','SF','https://vk.com/police_absone'],['Старший состав LVPD','Отдел LVPD','LV','https://vk.com/police_absone']]};
-const stats={today:[['Сотрудники в сети',null,'users'],['Угонов',58,'car'],['Штрафов',412,'file'],['Арестов',126,'shield']],week:[['Сотрудники в сети',null,'users'],['Угонов',276,'car'],['Штрафов',1520,'file'],['Арестов',531,'shield']],month:[['Сотрудники в сети',null,'users'],['Угонов',987,'car'],['Штрафов',6244,'file'],['Арестов',1879,'shield']]};
 
 function activateTabs(parent,btn){parent.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn))}
 let portalLeadership=null;
@@ -402,37 +411,6 @@ function renderRoster(kind){
  });
  $('roster').innerHTML=rows.join('')||'<p class="pd-empty">Пока нет назначений.</p>';
 }
-let onlineStaff;
-let statsPeriod='today';
-
-function staffHistory(period){
-  if (!onlineStaff) return '';
-  const count=period==='week'?7:30;
-  const samples=period==='today'?onlineStaff.hours:onlineStaff.days.slice(-count);
-  if (!samples.some(Number.isInteger)) return '';
-  const peak=Math.max(1,...samples);
-  const today=new Date(Date.now()+3*3600000);
-  const dayFormat=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
-  const bars=samples.map((value,index)=>{
-    if (value===null) return '<i data-missing></i>';
-    const label=period==='today'?String(index).padStart(2,'0')+':00 МСК'
-      :dayFormat.format(new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()+index-count+1)));
-    return `<i style="--bar-height:${Math.max(3,Math.round(value/peak*100))}%" title="${label} · максимум ${value}"></i>`;
-  });
-  return `<div class="staff-chart" style="--steps:${samples.length}" role="img" aria-label="История онлайна сотрудников. Максимум за выбранный период — ${Math.max(...samples)}">${bars.join('')}</div>`;
-}
-
-function renderStats(period){
-  statsPeriod=period;
-  $('statsGrid').innerHTML=stats[period].map(([label,value,icon])=>{
-    const online=icon==='users';
-    const current=online?onlineStaff?.count:value;
-    const iconName={users:'staff',car:'car_thefts',file:'registry',shield:'arrests'}[icon]||'statistics';
-    const metric={users:'online',car:'thefts',file:'fines',shield:'arrests'}[icon];
-    return `<div class="stat stat-${metric}"><img class="stat-png" src="png_police_site/${iconName}.png" alt=""><small>${label}</small><strong>${current?.toLocaleString('ru-RU')??'—'}</strong>${online?(current==null&&onlineStaff!==undefined?'<span class="online-empty">Нет свежего замера</span>':'')+staffHistory(period):''}</div>`;
-  }).join('');
-}
-
 async function refreshPublicPeople(){
   const [leadership, order] = await Promise.allSettled([
     window.PolicePublicData.leadership(), window.PolicePublicData.leadershipOrder()
@@ -447,22 +425,9 @@ async function refreshPublicPeople(){
 }
 window.pdRefreshPeople=refreshPublicPeople;
 $('staffTabs').addEventListener('click',e=>{const b=e.target.closest('[data-staff]');if(!b)return;activateTabs($('staffTabs'),b);renderRoster(b.dataset.staff)});
-document.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{activateTabs(b.parentElement,b);renderStats(b.dataset.period)});
 document.querySelectorAll('[data-soon]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();toast(el.dataset.soon+': скоро')}));
 const escapeHTML=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-renderRoster('watchers');renderStats('today');refreshPublicPeople();
-let staffRequest;
-let staffCheckedAt = 0;
-const staffInterval = 15 * 60 * 1000;
-function refreshOnlineStaff() {
-  if (document.hidden || staffRequest || Date.now() - staffCheckedAt < staffInterval) return;
-  staffCheckedAt = Date.now();
-  staffRequest = PolicePublicData.staffOnline().then(data=>{onlineStaff=data;}).catch(()=>{})
-    .finally(()=>{staffRequest=null;renderStats(statsPeriod);});
-}
-refreshOnlineStaff();
-setInterval(refreshOnlineStaff, staffInterval);
-document.addEventListener('visibilitychange', refreshOnlineStaff);
+renderRoster('watchers');refreshPublicPeople();
 
 })();
 </script>
