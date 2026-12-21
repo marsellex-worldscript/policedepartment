@@ -13,6 +13,15 @@
   const greeting = byId('heroGreeting');
   const seasonTile = document.querySelector('#services [data-home-tile="news"]');
   const greetingName = byId('heroGreetingName');
+  const choice = byId('gatheringOrPass');
+  const canSeePass = () => ['admin','developer'].includes(user?.role) ||
+    (Array.isArray(user?.roles) && user.roles.some(entry => ['admin','developer'].includes(entry.role)));
+  choice?.querySelector('[data-close]').addEventListener('click',()=>choice.close());
+  seasonTile?.addEventListener('click', event => {
+    if (!choice || !canSeePass()) return;
+    event.preventDefault();
+    choice.showModal();
+  });
   const moscowHour = new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',hourCycle:'h23'});
 
   const pages = [
@@ -26,6 +35,7 @@
     ['Топ сотрудников','employees.html'],
     ['Квесты для старшего состава [8-10]','#quests'],
     ['Бонусы','bonuses.html'],
+    ['Массовые сборы','gatherings.html'],
     ['Боевой пропуск','battle-pass.html'],
     ['Личный кабинет','entrance.html']
   ];
@@ -46,7 +56,7 @@
     const needle = query.value.trim().toLocaleLowerCase('ru');
     results.replaceChildren();
     for (const [title,href] of pages) {
-      if (seasonTile && href === 'battle-pass.html' && user?.role !== 'developer') continue;
+      if (href === 'battle-pass.html' && !canSeePass()) continue;
       if (!title.toLocaleLowerCase('ru').includes(needle)) continue;
       const link = document.createElement('a');
       link.href = href.startsWith('#') && !greeting ? 'index.html' + href : href;
@@ -118,12 +128,14 @@
   function render() {
     renderGreeting();
     if (seasonTile) {
-      const developer = user?.role === 'developer';
-      seasonTile.href = developer ? 'battle-pass.html' : 'news.html';
-      seasonTile.style.setProperty('--accent', developer ? '#f1bd67' : '#56e2bc');
-      seasonTile.querySelector('.feature-bg').src = developer ? 'battle-pass-assets/season-hero.webp' : 'png_police_site/05_news.webp';
-      seasonTile.querySelector('.feature-ico img').src = developer ? 'battle-pass-assets/icons/trophy.webp' : 'png_police_site/news.png';
-      seasonTile.querySelector('.feature-title strong').textContent = developer ? 'Battle Pass PD' : 'Новости и обновления';
+      const canChooseSection = canSeePass();
+      seasonTile.href = canChooseSection ? 'battle-pass.html' : 'gatherings.html';
+      seasonTile.style.setProperty('--accent', canChooseSection ? '#f1bd67' : '#56e2bc');
+      seasonTile.querySelector('.feature-bg').src = canChooseSection ? 'battle-pass-assets/season-hero.webp' : 'png_police_site/mass-gatherings.webp';
+      seasonTile.querySelector('.feature-ico img').src = canChooseSection ? 'battle-pass-assets/icons/trophy.webp' : 'png_police_site/staff.png';
+      seasonTile.querySelector('.feature-title strong').textContent = canChooseSection ? 'Battle Pass PD' : 'Массовые сборы';
+      if (canChooseSection) seasonTile.setAttribute('aria-haspopup','dialog');
+      else seasonTile.removeAttribute('aria-haspopup');
       if (overlay.classList.contains('open')) showResults();
     }
     login.classList.toggle('hidden',Boolean(user));

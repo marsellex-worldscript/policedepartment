@@ -77,3 +77,8 @@
   header.header.home-dock .head-actions { position: static; }
   .home-dock .head-actions #bellBtn { position: absolute; z-index: 1; top: 5px; right: 14px; }
 }
+
+.site-notice-identity { display:flex; align-items:center; flex-wrap:wrap; gap:4px; }
+.site-notice .site-notice-identity img.pd-role-image { width:auto; height:19px; border-radius:0; }
+.site-notice .site-notice-identity .pd-role-chip img { border-radius:0; }
+.site-notice-hint { color:#a6b8c9; font-size:.82em; }

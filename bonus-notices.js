@@ -39,7 +39,16 @@
     const label = node('strong',item.nickname.replaceAll('_',' '),'site-notice-author');
     const time = node('time',date.format(new Date(item.created_at)));
     time.dateTime = item.created_at;
-    copy.append(label,node('span',item.message),time);
+    const identity = node('div',null,'site-notice-identity');
+    identity.append(label);
+    if (item.link.startsWith('gatherings.html?') && window.PoliceRoleUI) {
+      const badges = node('span');
+      PoliceRoleUI.renderBadges(badges,item);
+      identity.append(badges);
+    }
+    copy.append(identity,node('span',item.message));
+    if (item.link.startsWith('gatherings.html?event=')) copy.append(node('small','Нажми, чтобы перейти к сбору','site-notice-hint'));
+    copy.append(time);
     row.append(avatar,copy);
     return row;
   }

@@ -55,7 +55,7 @@
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.ok === false) {
       const status = response.ok ? (data?.status ?? 502) : response.status;
-      const message = data?.error || (data?.code==='PT404' || (name==='pd_minister_order_write' && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
+      const message = data?.error || (data?.code==='PT404' || (['pd_minister_order_write','pd_gatherings_read','pd_gatherings_write'].includes(name) && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
         status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + status + ')');
       throw Object.assign(new Error(message), {status});
     }
@@ -99,6 +99,12 @@
     }),
     employeeActivity: (metric,period) => callRpc('pd_employee_activity',{p_metric:metric,p_period:period}),
     activityAvatars: names => callRpc('pd_activity_avatars',{p_names:names}),
+    gatherings: (view,id=null,offset=0) => callRpc('pd_gatherings_read',{
+      p_view:view,p_id:id,p_offset:offset,p_token:window.PoliceSession?.get() || null
+    }),
+    writeGathering: (action,data) => callRpc('pd_gatherings_write',{
+      p_token:requireSession(),p_action:action,p_data:data
+    }),
     siteNotices: token => callRpc('pd_site_notices',{p_token:requireSession(token)}),
     seeSiteNotices: ids => callRpc('pd_site_notice_seen',{p_token:requireSession(),p_ids:ids}),
     touchSession: token => callRpc('pd_site_session_touch',{p_token:requireSession(token)}),
