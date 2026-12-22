@@ -90,10 +90,10 @@
       vkForm.hidden=!data.pending;
       if (!data.pending) vkForm.reset();
       vkStatus.textContent=data.error || (data.enabled?'Уведомления в VK подключены.':
-        data.pending?'Код придёт в сообщении от сообщества Police Department. Это может занять до 15 минут.':
-        !data.configured?'Сообщество VK пока недоступно.':
+        data.pending?'Код придёт в сообщении от группы Police Absolute One. Это может занять до 15 минут.':
+        !data.configured?'Подключение к группе VK появится после настройки сообщества.':
         !data.has_vk?'Сначала сохраните ссылку на профиль VK в разделе «Личные данные».':
-        'Разрешите сообщения от сообщества Police Department, затем запросите код.');
+        'Откройте сообщения группы Police Absolute One, разрешите ей писать вам и запросите код.');
     } catch (error) {
       if (session===PoliceSession.get()) vkStatus.textContent=error.message;
     } finally {
