@@ -82,3 +82,10 @@
 .site-notice .site-notice-identity img.pd-role-image { width:auto; height:19px; border-radius:0; }
 .site-notice .site-notice-identity .pd-role-chip img { border-radius:0; }
 .site-notice-hint { color:#a6b8c9; font-size:.82em; }
+.bonus-notices .site-notice { background:#102337; }
+.bonus-notices .site-notice[data-unread] { background:#234765; border-color:#4d7899; }
+.site-notice-warning {
+  display:grid; place-items:center; width:40px; height:40px; border-radius:8px;
+  background:#43371f; color:#ffcf68; font-size:24px;
+}
+.site-notice-copy a { text-decoration:underline; text-underline-offset:2px; }

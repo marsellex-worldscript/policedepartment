@@ -15,6 +15,10 @@
   const settingsStatus = get('personalSettingsStatus');
   const detailsForm = get('personalDetails');
   const passwordForm = get('personalPassword');
+  const vkStatus = get('complaintVkStatus');
+  const vkStart = get('complaintVkStart');
+  const vkStop = get('complaintVkStop');
+  const vkForm = get('complaintVkCode');
   const secret = get('personalNewPassword');
   const password = secret.querySelector('input');
   const avatarChange = get('personalAvatarChange');
@@ -49,21 +53,60 @@
   function showView() {
     const personal = location.hash === '#settings-data';
     const security = location.hash === '#settings-security';
-    const settings = personal || security || location.hash === '#settings';
+    const complaints = location.hash === '#settings-complaints';
+    const settings = personal || security || complaints || location.hash === '#settings';
     get('personalOverview').hidden = settings;
     get('personalSettingsNav').hidden = !settings;
-    get('personalRewards').hidden = personal || security;
+    get('personalRewards').hidden = personal || security || complaints;
     get('personalData').hidden = !personal;
     get('personalSecurity').hidden = !security;
+    get('personalComplaints').hidden = !complaints;
+    if (complaints && PoliceSession.get()) void updateVk();
+    if (!complaints) vkForm.reset();
     for (const link of document.querySelectorAll('.personal-nav a, .personal-settings-nav a')) {
       const current = link.hash === (location.hash || '#profile') ||
-        ((personal || security) && link.hash === '#settings' && link.closest('.personal-nav'));
+        ((personal || security || complaints) && link.hash === '#settings' && link.closest('.personal-nav'));
       if (current) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
     settingsStatus.textContent = '';
     if (!security) clearPassword();
   }
+
+  let vkPending=false;
+  async function updateVk(action='status',code=null) {
+    if (vkPending) return;
+    vkPending=true;
+    const controls=[vkStart,vkStop,vkForm.querySelector('button')];
+    const session=PoliceSession.get();
+    controls.forEach(button=>{button.disabled=true;});
+    try {
+      const data=await PolicePublicData.complaintVk(action,code);
+      if (session!==PoliceSession.get()) return;
+      vkStart.hidden=!data.configured || !data.has_vk || data.enabled;
+      vkStart.textContent=data.pending?'Отправить код ещё раз':'Отправить код в VK';
+      vkStop.hidden=!data.enabled && !data.pending;
+      vkStop.textContent=data.pending?'Отменить подключение':'Отключить VK';
+      vkForm.hidden=!data.pending;
+      if (!data.pending) vkForm.reset();
+      vkStatus.textContent=data.error || (data.enabled?'Уведомления в VK подключены.':
+        data.pending?'Код придёт в сообщении от сообщества Police Department. Это может занять до 15 минут.':
+        !data.configured?'Сообщество VK пока недоступно.':
+        !data.has_vk?'Сначала сохраните ссылку на профиль VK в разделе «Личные данные».':
+        'Разрешите сообщения от сообщества Police Department, затем запросите код.');
+    } catch (error) {
+      if (session===PoliceSession.get()) vkStatus.textContent=error.message;
+    } finally {
+      vkPending=false;
+      controls.forEach(button=>{button.disabled=false;});
+    }
+  }
+  vkStart.addEventListener('click',()=>updateVk('request'));
+  vkStop.addEventListener('click',()=>updateVk('disconnect'));
+  vkForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    void updateVk('confirm',vkForm.elements.code.value);
+  });
 
   function setAvatar(image,url) {
     image.onerror = () => {
@@ -133,7 +176,10 @@
       more.hidden = data.rewards.length <= 20;
       content.hidden = false;
       status.textContent = '';
-      if (!append) window.PoliceProfile.visit('site');
+      if (!append) {
+        window.PoliceProfile.visit('site');
+        if (location.hash==='#settings-complaints') void updateVk();
+      }
     } catch (error) {
       if (id !== generation) return;
       status.textContent = error.message;

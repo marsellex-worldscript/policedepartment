@@ -11,16 +11,16 @@
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
   <link rel="stylesheet" href="profile.css?v=versions-1-profile-background-1">
   <script src="site-session.js?v=rolling-3" defer></script>
-  <script src="public-data.js?v=profile-release-catalog-20261201" defer></script>
+  <script src="public-data.js?v=complaint-history-1" defer></script>
   <script src="role-ui.js?v=portal-versions-1" defer></script>
   <script src="profile-client.js?v=bonus-20261201" defer></script>
   <script src="portal-docks.js?v=mass-gatherings-1" defer></script>
   <script src="bonus-client.js?v=bp-reward-source" defer></script>
   <script src="bonus-profile.js?v=20261201" defer></script>
-  <script src="bonus-notices.js?v=mass-gatherings-1" defer></script>
+  <script src="bonus-notices.js?v=complaint-history-1" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
-  <script src="profile.js?v=portal-versions-1" defer></script>
-<link rel="stylesheet" href="bonus-rewards.css?v=mass-gatherings-1">
+  <script src="profile.js?v=complaint-vk-1" defer></script>
+<link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
 </head>
 <body class="personal-page">
@@ -53,7 +53,7 @@
       </section>
       <aside id="personalSettingsNav" class="personal-panel" aria-label="Разделы настроек" hidden>
         <h2>Настройки</h2>
-        <nav class="personal-settings-nav"><a href="#settings">Награды</a><a href="#settings-data">Личные данные</a><a href="#settings-security">Безопасность</a></nav>
+        <nav class="personal-settings-nav"><a href="#settings">Награды</a><a href="#settings-data">Личные данные</a><a href="#settings-security">Безопасность</a><a href="#settings-complaints">Жалобы</a></nav>
       </aside>
       <section id="personalRewards" class="personal-panel">
         <h2>Награды</h2>
@@ -92,6 +92,17 @@
           <label>Новый пароль <input type="text" readonly autocomplete="off"></label>
           <button class="personal-button" type="button">Скопировать</button>
         </div>
+      </section>
+      <section id="personalComplaints" class="personal-panel" hidden>
+        <h2>Жалобы</h2>
+        <p>Уведомления о жалобах приходят на сайт. Здесь можно подключить копии в сообщениях VK.</p>
+        <p id="complaintVkStatus" role="status"></p>
+        <button class="personal-button" id="complaintVkStart" type="button" hidden>Отправить код в VK</button>
+        <form id="complaintVkCode" hidden>
+          <label>Код из сообщения VK<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="personal-button" type="submit">Подтвердить</button>
+        </form>
+        <button class="personal-button" id="complaintVkStop" type="button" hidden>Отключить VK</button>
       </section>
       <p id="personalSettingsStatus" class="personal-status" role="status"></p>
     </div>
