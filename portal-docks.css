@@ -212,10 +212,3 @@ header.header a.brand.pd-unified-brand strong{font-size:clamp(13px,2.8vw,20px)!i
   header.header a.brand.pd-unified-brand{gap:7px!important}
 header.header a.brand.pd-unified-brand img{width:30px!important;height:34px!important;flex-basis:30px!important}
 header.header a.brand.pd-unified-brand strong{font-size:clamp(11px,2.7vw,13px)!important}}
-
-.gathering-home-options { display:grid; gap:9px; }
-.gathering-home-options a {
-  display:flex; justify-content:space-between; gap:12px; padding:12px 14px;
-  color:#e6f4ff; background:#173858; border:1px solid #407494; border-radius:9px;
-}
-.gathering-home-options a:is(:hover,:focus-visible) { background:#235478; }
