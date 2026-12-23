@@ -18,7 +18,10 @@
   const vkStatus = get('complaintVkStatus');
   const vkStart = get('complaintVkStart');
   const vkStop = get('complaintVkStop');
-  const vkForm = get('complaintVkCode');
+  const vkCode = get('complaintVkCode');
+  const vkCopy = get('complaintVkCopy');
+  const vkValue = get('complaintVkValue');
+  const vkTimer = get('complaintVkTimer');
   const secret = get('personalNewPassword');
   const password = secret.querySelector('input');
   const avatarChange = get('personalAvatarChange');
@@ -62,7 +65,6 @@
     get('personalSecurity').hidden = !security;
     get('personalComplaints').hidden = !complaints;
     if (complaints && PoliceSession.get()) void updateVk();
-    if (!complaints) vkForm.reset();
     for (const link of document.querySelectorAll('.personal-nav a, .personal-settings-nav a')) {
       const current = link.hash === (location.hash || '#profile') ||
         ((personal || security || complaints) && link.hash === '#settings' && link.closest('.personal-nav'));
@@ -74,38 +76,87 @@
   }
 
   let vkPending=false;
-  async function updateVk(action='status',code=null) {
-    if (vkPending) return;
-    vkPending=true;
-    const controls=[vkStart,vkStop,vkForm.querySelector('button')];
+  let vkExpiry=null;
+  let vkDeadline=0;
+  let vkSession=null;
+  let vkVerified=false;
+  let vkLastCheck=0;
+  let vkTryUntil=0;
+
+  function tickVk() {
+    const now=performance.now();
+    const seconds=Math.max(0,Math.ceil((vkDeadline-now)/1000));
+    vkTimer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    if (vkExpiry && !seconds) {
+      vkValue.textContent='';
+      vkCode.hidden=true;
+      vkStart.hidden=!vkVerified;
+      vkStatus.textContent='Время кода истекло. Можно сгенерировать новый.';
+      vkExpiry=null;
+    }
+    if (location.hash==='#settings-complaints' && !document.hidden && now<vkTryUntil && now-vkLastCheck>=2000) {
+      void updateVk();
+    }
+  }
+
+  async function updateVk(action='status') {
     const session=PoliceSession.get();
-    controls.forEach(button=>{button.disabled=true;});
+    if (!session || vkPending) return;
+    if (vkSession!==session) {
+      vkSession=session;
+      vkExpiry=null;
+      vkDeadline=0;
+      vkTryUntil=0;
+      vkValue.textContent='';
+      vkCode.hidden=true;
+    }
+    vkPending=true;
+    vkLastCheck=performance.now();
+    if(action!=='status')vkStart.disabled=vkStop.disabled=true;
     try {
-      const data=await PolicePublicData.complaintVk(action,code);
+      const data=await PolicePublicData.complaintVk(action);
       if (session!==PoliceSession.get()) return;
-      vkStart.hidden=!data.configured || !data.has_vk || data.enabled;
-      vkStart.textContent=data.pending?'Отправить код ещё раз':'Отправить код в VK';
-      vkStop.hidden=!data.enabled && !data.pending;
-      vkStop.textContent=data.pending?'Отменить подключение':'Отключить VK';
-      vkForm.hidden=!data.pending;
-      if (!data.pending) vkForm.reset();
-      vkStatus.textContent=data.error || (data.enabled?'Уведомления в VK подключены.':
-        data.pending?'Код придёт в сообщении от группы Police Absolute One. Это может занять до 15 минут.':
-        !data.configured?'Подключение к группе VK появится после настройки сообщества.':
-        !data.has_vk?'Сначала сохраните ссылку на профиль VK в разделе «Личные данные».':
-        'Откройте сообщения группы Police Absolute One, разрешите ей писать вам и запросите код.');
+      vkVerified=data.configured && !data.enabled;
+      if (data.expires_at!==vkExpiry) vkValue.textContent='';
+      if (data.code) vkValue.textContent=data.code;
+      vkExpiry=data.expires_at;
+      if (vkExpiry) {
+        vkDeadline=performance.now()+Math.max(0,Date.parse(vkExpiry)-Date.parse(data.server_time));
+        vkTryUntil=vkDeadline+6000;
+      }
+      if (data.enabled || action==='disconnect') vkTryUntil=0;
+      vkCode.hidden=!vkExpiry || !vkValue.textContent;
+      vkStart.hidden=!vkVerified || !vkCode.hidden;
+      vkStop.hidden=!data.enabled && !vkExpiry;
+      vkStop.textContent=vkExpiry?'Отменить подключение':'Отключить VK';
+      vkStatus.textContent=data.enabled?'Уведомления о жалобах VK подключены на ник: '+data.nickname:
+        !data.configured?'Группа VK ещё не подключена администратором.':
+        !vkCode.hidden?'Ждём код в сообщениях группы. Статус обновится автоматически.':
+        vkExpiry?'Можно сгенерировать новый код или отправить уже скопированный в группу.':
+        vkTryUntil>performance.now()?'Время кода истекло. Можно сгенерировать новый.':'';
+      tickVk();
     } catch (error) {
-      if (session===PoliceSession.get()) vkStatus.textContent=error.message;
+      if (session===PoliceSession.get() && (action!=='status' || !vkExpiry)) vkStatus.textContent=error.message;
     } finally {
       vkPending=false;
-      controls.forEach(button=>{button.disabled=false;});
+      vkStart.disabled=vkStop.disabled=false;
     }
   }
   vkStart.addEventListener('click',()=>updateVk('request'));
   vkStop.addEventListener('click',()=>updateVk('disconnect'));
-  vkForm.addEventListener('submit',event=>{
-    event.preventDefault();
-    void updateVk('confirm',vkForm.elements.code.value);
+  vkCopy.addEventListener('click',async()=>{
+    const code=vkValue.textContent;
+    if (!code || performance.now()>=vkDeadline) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      vkStatus.textContent='Код скопирован. Отправь его в сообщения группы.';
+    } catch {
+      vkStatus.textContent='Выдели и скопируй код вручную.';
+    }
+  });
+  setInterval(tickVk,1000);
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden && location.hash==='#settings-complaints') void updateVk();
   });
 
   function setAvatar(image,url) {
