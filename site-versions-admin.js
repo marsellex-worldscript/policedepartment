@@ -111,19 +111,21 @@
     const row = element('li',null,'site-version-card');
     row.dataset.status = record.status;
     const header = element('div',null,'site-version-header');
-    const author = element('div',null,'site-version-author');
-    const avatar = element('img');
+    const author = element('div',null,'site-version-author pd-role-identity');
+    const avatar = element('img',null,'pd-role-avatar');
     avatar.alt = '';
-    avatar.width = 48;
-    avatar.height = 48;
     avatar.loading = 'lazy';
     avatar.referrerPolicy = 'no-referrer';
     avatar.src = typeof record.avatar_url === 'string' && record.avatar_url.startsWith('https://') ? record.avatar_url : fallbackAvatar;
     avatar.addEventListener('error',() => {avatar.src = fallbackAvatar;},{once:true});
     author.title='@'+record.created_by;
+    const identity = element('div',null,'pd-role-text');
+    const nickname = element('strong',record.author_nickname||record.created_by,'pd-role-nick');
+    nickname.title = nickname.textContent;
     const roles = element('div',null,'site-version-roles');
     window.PoliceRoleUI?.renderBadges(roles,record);
-    author.append(element('strong',record.author_nickname||record.created_by),avatar,roles);
+    identity.append(nickname,roles);
+    author.append(avatar,identity);
 
     const state = element('select',null,'site-version-state');
     state.setAttribute('aria-label','Статус записи');
