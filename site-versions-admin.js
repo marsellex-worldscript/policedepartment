@@ -114,8 +114,8 @@
     const author = element('div',null,'site-version-author');
     const avatar = element('img');
     avatar.alt = '';
-    avatar.width = 44;
-    avatar.height = 44;
+    avatar.width = 48;
+    avatar.height = 48;
     avatar.loading = 'lazy';
     avatar.referrerPolicy = 'no-referrer';
     avatar.src = typeof record.avatar_url === 'string' && record.avatar_url.startsWith('https://') ? record.avatar_url : fallbackAvatar;
@@ -123,7 +123,7 @@
     author.title='@'+record.created_by;
     const roles = element('div',null,'site-version-roles');
     window.PoliceRoleUI?.renderBadges(roles,record);
-    author.append(avatar,roles,element('strong',record.author_nickname||record.created_by));
+    author.append(element('strong',record.author_nickname||record.created_by),avatar,roles);
 
     const state = element('select',null,'site-version-state');
     state.setAttribute('aria-label','Статус записи');

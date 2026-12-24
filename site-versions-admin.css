@@ -38,11 +38,17 @@
 .site-version-footer{align-items:end;flex-wrap:wrap}
 .site-version-tools{justify-content:start;align-items:center;flex-wrap:wrap}
 .site-version-header .site-version-tools{flex:none;flex-wrap:nowrap}
-.site-version-author{display:grid;justify-items:start;gap:4px;min-width:0}
-.site-version-author>img{object-fit:cover;border-radius:50%;background:#172d47;border:1px solid #567590}
-.site-version-author strong{font-size:.82rem;overflow-wrap:anywhere}
-.site-version-roles .pd-role-badges{flex-flow:column nowrap!important;align-items:flex-start;gap:3px!important}
-.site-version-roles .pd-role-image{height:22px;width:auto;max-width:100%;object-fit:contain}
+.site-version-author{
+  display:grid;justify-items:center;gap:5px;flex:0 1 9rem;min-width:0;text-align:center;
+}
+.site-version-author strong{max-width:100%;font-size:.87rem;line-height:1.25;overflow-wrap:anywhere}
+.site-version-author>img{
+  display:block;width:48px;height:48px;box-sizing:border-box;object-fit:cover;
+  border-radius:50%;background:#172d47;border:1px solid #567590;
+}
+.site-version-roles{max-width:100%}
+.site-version-roles .pd-role-badges{flex-flow:column nowrap!important;align-items:center;gap:3px!important}
+.site-version-roles .pd-role-image{height:21px;width:auto;max-width:100%;object-fit:contain;object-position:center}
 .site-version-icon{
   display:grid;place-items:center;width:35px;height:35px;padding:0;border:1px solid #527690;border-radius:6px;
   background:#19344b;color:#b9e1ff;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;
