@@ -186,9 +186,10 @@
     personalProfile: (offset = 0) => callRpc('pd_self_profile', {
       p_session_token:requireSession(), p_offset:offset
     }),
-    async siteVersions(before) {
-      const data = await callRpc('pd_site_versions_read',{
-        p_session_token:requireSession(),p_before:before
+    async siteVersions(filter,before=null) {
+      const data = await callRpc('pd_site_version_feed',{
+        p_session_token:requireSession(),p_filter:filter,
+        p_before_at:before?.created_at??null,p_before:before?.record_number??null
       });
       return {...data,items:data.items.map(avatarItem)};
     },

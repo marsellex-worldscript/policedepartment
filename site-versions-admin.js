@@ -1,6 +1,11 @@
 (() => {
   'use strict';
   const root = document.getElementById('pdAdminSiteVersions');
+  const tabs = [...root.querySelectorAll('[data-version-view]')];
+  const feed = root.querySelector('#siteVersionFeed');
+  const scroller = root.querySelector('[data-version-scroll]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const dates = new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Moscow'});
   const list = root.querySelector('[data-version-list]');
   const notice = root.querySelector('[data-version-status]');
   const empty = root.querySelector('[data-version-empty]');
@@ -17,6 +22,7 @@
   const path = '/api/portal/admin/site-versions';
   const statuses = {pending:'Ожидает изменения',review:'На проверке',added:'Добавлено'};
   let request;
+  let view = 'waiting';
   let before;
   let editing;
   let submissionId;
@@ -32,10 +38,59 @@
     return node;
   }
 
-  function button(text,className) {
-    const action = element('button',text,className);
+  function iconButton(label,name,className) {
+    const action = element('button',null,'site-version-icon '+className);
     action.type = 'button';
+    action.title = label;
+    action.setAttribute('aria-label',label);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('aria-hidden','true');
+    const use = document.createElementNS(svg.namespaceURI,'use');
+    use.setAttribute('href','#version-'+name);
+    svg.append(use);
+    action.append(svg);
     return action;
+  }
+
+  function reveal(row) {
+    if (reducedMotion.matches || !row.animate) return;
+    row.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
+      {duration:240,easing:'ease-out'});
+  }
+
+  const cardObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries=>{
+    for (const entry of entries) if (entry.isIntersecting) {
+      cardObserver.unobserve(entry.target);
+      reveal(entry.target);
+    }
+  },{threshold:0.06}) : null;
+
+  function updateTabs(tab) {
+    view=tab.dataset.versionView;
+    for (const item of tabs) {
+      const selected=item===tab;
+      item.setAttribute('aria-selected',String(selected));
+      item.tabIndex=selected?0:-1;
+    }
+    feed.setAttribute('aria-labelledby',tab.id);
+  }
+
+  function selectView(tab,focus=false) {
+    if (tab.dataset.versionView===view || saving) return;
+    updateTabs(tab);
+    if (focus) tab.focus();
+    void load(false,true);
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener('click',()=>selectView(tab));
+    tab.addEventListener('keydown',event=>{
+      const next={ArrowLeft:tabs.at(1-tabs.indexOf(tab)),ArrowRight:tabs.at(1-tabs.indexOf(tab)),
+        Home:tabs[0],End:tabs.at(-1)}[event.key];
+      if (!next) return;
+      event.preventDefault();
+      selectView(next,true);
+    });
   }
 
   function open(record) {
@@ -48,7 +103,7 @@
     input.value = record?.body || '';
     editorStatus.textContent = '';
     editor.hidden = false;
-    editor.scrollIntoView({block:'nearest',behavior:'instant'});
+    editor.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'});
     input.focus({preventScroll:true});
   }
 
@@ -59,14 +114,16 @@
     const author = element('div',null,'site-version-author');
     const avatar = element('img');
     avatar.alt = '';
-    avatar.width = 32;
-    avatar.height = 32;
+    avatar.width = 44;
+    avatar.height = 44;
     avatar.loading = 'lazy';
     avatar.referrerPolicy = 'no-referrer';
     avatar.src = typeof record.avatar_url === 'string' && record.avatar_url.startsWith('https://') ? record.avatar_url : fallbackAvatar;
     avatar.addEventListener('error',() => {avatar.src = fallbackAvatar;},{once:true});
     author.title='@'+record.created_by;
-    author.append(avatar,element('strong',record.author_nickname||record.created_by));
+    const roles = element('div',null,'site-version-roles');
+    window.PoliceRoleUI?.renderBadges(roles,record);
+    author.append(avatar,roles,element('strong',record.author_nickname||record.created_by));
 
     const state = element('select',null,'site-version-state');
     state.setAttribute('aria-label','Статус записи');
@@ -78,12 +135,12 @@
       if (!(await mutate('PATCH',{id:record.id,version:record.version,status}))) state.value = record.status;
       state.disabled = false;
     };
-    header.append(author,state);
+    header.append(author);
 
     const actions = element('div',null,'site-version-tools');
-    const edit = button('Редактировать','pd-admin-btn pd-admin-ghost');
+    const edit = iconButton('Редактировать','edit','site-version-edit');
     edit.onclick = () => open(record);
-    const remove = button('Удалить','pd-admin-btn pd-admin-danger');
+    const remove = iconButton('Удалить','trash','site-version-delete');
     remove.onclick = async () => {
       if (saving || !window.confirm('Удалить эту запись из списка версий сайта?')) return;
       remove.disabled = true;
@@ -91,11 +148,22 @@
       remove.disabled = false;
     };
     actions.append(edit,remove);
-    row.append(header,element('p',record.body,'site-version-text'),actions);
+    header.append(actions);
+    const footer = element('footer',null,'site-version-footer');
+    const published = element('div',null,'site-version-date');
+    const created = new Date(record.created_at);
+    if (record.created_at && Number.isFinite(created.getTime())) {
+      const date = element('time',dates.format(created).replace(/\sг\.$/u,''));
+      date.dateTime=record.created_at;
+      published.append(element('span','Опубликовано'),date);
+      footer.append(published);
+    }
+    footer.append(state);
+    row.append(header,element('p',record.body,'site-version-text'),footer);
     return row;
   }
 
-  async function load(append = false) {
+  async function load(append = false, switching = false) {
     if (!session) return;
     const token = session;
     const id = ++generation;
@@ -104,13 +172,29 @@
     refresh.disabled = true;
     root.setAttribute('aria-busy','true');
     notice.textContent = 'Загрузка…';
+    if (switching) {
+      cardObserver?.disconnect();
+      list.replaceChildren();
+      empty.hidden = more.hidden = true;
+      before = null;
+      scroller.scrollTop = 0;
+      tabs.find(tab=>tab.dataset.versionView===view)?.scrollIntoView({
+        block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'
+      });
+    }
     try {
-      const data = await PolicePublicData.siteVersions(append ? before : null);
+      const data = await PolicePublicData.siteVersions(view,append ? before : null);
       if (id !== generation || token !== window.PoliceSession.get()) return;
       const records = data.items.slice(0,20);
-      if (!append) list.replaceChildren();
-      list.append(...records.map(card));
-      before = records.at(-1)?.record_number;
+      if (!append) {
+        cardObserver?.disconnect();
+        list.replaceChildren();
+      }
+      const cards = records.map(card);
+      list.append(...cards);
+      for (const row of cards) cardObserver?.observe(row);
+      if (append && cards.length) cards[0].scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'});
+      before = records.at(-1);
       root.querySelector('[data-version-added]').textContent = data.added;
       root.querySelector('[data-version-waiting]').textContent = data.waiting;
       more.hidden = data.items.length < 21;
@@ -140,7 +224,13 @@
     try {
       await request(path,method,body);
       if (token !== window.PoliceSession.get()) return false;
-      if (feedback === editorStatus) editor.hidden = true;
+      if (feedback === editorStatus) {
+        if (method === 'POST' && view !== 'waiting') {
+          updateTabs(tabs[0]);
+          scroller.scrollTop=0;
+        }
+        editor.hidden = true;
+      }
       await load();
       return true;
     } catch (error) {
@@ -177,6 +267,8 @@
     generation++;
     session = null;
     before = null;
+    loading = false;
+    cardObserver?.disconnect();
     root.setAttribute('aria-busy','false');
     list.replaceChildren();
     root.querySelector('[data-version-added]').textContent = '—';

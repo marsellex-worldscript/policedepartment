@@ -274,14 +274,14 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=complaint-vk-callback-1"></script>
+  <script src="public-data.js?v=site-version-tabs-1"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=portal-versions-1"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
-<link rel="stylesheet" href="site-versions-admin.css?v=20261202">
+<link rel="stylesheet" href="site-versions-admin.css?v=version-tabs-1">
 <link rel="stylesheet" href="staff-complaints.css?v=1">
 <link rel="stylesheet" href="page-titles.css?v=2">
 <link rel="stylesheet" href="battle-pass-task-card.css?v=1">
@@ -294,6 +294,10 @@ header.header a.brand.pd-unified-brand strong{
 <!-- Самодостаточный набор иконок: не требует библиотек -->
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.5 3.4 8.7 8 11 4.6-2.3 8-5.5 8-11V5z"/><path d="m12 7 1.4 3 3.2.5-2.3 2.2.5 3.2L12 14.3l-2.8 1.6.6-3.2-2.3-2.2 3.1-.5z"/></symbol>
+<symbol id="version-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="version-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="version-edit" viewBox="0 0 24 24"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Zm10-12 3 3"/></symbol>
+<symbol id="version-trash" viewBox="0 0 24 24"><path d="M4 7h16m-10 0V4h4v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></symbol>
 <symbol id="file" viewBox="0 0 24 24"><path d="M7 2h7l5 5v14H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 2v6h5M9 13h7M9 17h7"/></symbol>
 <symbol id="graduation" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM5 11v6c5 4 9 4 14 0v-6M22 9v8"/></symbol>
 <symbol id="car" viewBox="0 0 24 24"><path d="m5 11 2-6h10l2 6M4 11h16l1 3v5h-3v-2H6v2H3v-5zM7 14h2m6 0h2"/></symbol>
@@ -473,10 +477,16 @@ header.header a.brand.pd-unified-brand strong{
 
   <section id="pdAdminSiteVersions" class="pd-admin-card hidden" aria-label="Версии сайта">
     <div class="pd-admin-card-head"><h3>Версии сайта</h3></div>
-    <dl class="site-version-overview">
-      <div><dt>Всего изменено</dt><dd data-version-added>—</dd></div>
-      <div><dt>Ожидают изменения</dt><dd data-version-waiting>—</dd></div>
-    </dl>
+    <div class="site-version-overview" role="tablist" aria-label="Статусы версий сайта">
+      <button type="button" id="siteVersionWaitingTab" role="tab" aria-controls="siteVersionFeed" aria-selected="true" data-version-view="waiting">
+        <span><svg aria-hidden="true"><use href="#version-clock"/></svg>На рассмотрении</span>
+        <strong data-version-waiting>—</strong>
+      </button>
+      <button type="button" id="siteVersionAddedTab" role="tab" aria-controls="siteVersionFeed" aria-selected="false" tabindex="-1" data-version-view="added">
+        <span><svg aria-hidden="true"><use href="#version-check"/></svg>Добавлено</span>
+        <strong data-version-added>—</strong>
+      </button>
+    </div>
     <div class="site-version-tools">
       <button type="button" class="pd-admin-btn pd-admin-primary" data-version-add>Добавить запись</button>
       <button type="button" class="pd-admin-btn pd-admin-ghost" data-version-refresh>Обновить</button>
@@ -492,11 +502,14 @@ header.header a.brand.pd-unified-brand strong{
         <p class="pd-hint" role="status"></p>
       </form>
     </section>
-    <p class="pd-hint" data-version-status role="status"></p>
-    <p class="pd-hint" data-version-empty hidden>Записей пока нет</p>
-    <ul class="site-version-list" data-version-list></ul>
-    <button type="button" class="pd-admin-btn pd-admin-ghost" data-version-more hidden>Ещё записи</button>
-
+    <section id="siteVersionFeed" role="tabpanel" aria-labelledby="siteVersionWaitingTab">
+      <p class="pd-hint" data-version-status role="status"></p>
+      <div class="site-version-scroll" data-version-scroll>
+        <p class="pd-hint site-version-empty" data-version-empty hidden>Записей пока нет</p>
+        <ul class="site-version-list" data-version-list></ul>
+        <button type="button" class="pd-admin-btn pd-admin-ghost" data-version-more hidden>Ещё записи</button>
+      </div>
+    </section>
   </section>
   <section id="pdAdminNews" class="pd-admin-card hidden" aria-label="Новости">
     <div class="pd-admin-card-head"><h3>Новости</h3><a href="news.html" target="_blank" rel="noopener">Открыть ленту ↗</a></div>
@@ -1029,7 +1042,7 @@ restore();
 <script src="bonus-admin.js?v=catalog-20261201"></script>
 <script src="prize-catalog.js?v=20261201"></script>
 <script src="chief-vk-admin.js?v=20261201"></script>
-<script src="site-versions-admin.js?v=quest-audit-1"></script>
+<script src="site-versions-admin.js?v=version-tabs-1"></script>
 <script src="staff-complaints.js?v=1"></script>
 <script src="complaint-vk-admin.js?v=1"></script>
 <script>

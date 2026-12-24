@@ -1,22 +1,74 @@
 #pdAdminSiteVersions [hidden]{display:none}
-.site-version-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.site-version-overview div{display:grid;gap:4px;padding:12px;border:1px solid #426383;border-radius:10px;background:#10273d}
-.site-version-overview dt{font-size:.85rem;color:#c0d8ec}
-.site-version-overview dd{margin:0;color:#e3f4fd;font-size:1.55rem;font-weight:800}
-.site-version-list{display:grid;gap:10px;list-style:none;padding:0;margin:12px 0}
-.site-version-card{display:grid;gap:10px;padding:13px;border:1px solid #446e91;border-radius:12px;background:#142b45;color:#e5f2fa;min-width:0}
-.site-version-card[data-status=review]{border-color:#6b7480;background:#303740}
-.site-version-card[data-status=added]{border-color:#83bc9b;background:#b9e8c8;color:#142d21}
-.site-version-header,.site-version-author,.site-version-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.site-version-header{justify-content:space-between}
-.site-version-author strong,.site-version-text{overflow-wrap:anywhere}
-.site-version-author img{object-fit:cover;border-radius:50%;background:#172d47}
-.site-version-state,.site-version-editor textarea{max-width:100%;border:1px solid #456780;border-radius:8px;background:#0b1c2d;color:#eef6ff;font:inherit;padding:6px}
-.site-version-card[data-status=added] .site-version-state{background:#e5f8eb;color:#142d21;border-color:#629879}
-.site-version-text{white-space:pre-wrap;margin:0;font:inherit}
-.site-version-editor{box-sizing:border-box;margin:12px 0;padding:13px;border:1px solid #527597;border-radius:12px;background:#102338;color:#eaf5ff}
+
+.site-version-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.site-version-overview button{
+  --accent:#f5c785;--edge:#66553e;--tint:#392a22;
+  display:grid;justify-items:start;gap:5px;padding:13px 15px;min-width:0;text-align:left;
+  border:1px solid var(--edge);border-radius:8px;background:linear-gradient(140deg,var(--tint),#152238);
+  color:#eff4fc;font:inherit;cursor:pointer;
+  transition:background-color .2s,border-color .2s,box-shadow .2s,transform .2s;
+}
+.site-version-overview button[data-version-view=added]{--accent:#82e3b3;--edge:#386b5f;--tint:#173d36}
+.site-version-overview button:is(:hover,:focus-visible){transform:translateY(-2px);border-color:var(--accent)}
+.site-version-overview button[aria-selected=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.site-version-overview button span{display:flex;gap:7px;align-items:center;font-size:.91rem;font-weight:700}
+.site-version-overview strong{font-size:1.65rem;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.14}
+.site-version-overview svg,.site-version-icon svg{
+  width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.site-version-overview svg{color:var(--accent)}
+
+.site-version-scroll{max-height:min(64vh,760px);overflow:auto;scrollbar-color:#48617a #0d1929}
+.site-version-list{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+#siteVersionFeed{margin-top:13px}
+#siteVersionFeed [data-version-status]:empty{display:none}
+#siteVersionFeed [data-version-more]{margin-top:8px}
+.site-version-empty{padding:9px 0}
+.site-version-card{
+  --card-accent:#517394;
+  display:grid;gap:13px;padding:13px 14px;min-width:0;
+  border:1px solid #354a62;border-left:2px solid var(--card-accent);border-radius:6px;
+  background:linear-gradient(135deg,#162b43,#101e30);color:#eaf3fc;
+}
+.site-version-card[data-status=review]{--card-accent:#bf9458}
+.site-version-card[data-status=added]{--card-accent:#66ba91;border-color:#345749;border-left-color:var(--card-accent);background:linear-gradient(135deg,#17342f,#112333)}
+.site-version-header,.site-version-footer,.site-version-tools{display:flex;gap:8px;justify-content:space-between}
+.site-version-header{align-items:start}
+.site-version-footer{align-items:end;flex-wrap:wrap}
+.site-version-tools{justify-content:start;align-items:center;flex-wrap:wrap}
+.site-version-header .site-version-tools{flex:none;flex-wrap:nowrap}
+.site-version-author{display:grid;justify-items:start;gap:4px;min-width:0}
+.site-version-author>img{object-fit:cover;border-radius:50%;background:#172d47;border:1px solid #567590}
+.site-version-author strong{font-size:.82rem;overflow-wrap:anywhere}
+.site-version-roles .pd-role-badges{flex-flow:column nowrap!important;align-items:flex-start;gap:3px!important}
+.site-version-roles .pd-role-image{height:22px;width:auto;max-width:100%;object-fit:contain}
+.site-version-icon{
+  display:grid;place-items:center;width:35px;height:35px;padding:0;border:1px solid #527690;border-radius:6px;
+  background:#19344b;color:#b9e1ff;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;
+}
+.site-version-icon:is(:hover,:focus-visible){transform:translateY(-1px);background:#254e6b;border-color:#83bfe6}
+.site-version-delete{background:#3b2635;border-color:#82546a;color:#ffc9d5}
+.site-version-delete:is(:hover,:focus-visible){background:#533047;border-color:#f49bb6}
+.site-version-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;line-height:1.55}
+.site-version-date{display:grid;gap:3px;padding:6px 9px;border:1px solid #496582;border-radius:5px;background:#111f31}
+.site-version-date span{font-size:.63rem;text-transform:uppercase;letter-spacing:.07em;color:#a0b8d2}
+.site-version-date time{font-size:.8rem;font-weight:650}
+.site-version-state,.site-version-editor textarea{
+  max-width:100%;border:1px solid #456780;border-radius:6px;background:#0b1c2d;color:#eef6ff;font:inherit;padding:6px;
+}
+.site-version-state{margin-left:auto;font-size:.78rem}
+.site-version-editor{box-sizing:border-box;margin:12px 0;padding:13px;border:1px solid #527597;border-radius:8px;background:#102338;color:#eaf5ff}
 .site-version-editor h3{margin:0 0 12px}
 .site-version-editor label{display:grid;gap:5px;margin-bottom:12px}
 .site-version-editor textarea{box-sizing:border-box;width:100%;resize:vertical}
 .site-version-editor [role=status]:empty{display:none}
-@media(max-width:620px){.site-version-overview div{padding:7px}.site-version-card{padding:9px}}
+@media(max-width:620px){
+  .site-version-overview button,.site-version-card{padding:9px}
+  .site-version-overview button span{font-size:.77rem;gap:4px}
+  .site-version-overview svg{width:15px;height:15px}
+  .site-version-scroll{max-height:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .site-version-overview button,.site-version-icon{transition:none}
+}
