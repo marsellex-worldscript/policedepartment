@@ -11,12 +11,12 @@
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
   <link rel="stylesheet" href="profile.css?v=dossier-2">
   <script src="site-session.js?v=rolling-3" defer></script>
-  <script src="public-data.js?v=portal-online-1" defer></script>
+  <script src="public-data.js?v=roster-accounts-1" defer></script>
   <script src="role-ui.js?v=badges-4" defer></script>
   <script src="profile-client.js?v=bonus-20261201" defer></script>
   <script src="portal-docks.js?v=portal-access-2" defer></script>
   <script src="bonus-client.js?v=bp-reward-source" defer></script>
-  <script src="bonus-profile.js?v=dossier-2" defer></script>
+  <script src="bonus-profile.js?v=vk-short-1" defer></script>
   <script src="bonus-notices.js?v=dossier-2" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
   <script src="profile.js?v=badges-4" defer></script>
@@ -99,7 +99,7 @@
           <label>Номер аккаунта <input name="account_number" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" required></label>
           <label>Департамент <select name="department" required><option value="">Выберите департамент</option><option>LSPD</option><option>SFPD</option><option>LVPD</option></select></label>
           <label>Игровой банковский счёт <input name="bank_account" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
-          <label>VK <input name="vk_url" type="url" pattern="https://vk[.]ru/id[1-9][0-9]{0,19}" placeholder="https://vk.ru/id123456"></label>
+          <label>VK <input name="vk_url" type="url" pattern="https://vk[.]ru/[A-Za-z0-9_][A-Za-z0-9_.]{0,63}/?" maxlength="79" placeholder="https://vk.ru/marsellex"></label>
           <label>Discord <input name="discord" maxlength="100"></label>
           <label>Форум <input name="forum_url" type="url" maxlength="1500"></label>
           <button class="personal-button" type="submit">Сохранить данные</button>

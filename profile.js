@@ -400,7 +400,7 @@
     try {
       const data = Object.fromEntries(new FormData(detailsForm));
       const session = PoliceSession.get();
-      await PoliceProfile.send('details','PUT',data);
+      await PolicePublicData.saveProfileDetails(data);
       if (session !== PoliceSession.get()) return;
       renderAccountMetadata(data);
       settingsStatus.textContent = 'Личные данные сохранены';

@@ -17,6 +17,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   const panel=view=>document.getElementById(panels[view]);
   const empty=message=>`<p class="empty-state">${h(message)}</p>`;
   const score=value=>value==null?'—':fmt(value);
+  const accountRow=row=>PoliceQuestAccount.row(row.site_user)||h(row.nickname);
   const leadership=()=> (values.get('rankings')||[]).filter(row=>row.track==='leader');
   const managing=()=>me().permissions==='all';
   const seniorEditor=dept=>managing()||(me().role==='leader'&&me().department===dept);
@@ -136,8 +137,10 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     const chief=row.track==='leader',black=row.track==='blacklist';
     return `<details class="quest-edit"><summary>Редактировать</summary>
 
+       ${row.site_login?'':`<form class="quest-editor quest-account-bind" data-action="bind-account" data-id="${h(row.id)}">
+        ${PoliceQuestAccount.field()}${save('Привязать аккаунт')}</form>`}
       <form class="quest-editor" data-action="member" data-id="${h(row.id)}">
-        ${field('Игровой ник','nickname',row.nickname,'required minlength="3" maxlength="80"')}
+        ${row.site_login?'':field('Игровой ник','nickname',row.nickname,'required minlength="3" maxlength="80"')}
         ${field('Номер аккаунта','account_number',row.account_number,'maxlength="30"')}
         ${black?field('Причина','warnings',row.warnings,'required maxlength="180"'):
           field('Выговоры',chief?'reprimands':'warnings',chief?row.reprimands:row.warnings,'maxlength="180" placeholder="Например, 0/3"')}
@@ -167,14 +170,25 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       const chiefs=leadership().filter(row=>row.department===dept);
       const normalize=value=>String(value||'').trim().toLowerCase().replace(/[\s_]+/g,' ');
       const assigned=values.get('chief-visuals')?.get('leader_'+dept.toLowerCase())?.nickname;
-      const chief=chiefs.find(row=>normalize(row.nickname)===normalize(assigned))||chiefs[0];
-      const list=render=>chief?render(chief):'—';
-      return `<tr><td><span class="tiny-tag quest-dept-badge" data-department="${dept}">${dept}</span></td><td>${list(row=>`<strong>${h(row.nickname)}</strong>`)}</td>
+      const mainChief=chiefs.find(row=>normalize(row.nickname)===normalize(assigned));
+      const sorted=mainChief?[mainChief,...chiefs.filter(row=>row!==mainChief)]:chiefs;
+      return (sorted.length?sorted:[null]).map(chief=>{
+        const list=render=>chief?render(chief):'—';
+        return `<tr><td><span class="tiny-tag quest-dept-badge" data-department="${dept}">${dept}</span></td><td>${list(accountRow)}</td>
         <td class="quest-score">${list(row=>fmt(row.balance))}</td>${showSanctions?`<td>${list(row=>h((row.sanctions||0)+'/3'))}</td>`: ''}<td>${list(row=>punishment(row.reprimands))}</td>
         <td>${list(row=>punishment(row.warnings))}</td><td>${list(row=>proof(row.proof))}</td>
         ${editors?`<td>${list(edit)}</td>`:''}</tr>`;
+      }).join('');
     });
-    return table(['PD','Шеф','Баллы',...(showSanctions?['Санкции']:[]),'Выговоры','Предупреждения','Ссылки',...(editors?['Действия']:[])],rows,'quest-rank-table');
+    return table(['PD','Шеф','Баллы',...(showSanctions?['Санкции']:[]),'Выговоры','Предупреждения','Ссылки',...(editors?['Действия']:[])],rows,'quest-rank-table')+(editors?addLeaderForm():'');
+  }
+
+  function addLeaderForm() {
+    return `<details class="quest-edit"><summary>＋ Лидер</summary>
+      <form class="quest-editor" data-action="add-leader">
+        <label class="field">Департамент<select name="department">${departments.map(d=>`<option>${d}</option>`).join('')}</select></label>
+        ${PoliceQuestAccount.field()}${save('Добавить')}
+      </form></details>`;
   }
 
   function departmentButtons(selected) {
@@ -185,8 +199,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   function blacklistForm() {
     return `<details class="quest-edit"><summary>Добавить в ЧС</summary>
       <form class="quest-editor" data-action="add-blacklist">
-        ${field('Ник','nickname','','required maxlength="80"')}
-        ${field('Номер аккаунта','account_number','','maxlength="30"')}
+        ${PoliceQuestAccount.field()}
         ${field('Причина','warnings','','required maxlength="180"')}
         <fieldset class="quest-proof-fields"><legend>Ссылки на основание ЧС</legend><div data-proof-list>${proofRow({})}</div><button type="button" class="btn-secondary" data-proof-add aria-label="Добавить ссылку">＋</button></fieldset>
         ${save('Добавить')}
@@ -197,8 +210,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
   function addSeniorForm() {
     return `<details class="quest-edit"><summary>＋ Сотрудник</summary>
       <form class="quest-editor" data-action="add-senior">
-        ${field('Игровой ник','nickname','','required minlength="3" maxlength="80"')}
-        ${field('Номер аккаунта','account_number','','maxlength="30"')}
+        ${PoliceQuestAccount.field()}
         ${save('Добавить')}
       </form></details>`;
   }
@@ -212,12 +224,12 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     const visibleBlacklist=editable||selected===me().department;
     return departmentButtons(selected)+
       (staff.length?table(['#','Сотрудник','Баллы','Выговоры','Доказательства',...(editable?['Действия']:[])],
-       staff.map((row,index)=>`<tr><td class="quest-muted">${index+1}</td><td class="who">${h(row.nickname)}</td>
+       staff.map((row,index)=>`<tr><td class="quest-muted">${index+1}</td><td class="who">${accountRow(row)}</td>
         <td class="quest-score">${fmt(row.balance)}</td><td>${punishment(row.warnings)}</td><td>${proof(row.proof)}</td>
         ${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):empty('Сотрудников в этом департаменте пока нет.'))+(editable?addSeniorForm():'')+
       (visibleBlacklist?`<section class="quest-blacklist"><div class="quest-section-title"><h3>Чёрный список старшего состава</h3></div>
       ${blacklist.length?table(['Сотрудник','Причина','Ссылки',...(editable?['Действия']:[])],blacklist.map(row=>
-        `<tr><td class="who">${h(row.nickname)}</td><td class="reason">${h(row.warnings||row.note||'—')}</td><td>${proof(row.proof)}</td>${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):
+        `<tr><td class="who">${accountRow(row)}</td><td class="reason">${h(row.warnings||row.note||'—')}</td><td>${proof(row.proof)}</td>${editable?`<td>${edit(row)}</td>`:''}</tr>`),'quest-rank-table'):
         empty('Чёрный список пуст.')}
       ${editable?blacklistForm():''}</section>`:'');
   }
@@ -394,8 +406,12 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       const path=base+'rewards'+(id?'/'+encodeURIComponent(id):'');
       const original=(values.get('rewards')||[]).find(row=>row.id===id);
       change(submit,()=>auth(path,id?'PUT':'POST',{...data,audience:form.dataset.track,reset_cost_label:original?.cost!=data.cost}),['rewards']);
-    }else if(action==='add-senior'){
-      change(submit,()=>auth(base+'members','POST',{...data,department:selectedDepartment(),track:'senior'}),['rankings']);
+    }else if(['add-senior','add-leader','add-blacklist','bind-account'].includes(action)){
+      if(!data.site_login){announce('Выберите зарегистрированного пользователя из поиска.',true);return;}
+      const tracks={'add-senior':'senior','add-leader':'leader','add-blacklist':'blacklist'};
+      const payload=action==='bind-account'?{member_id:id,site_login:data.site_login}:
+        {...data,department:data.department||selectedDepartment(),track:tracks[action]};
+      change(submit,()=>PolicePublicData.questRosterAccount('save',payload),['rankings']);
     }else if(action==='history-edit'){
       change(submit,()=>auth(base+'history/'+encodeURIComponent(form.dataset.source)+'/'+encodeURIComponent(id),'PUT',data),[active]);
     }else if(action==='delete-member'){
@@ -404,8 +420,6 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',data),['rankings']);
     }else if(action==='adjust'&&member){
       change(submit,()=>auth(base+'adjust','POST',{...data,member_id:member.id}),['rankings']);
-    }else if(action==='add-blacklist'){
-      change(submit,()=>auth(base+'members','POST',{...data,department:selectedDepartment(),track:'blacklist'}),['rankings']);
     }else if(action==='remove-blacklist'){
       change(submit,()=>auth(base+'members/'+encodeURIComponent(id),'PUT',{remove_from_blacklist:true}),['rankings']);
     }else if(action==='chief-work'||action==='exchange-entry'){
