@@ -1,13 +1,29 @@
-.pd-profile-portrait .pd-profile-chips {
+.pd-profile-header {
+  --pd-chip-size:36px;
+  min-width:0;
+}
+.pd-profile-header:has(> .pd-profile-chips:not([hidden])) {
   display:grid;
+  grid-template-columns:var(--pd-chip-size) minmax(0,1fr);
+  align-items:stretch;
+  gap:8px;
+}
+.pd-profile-header > .pd-profile-chips {
+  display:grid;
+  align-content:start;
   justify-items:center;
   gap:6px;
 }
+@media(max-width:490px) {
+  .pd-profile-header { --pd-chip-size:30px; }
+  .pd-profile-header:has(> .pd-profile-chips:not([hidden])) { gap:5px; }
+}
+
 .pd-profile-chips .pd-profile-chip {
   display:grid;
   place-items:center;
-  width:36px;
-  height:36px;
+  width:var(--pd-chip-size);
+  height:var(--pd-chip-size);
   padding:0;
   border:1px solid #759dbe4d;
   border-radius:9px;

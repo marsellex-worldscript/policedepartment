@@ -19,7 +19,7 @@
   <script src="bonus-profile.js?v=vk-short-1" defer></script>
   <script src="bonus-notices.js?v=dossier-2" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
-  <link rel="stylesheet" href="profile-chips.css?v=2">
+  <link rel="stylesheet" href="profile-chips.css?v=3">
   <script src="profile-chips.js?v=2" defer></script>
   <script src="profile.js?v=chips-1" defer></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
@@ -39,26 +39,28 @@
   <p id="personalStatus" class="personal-status" role="status">Загрузка профиля…</p>
   <a id="personalSignIn" href="entrance.html#login" hidden>Войти в профиль</a>
   <div id="personalContent" hidden>
-    <section class="personal-identity" aria-label="Данные профиля">
-      <img class="personal-crest" src="png_police_site/police_badge.png" alt="">
-      <div class="pd-profile-portrait">
-        <button class="personal-avatar-button" id="personalAvatarChange" type="button" aria-label="Сменить аватар" title="Сменить аватар">
-        <img id="personalAvatar" src="png_police_site/profile.png" alt="">
-        <span class="personal-avatar-action"><span class="personal-icon" aria-hidden="true">&#xf030;</span></span>
-      </button>
-        <div class="pd-profile-presence" id="pdProfilePresence" role="status"><span class="pd-profile-presence-label">Был в сети</span><strong data-presence-value>Нет данных</strong></div>
-        <div class="pd-profile-chips" id="pdProfileChips" aria-label="Данные профиля" hidden></div>
-      </div>
-      <input id="personalAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <div class="personal-identity-copy">
-        <div class="personal-kicker"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> Личное дело</div>
-        <div class="personal-name"><h1 id="personalNickname"></h1><a href="#settings-data" id="editNickname" aria-label="Изменить ник" title="Изменить ник"><span class="personal-icon" aria-hidden="true">&#xf303;</span></a></div>
-        <p id="personalLogin"></p>
-        <div class="personal-badges" data-police-role-badges></div>
-        <div id="pdProfileSection" class="pd-profile-section" hidden><span>Просматривает раздел:</span><strong data-presence-section></strong></div>
-        <p class="personal-status" id="personalAvatarStatus" role="status"></p>
-      </div>
-    </section>
+    <div class="pd-profile-header">
+      <div class="pd-profile-chips" id="pdProfileChips" aria-label="Данные профиля" hidden></div>
+      <section class="personal-identity" aria-label="Данные профиля">
+        <img class="personal-crest" src="png_police_site/police_badge.png" alt="">
+        <div class="pd-profile-portrait">
+          <button class="personal-avatar-button" id="personalAvatarChange" type="button" aria-label="Сменить аватар" title="Сменить аватар">
+          <img id="personalAvatar" src="png_police_site/profile.png" alt="">
+          <span class="personal-avatar-action"><span class="personal-icon" aria-hidden="true">&#xf030;</span></span>
+        </button>
+          <div class="pd-profile-presence" id="pdProfilePresence" role="status"><span class="pd-profile-presence-label">Был в сети</span><strong data-presence-value>Нет данных</strong></div>
+        </div>
+        <input id="personalAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="personal-identity-copy">
+          <div class="personal-kicker"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> Личное дело</div>
+          <div class="personal-name"><h1 id="personalNickname"></h1><a href="#settings-data" id="editNickname" aria-label="Изменить ник" title="Изменить ник"><span class="personal-icon" aria-hidden="true">&#xf303;</span></a></div>
+          <p id="personalLogin"></p>
+          <div class="personal-badges" data-police-role-badges></div>
+          <div id="pdProfileSection" class="pd-profile-section" hidden><span>Просматривает раздел:</span><strong data-presence-section></strong></div>
+          <p class="personal-status" id="personalAvatarStatus" role="status"></p>
+        </div>
+      </section>
+    </div>
     <nav class="personal-nav" aria-label="Разделы профиля">
       <a href="#profile" aria-label="Профиль" title="Профиль"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span><span>Профиль</span></a>
       <a href="#rewards" aria-label="Награды" title="Награды"><span class="personal-icon" aria-hidden="true">&#xf091;</span><span>Награды</span></a>
