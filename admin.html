@@ -274,11 +274,11 @@ header.header a.brand.pd-unified-brand strong{
   <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
   <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=portal-access-2"></script>
+  <script src="public-data.js?v=badges-4"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=portal-access-2"></script>
+  <script src="role-ui.js?v=badges-4"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
 <link rel="stylesheet" href="site-versions-admin.css?v=version-author-dock-1">
@@ -864,13 +864,13 @@ header.header a.brand.pd-unified-brand strong{
         <div class="pd-roles-control"><label for="pdAssignRole">Выдать роль</label><select id="pdAssignRole"></select></div>
         <div class="pd-roles-control"><label for="pdAssignDept">Департамент</label><select id="pdAssignDept"><option value="LSPD">LSPD</option><option value="SFPD">SFPD</option><option value="LVPD">LVPD</option></select></div>
         <div id="pdRolePreview" class="pd-roles-preview"></div>
-        <div class="pd-roles-actions"><button id="pdRoleApply" type="button" class="pd-admin-btn pd-admin-primary">Выдать роль</button></div>
+        <p id="pdOfficerHint" class="pd-roles-hint"></p><div class="pd-roles-actions" style="flex-wrap:wrap;gap:8px"><button id="pdOfficerGrant" type="button" class="pd-admin-btn" disabled>Выдать роль «Офицер»</button><button id="pdRoleApply" type="button" class="pd-admin-btn pd-admin-primary">Выдать роль</button></div>
         <div id="pdRevokeControls" class="pd-roles-revoke" hidden>
           <div class="pd-roles-control"><label for="pdRevokeRole">Какую роль снять</label><select id="pdRevokeRole"></select></div>
           <div class="pd-roles-actions"><button id="pdRoleRevoke" type="button" class="pd-admin-btn pd-admin-danger">Снять роль</button></div>
         </div>
       </div>
-      <p class="pd-roles-hint" id="pdRolesEmptyHint">Сначала найди и выбери пользователя слева.</p>
+      <p class="pd-roles-hint" id="pdRolesEmptyHint">Выбери пользователя, чтобы выдать роль «Офицер» или настроить другие роли.</p>
     </div>
   </section>
   </div>
@@ -1025,7 +1025,7 @@ restore();
 })();
 </script>
 
-<script src="role-manager.js?v=portal-access-2"></script>
+<script src="role-manager.js?v=badges-4"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="battle-pass-task-card.js?v=1"></script>
 <script src="battle-pass-prizes-admin.js?v=2"></script>

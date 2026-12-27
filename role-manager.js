@@ -44,6 +44,10 @@
   $('pdRolePreview').innerHTML=PoliceRoleUI.badge(entry);
   $('pdRoleApply').textContent=existing&&existing.department!==entry.department?'Изменить департамент':'Выдать роль';
   $('pdRoleApply').disabled=!canEdit()||!entry.role||busy||existing?.department===entry.department;
+  const officer=PoliceRoleUI.assignments(selected).some(r=>r.role==='officer');
+  $('pdOfficerGrant').disabled=busy||!canEdit()||officer||!allowedRoles().includes('officer');
+  $('pdOfficerGrant').textContent=officer?'Офицер ✓':'Выдать роль «Офицер»';
+  $('pdOfficerHint').textContent=!selected?'':selected.login.toLowerCase()===actor?.login.toLowerCase()?'Нельзя менять собственные роли.':!canEdit()?'Недостаточно прав для изменения ролей этого пользователя.':officer?'Роль уже выдана. Снять её можно ниже.':'Для роли «Офицер» выбор департамента не требуется.';
   $('pdRevokeRole').disabled=busy;
   $('pdRoleRevoke').disabled=busy||!$('pdRevokeRole').value;
  }
@@ -118,6 +122,10 @@
   }catch(e){if(session===PoliceSession.get())notify(e.message,true);}
   finally{loading=false;}
  }
+ $('pdOfficerGrant').onclick=()=>{
+   if(busy||!canEdit()||$('pdOfficerGrant').disabled)return;
+   if(confirm('Выдать роль «Офицер» пользователю @'+selected.login+'?'))changeRole({role:'officer',department:'ALL'},false);
+ };
  $('pdRolesFind').onclick=list;
  $('pdRoleSearch').oninput=list;
  $('pdRoleSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();list();}};

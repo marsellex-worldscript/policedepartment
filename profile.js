@@ -243,14 +243,19 @@
     }
   }
 
+  get('editNickname').addEventListener('click', () => requestAnimationFrame(() => {
+    renameForm.scrollIntoView({block:'center'});
+    renameForm.elements.nickname.focus();
+    renameForm.elements.nickname.select();
+  }));
   renameForm.addEventListener('submit',async event => {
     event.preventDefault();
     const session = PoliceSession.get();
-    const button = event.submitter;
+    const button = event.submitter || renameForm.querySelector("button");
     button.disabled = true;
     renameStatus.textContent = '';
     try {
-      const {nickname} = await PolicePublicData.renameProfile(renameForm.elements.nickname.value);
+      const {nickname} = await PolicePublicData.renameProfile(renameForm.elements.nickname.value.trim().replace(' ','_'));
       if (session !== PoliceSession.get()) return;
       get('personalNickname').textContent=nickname.replace('_',' ');
       renameForm.elements.nickname.value=nickname;
