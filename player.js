@@ -55,6 +55,7 @@
       document.title = nickname + ' · Police Department';
       get('personalNickname').textContent = nickname;
       get('personalLogin').textContent = profile.login ? '@' + profile.login : '';
+      get('pdProfilePresence').dataset.presenceLogin=profile.login || '';
       get('personalDepartment').textContent = profile.department || '';
       get('personalDeptChip').hidden = !profile.department;
       const joined = Date.parse(profile.created_at);

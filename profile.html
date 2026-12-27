@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
   <link rel="stylesheet" href="profile.css?v=dossier-2">
   <script src="site-session.js?v=rolling-3" defer></script>
-  <script src="public-data.js?v=roster-accounts-1" defer></script>
+  <script src="public-data.js?v=profile-presence-1" defer></script>
   <script src="role-ui.js?v=badges-4" defer></script>
   <script src="profile-client.js?v=bonus-20261201" defer></script>
   <script src="portal-docks.js?v=portal-access-2" defer></script>
@@ -19,11 +19,11 @@
   <script src="bonus-profile.js?v=vk-short-1" defer></script>
   <script src="bonus-notices.js?v=dossier-2" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
-  <script src="profile.js?v=badges-4" defer></script>
+  <script src="profile.js?v=presence-1" defer></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
-  <link rel="stylesheet" href="portal-online.css?v=1">
-  <script src="portal-online.js?v=1" defer></script>
+  <link rel="stylesheet" href="portal-online.css?v=2">
+  <script src="portal-online.js?v=2" defer></script>
 </head>
 <body class="personal-page">
 
@@ -39,10 +39,13 @@
   <div id="personalContent" hidden>
     <section class="personal-identity" aria-label="Данные профиля">
       <img class="personal-crest" src="png_police_site/police_badge.png" alt="">
-      <button class="personal-avatar-button" id="personalAvatarChange" type="button" aria-label="Сменить аватар" title="Сменить аватар">
+      <div class="pd-profile-portrait">
+        <button class="personal-avatar-button" id="personalAvatarChange" type="button" aria-label="Сменить аватар" title="Сменить аватар">
         <img id="personalAvatar" src="png_police_site/profile.png" alt="">
         <span class="personal-avatar-action"><span class="personal-icon" aria-hidden="true">&#xf030;</span></span>
       </button>
+        <div class="pd-profile-presence" id="pdProfilePresence" role="status"><span class="pd-profile-presence-label">Был в сети</span><strong data-presence-value>Нет данных</strong></div>
+      </div>
       <input id="personalAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
       <div class="personal-identity-copy">
         <div class="personal-kicker"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> Личное дело</div>
@@ -54,6 +57,7 @@
           <span id="personalAccountChip" title="Игровой номер аккаунта" hidden><span class="personal-icon" aria-hidden="true">&#xf2c2;</span> <span id="personalAccount"></span></span>
           <span title="Дата регистрации"><span class="personal-icon" aria-hidden="true">&#xf133;</span> <span id="personalJoined"></span></span>
         </div>
+        <div id="pdProfileSection" class="pd-profile-section" hidden><span>Просматривает раздел:</span><strong data-presence-section></strong></div>
         <p class="personal-status" id="personalAvatarStatus" role="status"></p>
       </div>
     </section>

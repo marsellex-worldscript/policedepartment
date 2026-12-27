@@ -273,6 +273,7 @@
   function renderProfile({profile,metrics:values}) {
     setAvatar(get('personalAvatar'),profile.avatar_url);
     get('personalLogin').textContent = '@' + profile.login;
+    get('pdProfilePresence').dataset.presenceLogin=profile.login || '';
     get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
     get('personalJoined').textContent = showDate(profile.created_at);
     renderAccountMetadata(profile);

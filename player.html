@@ -7,12 +7,12 @@
   <link rel="icon" href="pd_favicon.png">
   <link rel="stylesheet" href="profile.css?v=dossier-2">
   <link rel="stylesheet" href="player.css?v=dossier-1">
-  <script src="public-data.js?v=portal-online-1" defer></script>
+  <script src="public-data.js?v=profile-presence-1" defer></script>
   <script src="site-session.js?v=rolling-3" defer></script>
   <script src="role-ui.js?v=badges-4" defer></script>
-  <script src="player.js?v=dossier-1" defer></script>
-  <link rel="stylesheet" href="portal-online.css?v=1">
-  <script src="portal-online.js?v=1" defer></script>
+  <script src="player.js?v=presence-1" defer></script>
+  <link rel="stylesheet" href="portal-online.css?v=2">
+  <script src="portal-online.js?v=2" defer></script>
 </head>
 <body class="personal-page">
   <main class="personal-wrap">
@@ -21,8 +21,11 @@
     <div id="playerDetails" hidden>
       <section class="personal-identity" aria-label="Данные профиля">
         <img class="personal-crest" src="png_police_site/police_badge.png" alt="">
-        <div class="personal-avatar-button player-avatar-frame">
+        <div class="pd-profile-portrait">
+          <div class="personal-avatar-button player-avatar-frame">
           <img id="playerAvatar" src="png_police_site/profile.png" alt="">
+        </div>
+          <div class="pd-profile-presence" id="pdProfilePresence" role="status"><span class="pd-profile-presence-label">Был в сети</span><strong data-presence-value>Нет данных</strong></div>
         </div>
         <div class="personal-identity-copy">
           <div class="personal-kicker"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> Личное дело</div>
@@ -33,6 +36,7 @@
             <span id="personalDeptChip" title="Департамент" hidden><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> <span id="personalDepartment"></span></span>
             <span title="Дата регистрации"><span class="personal-icon" aria-hidden="true">&#xf133;</span> <span id="personalJoined"></span></span>
           </div>
+          <div id="pdProfileSection" class="pd-profile-section" hidden><span>Просматривает раздел:</span><strong data-presence-section></strong></div>
         </div>
       </section>
       <div class="personal-grid player-grid">

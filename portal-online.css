@@ -39,3 +39,44 @@
   text-decoration: none;
 }
 .pd-online-panel .pd-online-users a:is(:hover,:focus-visible) { text-decoration: underline; }
+
+.pd-profile-portrait {
+  display: grid;
+  justify-items:center;
+  gap:10px;
+  flex:none;
+  align-self:start;
+}
+.pd-profile-presence { display:grid; justify-items:center; gap:3px; text-align:center; }
+.pd-profile-presence-label,.pd-profile-section > span {
+  color:#b4cadd;
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+.pd-profile-presence strong { color:#e2edfa; font-size:13px; line-height:1.25; }
+.pd-profile-presence[data-online=true] strong { color:#8af3b7; text-shadow:0 0 11px #65e4a38a; }
+.pd-profile-presence[data-online=true] strong::before {
+  content:"";
+  display:inline-block;
+  width:6px;
+  height:6px;
+  margin-right:5px;
+  vertical-align:2px;
+  border-radius:50%;
+  background:#8af3b7;
+  box-shadow:0 0 7px #65e4a3;
+}
+.pd-profile-section {
+  display:grid;
+  width:fit-content;
+  gap:2px;
+  margin-top:8px;
+  padding:6px 9px;
+  border:1px solid #638eb34f;
+  border-radius:8px;
+  background:#102941;
+}
+.pd-profile-section[hidden] { display:none; }
+.pd-profile-section strong { color:#eef8ff; font-size:13px; overflow-wrap:anywhere; }

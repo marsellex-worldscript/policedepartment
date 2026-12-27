@@ -111,6 +111,7 @@
     siteNotices: token => callRpc('pd_site_notices',{p_token:requireSession(token)}),
     seeSiteNotices: ids => callRpc('pd_site_notice_seen',{p_token:requireSession(),p_ids:ids}),
     touchSession: token => callRpc('pd_site_session_touch',{p_token:requireSession(token)}),
+    portalActivity: (token,section,target) => callRpc('pd_portal_activity',{p_token:token,p_section:section,p_target:target}),
     portalOnline: token => callRpc('pd_portal_online',{p_token:token}),
     changeSiteRole: (login,entry,revoke) => callRpc('pd_site_change_role',{
       p_token:requireSession(),p_target:login,p_role:entry.role,p_department:entry.department,p_revoke:revoke
