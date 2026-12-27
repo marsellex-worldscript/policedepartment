@@ -1,33 +1,50 @@
-.personal-meta.pd-profile-chips { gap:7px; margin-top:11px; }
-.personal-meta .pd-profile-chip {
-  display:inline-grid;
-  grid-template-columns:22px minmax(0,1fr);
-  gap:8px;
-  align-items:center;
-  max-width:100%;
-  min-width:0;
-  padding:6px 10px;
-  border:1px solid #739dc13d;
+.pd-profile-portrait .pd-profile-chips {
+  display:grid;
+  justify-items:center;
+  gap:6px;
+}
+.pd-profile-chips .pd-profile-chip {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid #759dbe4d;
   border-radius:9px;
-  background:#0b1b2cbe;
+  background:#10243a;
   color:#fff;
   text-decoration:none;
+  cursor:pointer;
+  transition:background 150ms ease,border-color 150ms ease,box-shadow 150ms ease;
 }
-.pd-profile-chip img { display:block; object-fit:contain; }
-.pd-profile-chip > span { display:grid; gap:2px; min-width:0; }
-.pd-profile-chip small {
-  color:#a7b9cb;
-  font-size:10px;
-  font-weight:650;
-  line-height:1.2;
+.pd-profile-chips .pd-profile-chip img { display:block; width:21px; height:21px; object-fit:contain; }
+.pd-profile-chips a.pd-profile-chip { background:#173651; }
+.pd-profile-chips a + button { margin-top:5px; }
+.pd-profile-chips .pd-profile-chip:is(:hover,:focus-visible,[aria-expanded=true]) {
+  border-color:#9ad7ff;
+  background:#214a6c;
+  box-shadow:0 0 12px #65b6f052;
 }
-.pd-profile-chip strong {
-  color:#fff;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  font-size:13px;
-  line-height:1.2;
-  font-weight:650;
+.pd-profile-chips .pd-profile-chip:focus-visible { outline:2px solid #9ad7ff; outline-offset:2px; }
+.pd-profile-chip-tooltip {
+  position:fixed;
+  z-index:1100;
+  display:grid;
+  gap:3px;
+  max-width:min(260px,calc(100vw - 16px));
+  padding:8px 11px;
+  box-sizing:border-box;
+  border:1px solid #80beee;
+  border-radius:9px;
+  background:#102841;
+  box-shadow:0 0 18px #61aef45c,0 7px 18px #0008;
+  pointer-events:none;
+  overflow-wrap:anywhere;
+  font:13px/1.25 system-ui,sans-serif;
 }
-.personal-meta a.pd-profile-chip:is(:hover,:focus-visible) { border-color:#91c7ef; background:#173651; }
+.pd-profile-chip-tooltip[hidden] { display:none; }
+.pd-profile-chip-tooltip small { color:#aec5da; font-size:11px; }
+.pd-profile-chip-tooltip strong { color:#fff; }
+@media(prefers-reduced-motion:reduce) {
+  .pd-profile-chips .pd-profile-chip { transition:none; }
+}
