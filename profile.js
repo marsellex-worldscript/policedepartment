@@ -4,10 +4,28 @@
   const number = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:2});
   const date = new Intl.DateTimeFormat('ru-RU', {dateStyle:'long', timeZone:'Europe/Moscow'});
   const metrics = [
-    ['balance','Баланс WS'],['site','Сессии на сайте'],['binder','Сессии с переходом к биндеру'],
-    ['ws_sessions','Сессии в журнале WS'],['jail','КПЗ'],['thefts','Угонки'],
-    ['liquidations','Ликвидации'],['fines','Штрафы']
+    ['balance','Баланс WS','wallet'],
+    ['jail','КПЗ','lock'],
+    ['thefts','Угонки','car'],
+    ['fines','Штрафы','receipt'],
+    ['liquidations','Ликвидации','target'],
+    ['site','Сессии на сайте','globe'],
+    ['binder','Сессии с переходом к биндеру','desktop'],
+    ['ws_sessions','Сессии в журнале WS','clock']
   ];
+  const icons = {
+    trophy: 0xf091,
+    wallet: 0xf555,
+    globe: 0xf0ac,
+    desktop: 0xf390,
+    clock: 0xf017,
+    lock: 0xf023,
+    car: 0xf1b9,
+    target: 0xf05b,
+    receipt: 0xf543,
+    medal: 0xf5a2,
+    chevron: 0xf054
+  };
   const content = get('personalContent');
   const status = get('personalStatus');
   const signIn = get('personalSignIn');
@@ -39,6 +57,12 @@
     node.textContent = text;
     return node;
   }
+  function icon(name) {
+    const node = element('span', String.fromCodePoint(icons[name]));
+    node.className = 'personal-icon';
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
   function showDate(value) {
     const time = Date.parse(value);
     return Number.isFinite(time) ? date.format(time) : '—';
@@ -56,20 +80,23 @@
   }
 
   function showView() {
-    const personal = location.hash === '#settings-data';
+    const personal = ['#settings', '#settings-data'].includes(location.hash);
+    const rewardsOnly = location.hash === '#rewards';
     const security = location.hash === '#settings-security';
     const complaints = location.hash === '#settings-complaints';
-    const settings = personal || security || complaints || location.hash === '#settings';
-    get('personalOverview').hidden = settings;
+    const settings = personal || security || complaints;
+    get('personalOverview').hidden = settings || rewardsOnly;
+    content.classList.toggle('personal-rewards-only', rewardsOnly);
     get('personalSettingsNav').hidden = !settings;
-    get('personalRewards').hidden = personal || security || complaints;
+    get('personalRewards').hidden = settings;
     get('personalData').hidden = !personal;
     get('personalSecurity').hidden = !security;
     get('personalComplaints').hidden = !complaints;
     if (complaints && PoliceSession.get()) void updateVk();
     for (const link of document.querySelectorAll('.personal-nav a, .personal-settings-nav a')) {
-      const current = link.hash === (location.hash || '#profile') ||
-        ((personal || security || complaints) && link.hash === '#settings' && link.closest('.personal-nav'));
+      const view = settings ? location.hash : (rewardsOnly ? '#rewards' : '#profile');
+      const current = link.hash === view || (settings && link.hash === '#settings') ||
+        (personal && link.hash === '#settings-data');
       if (current) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
@@ -169,20 +196,32 @@
     image.src = url || 'png_police_site/profile.png';
   }
 
+  function renderAccountMetadata({department,account_number}) {
+    get('personalDepartment').textContent = department || '';
+    get('personalAccount').textContent = account_number ? '#' + account_number : '';
+    get('personalDeptChip').hidden = !department;
+    get('personalAccountChip').hidden = !account_number;
+  }
   function renderProfile({profile,metrics:values,reward_total}) {
     setAvatar(get('personalAvatar'),profile.avatar_url);
     get('personalLogin').textContent = '@' + profile.login;
     get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
-    get('personalJoined').textContent = 'Дата регистрации · ' + showDate(profile.created_at);
+    get('personalJoined').textContent = showDate(profile.created_at);
+    renderAccountMetadata(profile);
     renameForm.elements.nickname.value=profile.nickname||'';
     for(const key of ['account_number','department','bank_account','vk_url','discord','forum_url']){
       detailsForm.elements[key].value=profile[key]||'';
     }
     get('personalRewardTotal').textContent = 'Подтверждённые награды · ' + virts(reward_total);
     const stats = get('personalStats');
-    stats.replaceChildren(...metrics.map(([key,label]) => {
+    stats.replaceChildren(...metrics.map(([key,label,iconName]) => {
       const card = element('div','');
-      card.append(element('dt',label),element('dd',key === 'balance' ? virts(profile.balance) : showNumber(values[key])));
+      card.tabIndex = 0;
+      const term = element('dt','');
+      const caption = element('span',label);
+      caption.className = 'personal-stat-label';
+      term.append(icon(iconName),caption);
+      card.append(term,element('dd',key === 'balance' ? virts(profile.balance) : showNumber(values[key])));
       return card;
     }));
   }
@@ -218,15 +257,27 @@
       const rewards = data.rewards.slice(0,20);
       for (const reward of rewards) {
         const row = element('li','');
-        const copy = element('div','');
-        const source = {range:'Тир · демо',quest:'Награды за квесты',ws:'World Script'}[reward.source];
-        copy.append(element('strong',reward.title),element('small',source + ' · ' + showDate(reward.created_at)));
-        row.append(copy);
-        if (reward.amount != null) row.append(element('b',virts(reward.amount)));
+        const details = element('details','');
+        const summary = element('summary','');
+        const copy = element('span','');
+        const source = {range:'Тир · демо',quest:'Квесты',ws:'World Script'}[reward.source] || 'Награда';
+        const feature = !append && !list.childElementCount;
+        copy.append(element('strong',reward.title));
+        if (reward.amount != null) copy.append(element('small',virts(reward.amount)));
+        const emblem = icon(feature ? 'trophy' : 'medal');
+        emblem.classList.add('personal-reward-emblem');
+        const arrow = icon('chevron');
+        arrow.classList.add('personal-reward-arrow');
+        summary.append(emblem,copy,arrow);
+        const info = element('p',source + ' · ' + showDate(reward.created_at));
+        details.append(summary,info);
+        if (feature) row.classList.add('personal-reward-featured');
+        row.append(details);
         list.append(row);
       }
       offset += rewards.length;
       if (!offset) list.append(element('li','Наград пока нет'));
+      get('personalAllRewards').hidden = offset <= 3;
       more.hidden = data.rewards.length <= 20;
       content.hidden = false;
       status.textContent = '';
@@ -244,6 +295,7 @@
   }
 
   get('editNickname').addEventListener('click', () => requestAnimationFrame(() => {
+    showView();
     renameForm.scrollIntoView({block:'center'});
     renameForm.elements.nickname.focus();
     renameForm.elements.nickname.select();
@@ -273,7 +325,11 @@
     const button = event.submitter;
     button.disabled = true;
     try {
-      await PoliceProfile.send('details','PUT',Object.fromEntries(new FormData(detailsForm)));
+      const data = Object.fromEntries(new FormData(detailsForm));
+      const session = PoliceSession.get();
+      await PoliceProfile.send('details','PUT',data);
+      if (session !== PoliceSession.get()) return;
+      renderAccountMetadata(data);
       settingsStatus.textContent = 'Личные данные сохранены';
     } catch (error) {
       settingsStatus.textContent = error.message;

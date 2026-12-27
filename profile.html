@@ -9,14 +9,14 @@
   <link rel="icon" href="pd_favicon.png">
   <link rel="stylesheet" href="portal-docks.css?v=20261127">
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
-  <link rel="stylesheet" href="profile.css?v=versions-1-profile-background-1">
+  <link rel="stylesheet" href="profile.css?v=dossier-1">
   <script src="site-session.js?v=rolling-3" defer></script>
   <script src="public-data.js?v=badges-4" defer></script>
   <script src="role-ui.js?v=badges-4" defer></script>
   <script src="profile-client.js?v=bonus-20261201" defer></script>
   <script src="portal-docks.js?v=portal-access-2" defer></script>
   <script src="bonus-client.js?v=bp-reward-source" defer></script>
-  <script src="bonus-profile.js?v=badges-4" defer></script>
+  <script src="bonus-profile.js?v=dossier-1" defer></script>
   <script src="bonus-notices.js?v=complaint-history-1" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
   <script src="profile.js?v=badges-4" defer></script>
@@ -36,41 +36,58 @@
   <a id="personalSignIn" href="entrance.html#login" hidden>Войти в профиль</a>
   <div id="personalContent" hidden>
     <section class="personal-identity" aria-label="Данные профиля">
+      <img class="personal-crest" src="png_police_site/police_badge.png" alt="">
       <button class="personal-avatar-button" id="personalAvatarChange" type="button" aria-label="Сменить аватар" title="Сменить аватар">
         <img id="personalAvatar" src="png_police_site/profile.png" alt="">
-        <span aria-hidden="true">✎</span>
+        <span class="personal-avatar-action"><span class="personal-icon" aria-hidden="true">&#xf030;</span></span>
       </button>
       <input id="personalAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-      <div><p id="personalLogin"></p><h1 id="personalNickname"></h1><a href="#settings-data" id="editNickname" style="color:#81ceff;display:inline-block;margin:5px 0 9px">Изменить ник</a><div data-police-role-badges></div><p id="personalJoined"></p>
+      <div class="personal-identity-copy">
+        <div class="personal-kicker"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> Личное дело</div>
+        <div class="personal-name"><h1 id="personalNickname"></h1><a href="#settings-data" id="editNickname" aria-label="Изменить ник" title="Изменить ник"><span class="personal-icon" aria-hidden="true">&#xf303;</span></a></div>
+        <p id="personalLogin"></p>
+        <div class="personal-badges" data-police-role-badges></div>
+        <div class="personal-meta">
+          <span id="personalDeptChip" title="Департамент" hidden><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> <span id="personalDepartment"></span></span>
+          <span id="personalAccountChip" title="Игровой номер аккаунта" hidden><span class="personal-icon" aria-hidden="true">&#xf2c2;</span> <span id="personalAccount"></span></span>
+          <span title="Дата регистрации"><span class="personal-icon" aria-hidden="true">&#xf133;</span> <span id="personalJoined"></span></span>
+        </div>
         <p class="personal-status" id="personalAvatarStatus" role="status"></p>
       </div>
     </section>
-    <nav class="personal-nav" aria-label="Разделы профиля"><a href="#profile">Профиль</a><a href="#settings">Настройки</a></nav>
+    <nav class="personal-nav" aria-label="Разделы профиля">
+      <a href="#profile" aria-label="Профиль" title="Профиль"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span><span>Профиль</span></a>
+      <a href="#rewards" aria-label="Награды" title="Награды"><span class="personal-icon" aria-hidden="true">&#xf091;</span><span>Награды</span></a>
+      <a href="#settings" aria-label="Настройки" title="Настройки"><span class="personal-icon" aria-hidden="true">&#xf013;</span><span>Настройки</span></a>
+    </nav>
     <div class="personal-grid">
       <section id="personalOverview" class="personal-panel">
-        <h2>Активность</h2>
+        <h2><span class="personal-icon" aria-hidden="true">&#xf05b;</span> Активность</h2>
         <dl id="personalStats" class="personal-stats"></dl>
       </section>
       <aside id="personalSettingsNav" class="personal-panel" aria-label="Разделы настроек" hidden>
         <h2>Настройки</h2>
-        <nav class="personal-settings-nav"><a href="#settings">Награды</a><a href="#settings-data">Личные данные</a><a href="#settings-security">Безопасность</a><a href="#settings-complaints">Жалобы</a></nav>
+        <nav class="personal-settings-nav"><a href="#settings-data"><span class="personal-icon" aria-hidden="true">&#xf2c2;</span> Личные данные</a><a href="#settings-security"><span class="personal-icon" aria-hidden="true">&#xf023;</span> Безопасность</a><a href="#settings-complaints"><span class="personal-icon" aria-hidden="true">&#xf0f3;</span> Жалобы</a></nav>
       </aside>
       <section id="personalRewards" class="personal-panel">
-        <h2>Награды</h2>
+        <h2><span class="personal-icon" aria-hidden="true">&#xf091;</span> Награды</h2>
+        <p id="personalRewardTotal"></p>
+        <ol id="personalRewardList"></ol>
+        <a href="#rewards" class="personal-button personal-all-rewards" id="personalAllRewards" hidden>Все награды <span class="personal-icon" aria-hidden="true">&#xf054;</span></a>
+        <button id="personalMore" type="button" class="personal-button" hidden>Ещё награды</button>
+        <details class="personal-bonus">
+        <summary><span class="personal-icon" aria-hidden="true">&#xf06b;</span> Кейсы и тир</summary>
         <div id="personalBonusRewards">
-          <h3>Кейсы и тир</h3>
           <p data-case-count></p>
           <ul class="bonus-reward-list"></ul>
           <p role="status"></p>
           <button type="button" class="personal-button" hidden>Ещё призы</button>
         </div>
-        <p id="personalRewardTotal"></p>
-        <ol id="personalRewardList"></ol>
-        <button id="personalMore" type="button" class="personal-button" hidden>Ещё награды</button>
+        </details>
       </section>
       <section id="personalData" class="personal-panel" hidden>
         <h2>Личные данные</h2>
-        <form id="personalRename" style="margin-bottom:20px"><small>Пример — Marsello_Nelson. Логин останется прежним.</small>
+        <form id="personalRename"><small>Пример — Marsello_Nelson. Логин останется прежним.</small>
           <label>Игровой ник <input name="nickname" autocomplete="off" required minlength="3" maxlength="24" title="Имя и фамилия латиницей через пробел или подчёркивание" pattern="[A-Za-z]+[ _][A-Za-z]+" placeholder="Name_Surname"></label>
           <button class="personal-button" type="submit">Сменить ник</button>
           <p id="personalRenameStatus" role="status"></p>
