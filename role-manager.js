@@ -1,10 +1,9 @@
-/* Police Department role management. All permissions are enforced by Police API. */
+/* Police Department role management. Permissions are enforced by the site role service. */
 (()=>{'use strict';
- const API='https://police-api-b2y4.onrender.com', $=id=>document.getElementById(id), esc=x=>PoliceRoleUI.escape(x);
+ const $=id=>document.getElementById(id), esc=x=>PoliceRoleUI.escape(x);
  let actor=null, selected=null, records=[], busy=false, loading=false;
  const box=$('pdAdminRoles');if(!box)return;
  function notify(text,bad=false){const el=$('pdRolesStatus');el.textContent=text||'';el.classList.toggle('error',!!bad);}
- async function request(path, method='GET',body){const token=PoliceSession.get();if(!token)throw new Error('Необходимо войти в аккаунт');const headers={Authorization:'Bearer '+token,Accept:'application/json'};if(body!==undefined)headers['Content-Type']='application/json';const r=await fetch(API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw Object.assign(new Error(d.error||`Ошибка ${r.status}`),{status:r.status});return d;}
  const scopedRoles=['leader','senior'];
  const staffRoles=[...scopedRoles,'officer'];
  const specialUnitRoles=['swat_commander','fbi_hrt_director'];
@@ -33,21 +32,22 @@
  function normalize(value){return String(value??'').trim().toLowerCase().replace(/[\s_]+/g,' ');}
  function nextAssignment(){
   const role=$('pdAssignRole').value;
-  return {role,department:scopedRoles.includes(role)?$('pdAssignDept').value:'ALL'};
+  return {role,department:scopedRoles.includes(role)?$('pdAssignDept').value:null};
  }
  const revocable=()=>canEdit()?PoliceRoleUI.assignments(selected).filter(entry=>
   hasFullAccess()||staffRoles.includes(entry.role)):[];
  function preview(){
   const entry=nextAssignment(), existing=PoliceRoleUI.assignments(selected).find(role=>role.role===entry.role);
-  $('pdAssignDept').disabled=!scopedRoles.includes(entry.role)||busy;
+  const scoped=scopedRoles.includes(entry.role);
+  $('pdAssignDeptControl').classList.toggle('hidden',!scoped);
+  $('pdAssignDept').disabled=!scoped||busy;
   $('pdAssignRole').disabled=busy;
   $('pdRolePreview').innerHTML=PoliceRoleUI.badge(entry);
-  $('pdRoleApply').textContent=existing&&existing.department!==entry.department?'Изменить департамент':'Выдать роль';
-  $('pdRoleApply').disabled=!canEdit()||!entry.role||busy||existing?.department===entry.department;
-  const officer=PoliceRoleUI.assignments(selected).some(r=>r.role==='officer');
-  $('pdOfficerGrant').disabled=busy||!canEdit()||officer||!allowedRoles().includes('officer');
-  $('pdOfficerGrant').textContent=officer?'Офицер ✓':'Выдать роль «Офицер»';
-  $('pdOfficerHint').textContent=!selected?'':selected.login.toLowerCase()===actor?.login.toLowerCase()?'Нельзя менять собственные роли.':!canEdit()?'Недостаточно прав для изменения ролей этого пользователя.':officer?'Роль уже выдана. Снять её можно ниже.':'Для роли «Офицер» выбор департамента не требуется.';
+  const adjusted=Boolean(scoped&&existing&&existing.department!==entry.department);
+  $('pdRoleApply').textContent=adjusted?'Изменить департамент':'Выдать роль';
+  $('pdRoleApply').disabled=!canEdit()||!entry.role||busy||Boolean(existing&&!adjusted);
+  $('pdRolePermissionHint').textContent=!selected||canEdit()?'':selected.login.toLowerCase()===actor?.login.toLowerCase()
+    ?'Нельзя менять собственные роли.':'Недостаточно прав для изменения ролей этого пользователя.';
   $('pdRevokeRole').disabled=busy;
   $('pdRoleRevoke').disabled=busy||!$('pdRevokeRole').value;
  }
@@ -73,7 +73,7 @@
  async function changeRole(entry,revoke){
   busy=true;preview();notify(revoke?'Снимаем роль…':'Сохраняем роль…');
   try{
-   await request('/api/roles/'+(revoke?'revoke':'assign'),'POST',{target_id:selected.id,...entry});
+   await PolicePublicData.changeSiteRole(selected.login,entry,revoke);
    window.dispatchEvent(new Event('pd-roles-updated'));
    await searchAgain();
    notify(revoke?'Роль снята':'Роль сохранена');
@@ -122,10 +122,6 @@
   }catch(e){if(session===PoliceSession.get())notify(e.message,true);}
   finally{loading=false;}
  }
- $('pdOfficerGrant').onclick=()=>{
-   if(busy||!canEdit()||$('pdOfficerGrant').disabled)return;
-   if(confirm('Выдать роль «Офицер» пользователю @'+selected.login+'?'))changeRole({role:'officer',department:'ALL'},false);
- };
  $('pdRolesFind').onclick=list;
  $('pdRoleSearch').oninput=list;
  $('pdRoleSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();list();}};
