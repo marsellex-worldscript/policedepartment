@@ -79,22 +79,88 @@
     passwordForm.reset();
   }
 
+  const tabBar = document.querySelector('.personal-nav');
+  const tabTrack = tabBar.querySelector('.personal-tab-track');
+  const tabDot = element('span','');
+  tabDot.className = 'personal-tab-dot';
+  tabTrack.append(tabDot);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let tabColor = '#59afff';
+  let viewTransition;
+  const connectionsOpen = () => ['#settings-complaints','#settings-connections'].includes(location.hash);
+
+  function positionTabDot(animate = false) {
+    const active = tabBar.querySelector('[aria-current=page]');
+    if (!active || !tabBar.offsetWidth) return;
+    const bar = tabTrack.getBoundingClientRect();
+    const button = active.getBoundingClientRect();
+    const target = button.left + button.width / 2 - bar.left;
+    const current = Number.parseFloat(getComputedStyle(tabDot).left);
+    const moving = animate && !motion.matches && Number.isFinite(current) && Math.abs(current - target) > 2;
+    if (moving) {
+      const colors = ['#59afff','#ff526c'];
+      tabColor = colors[Math.floor(Math.random() * colors.length)];
+      for (const [index, opacity] of [.6,.4,.22,.1].entries()) {
+        const echo = element('span','');
+        echo.className = 'personal-tab-echo';
+        echo.style.left = target + 'px';
+        echo.style.color = tabColor;
+        tabTrack.append(echo);
+        const trail = echo.animate([
+          {left: current + 'px',opacity}, {left: target + 'px',opacity:0}
+        ],{duration:465,delay:index * 8,fill:'backwards',easing:'ease-out'});
+        trail.onfinish = () => echo.remove();
+      }
+      tabDot.getAnimations().forEach(animation => animation.cancel());
+      tabDot.animate([{left: current + 'px'},{left: target + 'px'}],
+        {duration:315,easing:'cubic-bezier(.2,.72,.22,1)'});
+    } else if (!animate) {
+      tabDot.getAnimations().forEach(animation => animation.cancel());
+    }
+    tabDot.style.left = target + 'px';
+    tabDot.style.color = tabColor;
+    tabDot.hidden = false;
+  }
+  tabDot.hidden = true;
+  window.addEventListener('resize',() => positionTabDot());
+
+  function renderConnectionState(id, enabled) {
+    const node = get(id);
+    node.textContent = enabled == null ? '…' : enabled ? '✓' : '×';
+    node.dataset.state = enabled == null ? 'unknown' : enabled ? 'on' : 'off';
+    node.setAttribute('aria-label',enabled == null ? 'Статус неизвестен' : enabled ? 'Включено' : 'Выключено');
+  }
+  function renderSiteConnection() {
+    const checkbox = get('complaintSiteToggle');
+    checkbox.checked = window.PoliceBonusNotices?.complaintsEnabled() ?? true;
+    renderConnectionState('complaintSiteState',checkbox.checked);
+  }
+  get('complaintSiteToggle').addEventListener('change',event => {
+    window.PoliceBonusNotices?.setComplaintsEnabled(event.target.checked);
+    renderSiteConnection();
+  });
+  window.addEventListener('storage',renderSiteConnection);
+
   function showView() {
     const personal = ['#settings', '#settings-data'].includes(location.hash);
     const rewardsOnly = location.hash === '#rewards';
     const security = location.hash === '#settings-security';
-    const complaints = location.hash === '#settings-complaints';
+    const complaints = connectionsOpen();
     const settings = personal || security || complaints;
     get('personalOverview').hidden = settings || rewardsOnly;
     content.classList.toggle('personal-rewards-only', rewardsOnly);
     get('personalSettingsNav').hidden = !settings;
     get('personalRewards').hidden = settings;
+    get('personalBonusPanel').hidden = settings;
     get('personalData').hidden = !personal;
     get('personalSecurity').hidden = !security;
     get('personalComplaints').hidden = !complaints;
-    if (complaints && PoliceSession.get()) void updateVk();
+    if (complaints) {
+      renderSiteConnection();
+      if (PoliceSession.get()) void updateVk();
+    }
     for (const link of document.querySelectorAll('.personal-nav a, .personal-settings-nav a')) {
-      const view = settings ? location.hash : (rewardsOnly ? '#rewards' : '#profile');
+      const view = complaints ? '#settings-connections' : settings ? location.hash : rewardsOnly ? '#rewards' : '#profile';
       const current = link.hash === view || (settings && link.hash === '#settings') ||
         (personal && link.hash === '#settings-data');
       if (current) link.setAttribute('aria-current','page');
@@ -123,7 +189,7 @@
       vkStatus.textContent='Время кода истекло. Можно сгенерировать новый.';
       vkExpiry=null;
     }
-    if (location.hash==='#settings-complaints' && !document.hidden && now<vkTryUntil && now-vkLastCheck>=2000) {
+    if (connectionsOpen() && !document.hidden && now<vkTryUntil && now-vkLastCheck>=2000) {
       void updateVk();
     }
   }
@@ -133,6 +199,7 @@
     if (!session || vkPending) return;
     if (vkSession!==session) {
       vkSession=session;
+      renderConnectionState('complaintVkState',null);
       vkExpiry=null;
       vkDeadline=0;
       vkTryUntil=0;
@@ -145,6 +212,7 @@
     try {
       const data=await PolicePublicData.complaintVk(action);
       if (session!==PoliceSession.get()) return;
+      renderConnectionState('complaintVkState', Boolean(data.enabled));
       vkVerified=data.configured && !data.enabled;
       if (data.expires_at!==vkExpiry) vkValue.textContent='';
       if (data.code) vkValue.textContent=data.code;
@@ -185,7 +253,7 @@
   });
   setInterval(tickVk,1000);
   document.addEventListener('visibilitychange',()=>{
-    if (!document.hidden && location.hash==='#settings-complaints') void updateVk();
+    if (!document.hidden && connectionsOpen()) void updateVk();
   });
 
   function setAvatar(image,url) {
@@ -202,7 +270,7 @@
     get('personalDeptChip').hidden = !department;
     get('personalAccountChip').hidden = !account_number;
   }
-  function renderProfile({profile,metrics:values,reward_total}) {
+  function renderProfile({profile,metrics:values}) {
     setAvatar(get('personalAvatar'),profile.avatar_url);
     get('personalLogin').textContent = '@' + profile.login;
     get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
@@ -212,11 +280,10 @@
     for(const key of ['account_number','department','bank_account','vk_url','discord','forum_url']){
       detailsForm.elements[key].value=profile[key]||'';
     }
-    get('personalRewardTotal').textContent = 'Подтверждённые награды · ' + virts(reward_total);
+
     const stats = get('personalStats');
     stats.replaceChildren(...metrics.map(([key,label,iconName]) => {
       const card = element('div','');
-      card.tabIndex = 0;
       const term = element('dt','');
       const caption = element('span',label);
       caption.className = 'personal-stat-label';
@@ -276,14 +343,16 @@
         list.append(row);
       }
       offset += rewards.length;
-      if (!offset) list.append(element('li','Наград пока нет'));
+      get('personalRewardTotal').textContent = offset ? '' : 'Нет наград';
+      get('personalRewardTotal').hidden = Boolean(offset);
       get('personalAllRewards').hidden = offset <= 3;
       more.hidden = data.rewards.length <= 20;
       content.hidden = false;
+      if (!append) positionTabDot();
       status.textContent = '';
       if (!append) {
         window.PoliceProfile.visit('site');
-        if (location.hash==='#settings-complaints') void updateVk();
+        if (connectionsOpen()) void updateVk();
       }
     } catch (error) {
       if (id !== generation) return;
@@ -294,12 +363,16 @@
     }
   }
 
-  get('editNickname').addEventListener('click', () => requestAnimationFrame(() => {
-    showView();
+  function focusNickname() {
     renameForm.scrollIntoView({block:'center'});
-    renameForm.elements.nickname.focus();
+    renameForm.elements.nickname.focus({preventScroll:true});
     renameForm.elements.nickname.select();
-  }));
+  }
+  let focusRenameOnNavigation = false;
+  get('editNickname').addEventListener('click', () => {
+    if (location.hash === '#settings-data') focusNickname();
+    else focusRenameOnNavigation = true;
+  });
   renameForm.addEventListener('submit',async event => {
     event.preventDefault();
     const session = PoliceSession.get();
@@ -398,7 +471,24 @@
       avatarChange.disabled = false;
     }
   });
-  window.addEventListener('hashchange',showView);
+  window.addEventListener('hashchange',() => {
+    const render = () => {
+      showView();
+      positionTabDot(true);
+      if (focusRenameOnNavigation && location.hash === '#settings-data') focusNickname();
+      focusRenameOnNavigation = false;
+    };
+    if (!document.startViewTransition || motion.matches || content.hidden) {
+      render();
+      if (!motion.matches && !content.hidden) {
+        document.querySelector('.personal-grid').animate(
+          [{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:210});
+      }
+      return;
+    }
+    viewTransition?.skipTransition();
+    viewTransition = document.startViewTransition(render);
+  });
   window.addEventListener('pd-session-changed',() => load());
   window.addEventListener('storage',() => {
     if (window.PoliceSession.get() !== token) load();

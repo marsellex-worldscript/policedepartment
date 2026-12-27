@@ -11,6 +11,8 @@
   const fallback = 'employees_assets/blank-avatar.png';
   const date = new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short'});
   const pageSize = 30;
+  const complaintSettingKey = 'pd_show_complaint_notices';
+  let complaintPreference = true;
   let generation=0;
   let cursor=null;
   let opening=false;
@@ -30,8 +32,29 @@
   }
   close.onclick = () => { ++generation; opening=false; setOpen(false); bell.focus(); void check(); };
 
+  function isComplaintNotice(item) {
+    return Array.isArray(item.complaints) && item.complaints.length > 0;
+  }
+
+  function complaintsEnabled() {
+    try {
+      return localStorage.getItem(complaintSettingKey) !== 'off';
+    } catch {
+      return complaintPreference;
+    }
+  }
+
+  function showNotice(item) {
+    return complaintsEnabled() || !isComplaintNotice(item);
+  }
+
+  function updateUnread(data) {
+    const unread = complaintsEnabled() ? data.unread : data.items.some(item => !item.seen && !isComplaintNotice(item));
+    bell.toggleAttribute('data-unread',unread);
+  }
+
   function notice(item) {
-    const isComplaint=Array.isArray(item.complaints) && item.complaints.length;
+    const isComplaint = isComplaintNotice(item);
     const row = node(isComplaint?'article':'a',null,'site-notice');
     row.toggleAttribute('data-unread',!item.seen);
     const copy = node('div',null,'site-notice-copy');
@@ -79,9 +102,16 @@
 
   function renderPage(items,append=false) {
     const visible=items.slice(0,pageSize);
-    const rows=visible.map(notice);
-    if (append) list.append(...rows);
-    else list.replaceChildren(...(rows.length ? rows : [node('p','В истории пока нет уведомлений.')]));
+    const rows=visible.filter(showNotice).map(notice);
+    if (append) {
+      if (rows.length) list.querySelector('[data-notice-empty]')?.remove();
+      list.append(...rows);
+    }
+    else {
+      const empty = node('p','В этой части истории нет уведомлений.');
+      empty.dataset.noticeEmpty = '';
+      list.replaceChildren(...(rows.length ? rows : [empty]));
+    }
     cursor=visible.at(-1);
     more.hidden=items.length<=pageSize;
   }
@@ -98,7 +128,7 @@
       const data=await PolicePublicData.noticeHistory(token,null,true);
       if (id!==generation || token!==PoliceSession.get()) return;
       renderPage(data.items);
-      bell.toggleAttribute('data-unread',data.unread);
+      updateUnread(data);
       if (data.items.some(item=>!item.seen && item.id.startsWith('bonus:'))) window.PoliceBonusProfile?.load();
     } catch {
       if (id===generation) list.replaceChildren(node('p','Не удалось загрузить уведомления.'));
@@ -124,7 +154,7 @@
     if (opening || document.hidden) return;
     try {
       const data=await PolicePublicData.noticeHistory(token);
-      if (id===generation && !opening && token===PoliceSession.get()) bell.toggleAttribute('data-unread',data.unread);
+      if (id===generation && !opening && token===PoliceSession.get()) updateUnread(data);
     } catch { /* Keep the previous badge when the connection is unavailable. */ }
   }
 
@@ -135,6 +165,20 @@
     if (!panel.hidden) {++generation;opening=false;cursor=null;list.replaceChildren();setOpen(false);}
     void check();
   });
-  window.PoliceBonusNotices = Object.freeze({open});
+  function refreshComplaintPreference() {
+    if (panel.hidden) void check();
+    else void open();
+  }
+  function setComplaintsEnabled(enabled) {
+    complaintPreference = Boolean(enabled);
+    try {
+      localStorage.setItem(complaintSettingKey, enabled ? 'on' : 'off');
+    } catch { /* The setting remains active for the current page. */ }
+    refreshComplaintPreference();
+  }
+  window.addEventListener('storage',event => {
+    if (event.key === complaintSettingKey) refreshComplaintPreference();
+  });
+  window.PoliceBonusNotices = Object.freeze({open,complaintsEnabled,setComplaintsEnabled});
   void check();
 })();

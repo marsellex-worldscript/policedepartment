@@ -9,15 +9,15 @@
   <link rel="icon" href="pd_favicon.png">
   <link rel="stylesheet" href="portal-docks.css?v=20261127">
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
-  <link rel="stylesheet" href="profile.css?v=dossier-1">
+  <link rel="stylesheet" href="profile.css?v=dossier-2">
   <script src="site-session.js?v=rolling-3" defer></script>
   <script src="public-data.js?v=badges-4" defer></script>
   <script src="role-ui.js?v=badges-4" defer></script>
   <script src="profile-client.js?v=bonus-20261201" defer></script>
   <script src="portal-docks.js?v=portal-access-2" defer></script>
   <script src="bonus-client.js?v=bp-reward-source" defer></script>
-  <script src="bonus-profile.js?v=dossier-1" defer></script>
-  <script src="bonus-notices.js?v=complaint-history-1" defer></script>
+  <script src="bonus-profile.js?v=dossier-2" defer></script>
+  <script src="bonus-notices.js?v=dossier-2" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
   <script src="profile.js?v=badges-4" defer></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
@@ -59,6 +59,7 @@
       <a href="#profile" aria-label="Профиль" title="Профиль"><span class="personal-icon" aria-hidden="true">&#xf3ed;</span><span>Профиль</span></a>
       <a href="#rewards" aria-label="Награды" title="Награды"><span class="personal-icon" aria-hidden="true">&#xf091;</span><span>Награды</span></a>
       <a href="#settings" aria-label="Настройки" title="Настройки"><span class="personal-icon" aria-hidden="true">&#xf013;</span><span>Настройки</span></a>
+      <span class="personal-tab-track" aria-hidden="true"></span>
     </nav>
     <div class="personal-grid">
       <section id="personalOverview" class="personal-panel">
@@ -67,7 +68,7 @@
       </section>
       <aside id="personalSettingsNav" class="personal-panel" aria-label="Разделы настроек" hidden>
         <h2>Настройки</h2>
-        <nav class="personal-settings-nav"><a href="#settings-data"><span class="personal-icon" aria-hidden="true">&#xf2c2;</span> Личные данные</a><a href="#settings-security"><span class="personal-icon" aria-hidden="true">&#xf023;</span> Безопасность</a><a href="#settings-complaints"><span class="personal-icon" aria-hidden="true">&#xf0f3;</span> Жалобы</a></nav>
+        <nav class="personal-settings-nav"><a href="#settings-data"><span class="personal-icon" aria-hidden="true">&#xf2c2;</span> Личные данные</a><a href="#settings-security"><span class="personal-icon" aria-hidden="true">&#xf023;</span> Безопасность</a><a href="#settings-connections"><span class="personal-icon" aria-hidden="true">&#xf0f3;</span> Подключения</a></nav>
       </aside>
       <section id="personalRewards" class="personal-panel">
         <h2><span class="personal-icon" aria-hidden="true">&#xf091;</span> Награды</h2>
@@ -75,25 +76,25 @@
         <ol id="personalRewardList"></ol>
         <a href="#rewards" class="personal-button personal-all-rewards" id="personalAllRewards" hidden>Все награды <span class="personal-icon" aria-hidden="true">&#xf054;</span></a>
         <button id="personalMore" type="button" class="personal-button" hidden>Ещё награды</button>
-        <details class="personal-bonus">
-        <summary><span class="personal-icon" aria-hidden="true">&#xf06b;</span> Кейсы и тир</summary>
+      </section>
+      <section id="personalBonusPanel" class="personal-panel personal-bonus-panel">
+        <h2><span class="personal-icon" aria-hidden="true">&#xf06b;</span> Кейсы и тир</h2>
         <div id="personalBonusRewards">
-          <p data-case-count></p>
-          <ul class="bonus-reward-list"></ul>
+          <div class="personal-prize-tools"><p data-case-count></p></div>
+          <ul class="personal-prize-list"></ul>
           <p role="status"></p>
           <button type="button" class="personal-button" hidden>Ещё призы</button>
         </div>
-        </details>
       </section>
       <section id="personalData" class="personal-panel" hidden>
         <h2>Личные данные</h2>
-        <form id="personalRename"><small>Пример — Marsello_Nelson. Логин останется прежним.</small>
+        <form id="personalRename">
           <label>Игровой ник <input name="nickname" autocomplete="off" required minlength="3" maxlength="24" title="Имя и фамилия латиницей через пробел или подчёркивание" pattern="[A-Za-z]+[ _][A-Za-z]+" placeholder="Name_Surname"></label>
           <button class="personal-button" type="submit">Сменить ник</button>
           <p id="personalRenameStatus" role="status"></p>
         </form>
         <form id="personalDetails">
-          <label>Игровой номер аккаунта <input name="account_number" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" required></label>
+          <label>Номер аккаунта <input name="account_number" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" required></label>
           <label>Департамент <select name="department" required><option value="">Выберите департамент</option><option>LSPD</option><option>SFPD</option><option>LVPD</option></select></label>
           <label>Игровой банковский счёт <input name="bank_account" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
           <label>VK <input name="vk_url" type="url" pattern="https://vk[.]ru/id[1-9][0-9]{0,19}" placeholder="https://vk.ru/id123456"></label>
@@ -116,16 +117,27 @@
         </div>
       </section>
       <section id="personalComplaints" class="personal-panel" hidden>
-        <h2>Жалобы</h2>
-        <p>Напиши <code>+увед</code> в личные сообщения группы Police Absolute One. Затем сгенерируй код и отправь его туда же в течение минуты.</p>
-        <p><a class="personal-button" href="https://vk.me/police_absone" target="_blank" rel="noopener noreferrer">Открыть сообщения группы в VK ↗</a></p>
-        <p id="complaintVkStatus" role="status"></p>
-        <button class="personal-button" id="complaintVkStart" type="button" hidden>Сгенерировать код для группы</button>
-        <div id="complaintVkCode" hidden>
-          <p><code id="complaintVkValue"></code> <button class="personal-button" id="complaintVkCopy" type="button">Скопировать код</button></p>
-          <p>Код действует ещё <span id="complaintVkTimer">1:00</span>. Отправь его в личные сообщения группы.</p>
-        </div>
-        <button class="personal-button" id="complaintVkStop" type="button" hidden>Отключить VK</button>
+        <h2>Подключения</h2>
+        <h3>Жалобы</h3>
+        <details class="personal-connection">
+          <summary><span id="complaintSiteState" class="personal-connection-state"></span> Уведомления на сайте</summary>
+          <label class="personal-connection-toggle"><input id="complaintSiteToggle" type="checkbox"> Показывать уведомления о жалобах</label>
+          <p>Настройка действует в этом браузере.</p>
+        </details>
+        <details class="personal-connection">
+          <summary><span id="complaintVkState" class="personal-connection-state" aria-label="Статус неизвестен">…</span> Уведомление в VK</summary>
+          <div class="personal-connection-body">
+            <p>Напиши <code>+увед</code> в личные сообщения группы Police Absolute One. Затем сгенерируй код и отправь его туда же в течение минуты.</p>
+            <p><a class="personal-button" href="https://vk.me/police_absone" target="_blank" rel="noopener noreferrer">Открыть сообщения группы в VK ↗</a></p>
+            <p id="complaintVkStatus" role="status"></p>
+            <button class="personal-button" id="complaintVkStart" type="button" hidden>Сгенерировать код для группы</button>
+            <div id="complaintVkCode" hidden>
+              <p><code id="complaintVkValue"></code> <button class="personal-button" id="complaintVkCopy" type="button">Скопировать код</button></p>
+              <p>Код действует ещё <span id="complaintVkTimer">1:00</span>. Отправь его в личные сообщения группы.</p>
+            </div>
+            <button class="personal-button" id="complaintVkStop" type="button" hidden>Отключить VK</button>
+          </div>
+        </details>
       </section>
       <p id="personalSettingsStatus" class="personal-status" role="status"></p>
     </div>
