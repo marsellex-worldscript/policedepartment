@@ -135,7 +135,16 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 .exam-card.attestation { border-color:#4ca992; }
 .exam-card.attestation img:not(.exam-avatar) { object-position:65% 42%; }
 .exam-card .exam-avatar { width:46px!important; height:46px!important; }
-.exam-chapter-label { margin:12px 0 5px; font-size:13px; color:#b5dbf5; }
+.exam-editor-chapter{min-width:0;border:1px solid #29485f;border-radius:8px;background:#102439}
+.exam-chapter-label{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;padding:10px 12px;list-style:none;cursor:pointer;font-size:13px;font-weight:700;color:#b5dbf5}
+.exam-chapter-label::-webkit-details-marker{display:none}
+.exam-chapter-label:hover{color:#eaf7ff}
+.exam-chapter-label:focus-visible{outline:2px solid #6bbdff;outline-offset:-2px;border-radius:7px}
+.item-list .exam-chapter-label small{margin:0;font-weight:400}
+.exam-chapter-label::after{content:"";width:6px;height:6px;margin-left:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.exam-editor-chapter[open]>.exam-chapter-label::after{transform:rotate(45deg)}
+.exam-chapter-questions{display:grid;gap:7px;padding:0 8px 8px}
+.exam-chapter-questions p{margin:3px 4px;color:#8ba8bd;font-size:12px}
 .exam-manual-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
 .exam-rp-step { margin:8px 0 12px; }
 @media(max-width:720px){.exam-grid{grid-template-columns:1fr}.exam-card{height:180px}}
@@ -389,13 +398,25 @@ async function loadAdmin(slug){const load=++editorLoad;adminSlug=slug;resetQuest
   `Глава ${i+1} · ${rule.count} · ${rule.rp?'RP, случайно':rule.random?'случайно':'постоянные'}`,String(i+1))));
  adminQuestions=r.questions||[];$('adminSubTitle').textContent=r.exam.title;$('examName').value=r.exam.title;$('examDesc').value=r.exam.description;$('examPass').value=r.exam.pass_percent;$('examActive').checked=r.exam.active;newDraft();$('questionForm').inert=false;$('adminQuestionList').inert=false;}catch(e){if(load===editorLoad)toast(e.message)}}
 document.querySelectorAll('[data-adminslug]').forEach(b=>b.onclick=()=>loadAdmin(b.dataset.adminslug));
+const expandedAdminChapters=new Set();
 function renderAdminList(){
  const host=$('adminQuestionList');
+ host.querySelectorAll('[data-editor-chapter]').forEach(group=>{
+  const key=group.dataset.editorChapter;
+  if(group.open)expandedAdminChapters.add(key);
+  else expandedAdminChapters.delete(key);
+ });
  host.innerHTML=chapterRules.map((rule,index)=>{
-  const rows=adminQuestions.filter(q=>q.chapter===index+1);
-  return `<h3 class="exam-chapter-label">Глава ${index+1} · ${rows.length} в банке / ${rule.count} в экзамене</h3>`+
-   rows.map((q,i)=>`<button type="button" class="${q.id===adminQuestionId?'active':''}" data-edit="${esc(q.id)}">
+  const chapter=index+1;
+  const key=`${adminSlug}:${chapter}`;
+  const rows=adminQuestions.filter(q=>q.chapter===chapter);
+  const questions=rows.map((q,i)=>`<button type="button" class="${q.id===adminQuestionId?'active':''}" data-edit="${esc(q.id)}">
     <b>${i+1}. ${esc(q.title)}</b></button>`).join('');
+  return `<details class="exam-editor-chapter" data-editor-chapter="${esc(key)}"${expandedAdminChapters.has(key)?' open':''}>
+    <summary class="exam-chapter-label"><span>Глава ${chapter}</span>
+      <small>${rows.length} в банке / ${esc(rule.count)} в экзамене</small></summary>
+    <div class="exam-chapter-questions">${questions||'<p>В этой главе пока нет вопросов.</p>'}</div>
+   </details>`;
  }).join('');
  host.querySelectorAll('[data-edit]').forEach(button=>button.onclick=()=>editQuestion(button.dataset.edit));
 }
