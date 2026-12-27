@@ -292,6 +292,7 @@ header.header a.brand.pd-unified-brand strong{
   <script src="portal-online.js?v=1" defer></script>
   <link rel="stylesheet" href="quest-account-picker.css?v=1">
   <script src="quest-account-picker.js?v=1" defer></script>
+<link rel="stylesheet" href="admin-user-sections.css?v=1">
 </head>
 <body class="pd-admin-only">
 <div class="pd-admin-ambience pd-ambient-dots" aria-hidden="true"></div>
@@ -339,7 +340,7 @@ header.header a.brand.pd-unified-brand strong{
     <button type="button" data-pd-tab="binder" role="tab" aria-controls="pdAdminBinder" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span><span class="pd-admin-sidebar-label"><span>Главная</span></span></button>
     <button type="button" data-pd-tab="site-versions" role="tab" aria-controls="pdAdminSiteVersions" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span><span class="pd-admin-sidebar-label"><span>Версии сайта</span></span></button>
     <button type="button" data-pd-tab="news" role="tab" aria-controls="pdAdminNews" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#news"/></svg></span><span class="pd-admin-sidebar-label"><span>Новости</span></span></button>
-    <button type="button" data-pd-tab="roles" role="tab" aria-controls="pdAdminRoles" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#graduation"/></svg></span><span class="pd-admin-sidebar-label"><span>Выдача ролей</span></span></button>
+
     <button type="button" data-pd-tab="range" role="tab" aria-controls="pdAdminRange" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#target"/></svg></span><span class="pd-admin-sidebar-label"><span>Настройки тира</span></span></button>
     <button type="button" data-pd-tab="prizes" role="tab" aria-controls="pdAdminPrizeCatalog" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#trophy"/></svg></span><span class="pd-admin-sidebar-label"><span>Призы</span></span></button>
     <button type="button" data-pd-tab="cases" role="tab" aria-controls="pdAdminCases" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#gift"/></svg></span><span class="pd-admin-sidebar-label"><span>Кейсы</span></span></button>
@@ -368,12 +369,60 @@ header.header a.brand.pd-unified-brand strong{
     </div>
   </section>
   <div id="pdAdminUsers" class="pd-admin-layout">
-    <aside class="pd-admin-card pd-users-card"><div class="pd-admin-card-head"><h3>Пользователи <small id="pdUsersCount"></small></h3></div><input type="search" id="pdUserSearch" placeholder="Ник или логин" autocomplete="off" aria-label="Поиск пользователей"><div class="pd-users-list" id="pdUsersList"><p class="pd-empty">Загрузка...</p></div></aside>
+    <aside class="pd-admin-card pd-users-card"><div class="pd-admin-card-head"><h3>Пользователи <small id="pdUsersCount"></small></h3><a href="suggestions.html#inbox" data-suggestion-link="developer" hidden>Предложения ↗</a></div><input type="search" id="pdUserSearch" placeholder="Ник или логин" autocomplete="off" aria-label="Поиск пользователей"><div class="pd-users-list" id="pdUsersList"><p class="pd-empty">Загрузка...</p></div></aside>
     <section class="pd-admin-card"><div class="pd-admin-card-head"><h3>Управление профилем</h3></div><div id="pdUserEmpty" class="pd-empty">Выберите пользователя из списка.</div>
-    <div id="pdUserDetails" class="hidden"><div class="pd-user-identity"><img id="pdUserAvatar" alt="Аватар" src="png_police_site/profile.png"><div><strong id="pdUserNick"></strong><span id="pdUserMeta"></span><div id="pdUserRoles"></div></div></div>
-    <div class="pd-admin-subcard"><h4>Профиль сайта</h4><button id="pdArchiveProfile" type="button" class="pd-admin-btn pd-admin-danger"></button></div>
-    <div class="pd-admin-subcard"><h4>Пароль пользователя</h4><p class="pd-hint">Старые сеансы будут завершены. Новый пароль появится после подтверждения.</p><button id="pdResetPassword" type="button" class="pd-admin-btn pd-admin-danger">Сменить пароль</button><div id="pdPasswordResult" class="pd-temp-password hidden"><label>Новый пароль</label><div class="pd-password-row"><code id="pdPasswordValue"></code><button type="button" id="pdCopyPassword" class="pd-admin-btn pd-admin-ghost">Копировать</button></div></div></div>
-    <form id="pdVkForm" class="pd-admin-subcard"><h4>Привязка VK</h4><label for="pdVkUrl">Ссылка на страницу</label><input type="url" id="pdVkUrl" placeholder="https://vk.com/id123456" autocomplete="url"><button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить привязку</button></form>
+    <div id="pdUserDetails" class="hidden">
+      <section class="pd-user-section">
+        <button type="button" id="pdUserToggle-profile" class="pd-user-section-toggle" data-pd-user-section="profile" aria-expanded="true" aria-controls="pdUserPanel-profile">
+          <img src="admin_assets/user-sections/profile.webp" width="36" height="36" alt="">
+          <span>Профиль</span><span class="pd-user-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="pdUserPanel-profile" class="pd-user-panel" role="region" aria-labelledby="pdUserToggle-profile" >
+          <div class="pd-user-panel-clip"><div class="pd-user-panel-content"><div class="pd-user-identity"><img id="pdUserAvatar" alt="Аватар" src="png_police_site/profile.png"><div><strong id="pdUserNick"></strong><span id="pdUserMeta"></span><div id="pdUserRoles"></div></div></div>
+            <a id="pdUserPublicProfile" class="pd-admin-btn pd-admin-ghost" href="player.html">Открыть публичный профиль ↗</a></div></div>
+        </div>
+      </section>
+      <section class="pd-user-section">
+        <button type="button" id="pdUserToggle-settings" class="pd-user-section-toggle" data-pd-user-section="settings" aria-expanded="false" aria-controls="pdUserPanel-settings">
+          <img src="admin_assets/user-sections/settings.webp" width="36" height="36" alt="">
+          <span>Настройки</span><span class="pd-user-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="pdUserPanel-settings" class="pd-user-panel" role="region" aria-labelledby="pdUserToggle-settings" inert aria-hidden="true">
+          <div class="pd-user-panel-clip"><div class="pd-user-panel-content"><p class="pd-hint" data-pd-user-restricted hidden>Раздел доступен администратору и разработчику.</p><div data-pd-user-privileged><div class="pd-admin-subcard"><h4>Профиль сайта</h4><button id="pdArchiveProfile" type="button" class="pd-admin-btn pd-admin-danger"></button></div>
+    <div class="pd-admin-subcard"><h4>Пароль пользователя</h4><p class="pd-hint">Старые сеансы будут завершены. Новый пароль появится после подтверждения.</p><button id="pdResetPassword" type="button" class="pd-admin-btn pd-admin-danger">Сменить пароль</button><div id="pdPasswordResult" class="pd-temp-password hidden"><label>Новый пароль</label><div class="pd-password-row"><code id="pdPasswordValue"></code><button type="button" id="pdCopyPassword" class="pd-admin-btn pd-admin-ghost">Копировать</button></div></div></div></div></div></div>
+        </div>
+      </section>
+      <section class="pd-user-section">
+        <button type="button" id="pdUserToggle-links" class="pd-user-section-toggle" data-pd-user-section="links" aria-expanded="false" aria-controls="pdUserPanel-links">
+          <img src="admin_assets/user-sections/links.webp" width="36" height="36" alt="">
+          <span>Привязки</span><span class="pd-user-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="pdUserPanel-links" class="pd-user-panel" role="region" aria-labelledby="pdUserToggle-links" inert aria-hidden="true">
+          <div class="pd-user-panel-clip"><div class="pd-user-panel-content"><p class="pd-hint" data-pd-user-restricted hidden>Раздел доступен администратору и разработчику.</p><div data-pd-user-privileged><form id="pdVkForm" class="pd-admin-subcard"><h4>Привязка VK</h4><label for="pdVkUrl">Ссылка на страницу</label><input type="url" id="pdVkUrl" placeholder="https://vk.com/id123456" autocomplete="url"><button type="submit" class="pd-admin-btn pd-admin-primary">Сохранить привязку</button></form></div></div></div>
+        </div>
+      </section>
+      <section class="pd-user-section">
+        <button type="button" id="pdUserToggle-roles" class="pd-user-section-toggle" data-pd-user-section="roles" aria-expanded="false" aria-controls="pdUserPanel-roles">
+          <img src="admin_assets/user-sections/roles.webp" width="36" height="36" alt="">
+          <span>Роли</span><span class="pd-user-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="pdUserPanel-roles" class="pd-user-panel" role="region" aria-labelledby="pdUserToggle-roles" inert aria-hidden="true">
+          <div class="pd-user-panel-clip"><div class="pd-user-panel-content">
+            <div id="pdAdminRoles">
+              <div id="pdRolesStatus" class="pd-roles-status" role="status" aria-live="polite"></div>
+              <div id="pdRoleCurrent"></div>
+        <div class="pd-roles-control"><label for="pdAssignRole">Выдать роль</label><select id="pdAssignRole"></select></div>
+        <div class="pd-roles-control hidden" id="pdAssignDeptControl"><label for="pdAssignDept">Департамент</label><select id="pdAssignDept"><option value="LSPD">LSPD</option><option value="SFPD">SFPD</option><option value="LVPD">LVPD</option></select></div>
+        <div id="pdRolePreview" class="pd-roles-preview"></div>
+        <p id="pdRolePermissionHint" class="pd-roles-hint"></p><div class="pd-roles-actions"><button id="pdRoleApply" type="button" class="pd-admin-btn pd-admin-primary">Выдать роль</button></div>
+        <div id="pdRevokeControls" class="pd-roles-revoke" hidden>
+          <div class="pd-roles-control"><label for="pdRevokeRole">Какую роль снять</label><select id="pdRevokeRole"></select></div>
+          <div class="pd-roles-actions"><button id="pdRoleRevoke" type="button" class="pd-admin-btn pd-admin-danger">Снять роль</button></div>
+        </div>
+
+            </div></div></div>
+        </div>
+      </section>
     </div></section>
   </div>
   <div id="pdAdminLeadership" class="hidden"><div id="pdLeadershipEditor"></div>
@@ -854,29 +903,7 @@ header.header a.brand.pd-unified-brand strong{
       <button type="button" class="pd-admin-btn pd-admin-ghost" hidden>Ещё призы</button>
     </div>
   </section>
-  <section id="pdAdminRoles" class="pd-roles-layout hidden" aria-label="Выдача ролей">
-    <div class="pd-admin-card pd-roles-search-card">
-      <div class="pd-admin-card-head"><h3>Поиск сотрудника</h3><a href="suggestions.html#inbox" data-suggestion-link="developer" hidden>Предложения ↗</a></div>
-      <div class="pd-roles-searchbox"><input id="pdRoleSearch" type="search" placeholder="Логин или ник сотрудника" maxlength="64" autocomplete="off"><button id="pdRolesFind" class="pd-admin-btn pd-admin-primary" type="button">Найти</button></div>
-      <div id="pdRolesResults" class="pd-roles-results" aria-live="polite"></div>
-    </div>
-    <div class="pd-admin-card pd-roles-edit-card">
-      <div class="pd-admin-card-head"><h3>Карточка и назначение роли</h3></div>
-      <div id="pdRolesStatus" class="pd-roles-status" role="status" aria-live="polite"></div>
-      <div id="pdRolesSelected" hidden>
-        <div class="pd-roles-person"><img id="pdRoleSelectAvatar" alt="Аватар"><div class="pd-roles-person-meta"><strong id="pdRoleSelectNick"></strong><span id="pdRoleSelectLogin"></span><div id="pdRoleCurrent"></div></div></div>
-        <div class="pd-roles-control"><label for="pdAssignRole">Выдать роль</label><select id="pdAssignRole"></select></div>
-        <div class="pd-roles-control hidden" id="pdAssignDeptControl"><label for="pdAssignDept">Департамент</label><select id="pdAssignDept"><option value="LSPD">LSPD</option><option value="SFPD">SFPD</option><option value="LVPD">LVPD</option></select></div>
-        <div id="pdRolePreview" class="pd-roles-preview"></div>
-        <p id="pdRolePermissionHint" class="pd-roles-hint"></p><div class="pd-roles-actions"><button id="pdRoleApply" type="button" class="pd-admin-btn pd-admin-primary">Выдать роль</button></div>
-        <div id="pdRevokeControls" class="pd-roles-revoke" hidden>
-          <div class="pd-roles-control"><label for="pdRevokeRole">Какую роль снять</label><select id="pdRevokeRole"></select></div>
-          <div class="pd-roles-actions"><button id="pdRoleRevoke" type="button" class="pd-admin-btn pd-admin-danger">Снять роль</button></div>
-        </div>
-      </div>
-      <p class="pd-roles-hint" id="pdRolesEmptyHint">Выбери пользователя, чтобы управлять его ролями.</p>
-    </div>
-  </section>
+
   </div>
   </div>
 </section>
@@ -1029,7 +1056,7 @@ restore();
 })();
 </script>
 
-<script src="role-manager.js?v=unified-roles-1"></script>
+<script src="role-manager.js?v=users-accordion-1"></script>
 <script src="range-admin.js?v=catalog-20261201"></script>
 <script src="battle-pass-task-card.js?v=1"></script>
 <script src="battle-pass-prizes-admin.js?v=2"></script>
@@ -1060,9 +1087,10 @@ let leadershipLayout=null,leadershipLoad=null,movingLeadership=false;
 let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
-const adminTabs=['complaint-vk','users','registrations','leadership','handbook','binder','news','site-versions','roles','range','prizes','cases','reward-queue','quests','battle-pass','personnel','staff-complaints'];
+const adminTabs=['complaint-vk','users','registrations','leadership','handbook','binder','news','site-versions','range','prizes','cases','reward-queue','quests','battle-pass','personnel','staff-complaints'];
 function linkedTab(){
  const hash=location.hash.slice(1);
+ if(hash==='roles'||hash==='users-roles')return 'users';
  return hash==='chiefs'?'leadership':adminTabs.includes(hash)?hash:currentTab;
 }
 const error=msg=>$('pdAdminError').textContent=msg||'';
@@ -1088,7 +1116,7 @@ async function openAdmin(){
    document.querySelectorAll('[data-pd-tab]').forEach(button=>{
      const tab=button.dataset.pdTab;
      button.classList.toggle('hidden',adminUser.role==='leader'?tab!=='quests':
-       adminUser.role==='minister'&&!['roles','quests','handbook','leadership','binder','news','registrations'].includes(tab));
+       adminUser.role==='minister'&&!['users','quests','handbook','leadership','binder','news','registrations'].includes(tab));
    });
    $('pdChiefCollector').hidden=!['admin','developer'].includes(adminUser.role);
    setTab(linkedTab());
@@ -1099,7 +1127,47 @@ async function openAdmin(){
 }
 $('pdAdminOpen').onclick=openAdmin;
 $('pdAdminClose').onclick=()=>{PoliceNavigation.go('index.html')};
-async function loadUsers(){const r=await window.PolicePublicData.admin('users');users=r.items;$('pdUsersCount').textContent='('+users.length+')';renderUsers();}
+const userSections=[...document.querySelectorAll('[data-pd-user-section]')];
+let userSection='profile';
+function openUserSection(id){
+ userSection=id;
+ for(const toggle of userSections){
+   const expanded=toggle.dataset.pdUserSection===id;
+   const panel=$(toggle.getAttribute('aria-controls'));
+   toggle.setAttribute('aria-expanded',String(expanded));
+   panel.inert=!expanded;
+   if(expanded)panel.removeAttribute('aria-hidden');
+   else panel.setAttribute('aria-hidden','true');
+ }
+}
+for(const toggle of userSections){
+ toggle.addEventListener('click',()=>{
+   const id=toggle.dataset.pdUserSection;
+   openUserSection(userSection===id?null:id);
+ });
+}
+const hasUserSettings=()=>['admin','developer'].includes(adminUser?.role);
+async function loadUsers(){
+ const token=PoliceSession.get();
+ let items=[];
+ if(hasUserSettings()){
+   items=(await window.PolicePublicData.admin('users')).items;
+ }else{
+   let offset=0;
+   let page;
+   do{
+     page=await window.PolicePublicData.roleDirectory(offset);
+     if(token!==PoliceSession.get())return false;
+     items.push(...page.items);
+     offset+=page.items.length;
+   }while(page.has_more&&page.items.length);
+ }
+ if(token!==PoliceSession.get())return false;
+ users=items;
+ $('pdUsersCount').textContent='('+users.length+')';
+ renderUsers();
+ return true;
+}
 function renderUsers(){
  const text=$('pdUserSearch').value.trim().toLowerCase();
  const filtered=users.filter(u=>[u.login,u.nickname,u.department].some(x=>String(x||'').toLowerCase().includes(text)));
@@ -1108,17 +1176,52 @@ function renderUsers(){
  $('pdUsersList').querySelectorAll('img').forEach(img=>image(img,img.getAttribute('src')));
 }
 $('pdUserSearch').addEventListener('input',renderUsers);
+const rolePriority=['developer','admin','minister','leader','senior','swat_commander','fbi_hrt_director','officer'];
+function renderUserRoles(){
+ PoliceRoleUI.renderBadges($('pdUserRoles'),selected);
+ PoliceRoleUI.renderBadges($('pdRoleCurrent'),selected);
+ window.PoliceRoleManager?.selectUser(adminUser,selected,updateUserRoles);
+}
+function updateUserRoles(login,roles){
+ const user=users.find(item=>item.login===login);
+ if(!user||!Array.isArray(roles))return;
+ const primary=rolePriority.map(role=>roles.find(entry=>entry.role===role)).find(Boolean);
+ user.roles=roles;
+ user.role=primary?.role??null;
+ user.role_department=primary?.department??null;
+ if(selected===user){
+   renderUserRoles();
+   updateUserSettings();
+ }
+}
 function selectUser(login){
- selected=users.find(u=>u.login===login)||null;if(!selected)return;
+ const previous=selected?.login;
+ selected=users.find(u=>u.login===login)||null;
+ if(!selected){
+   $('pdUserDetails').classList.add('hidden');
+   $('pdUserEmpty').classList.remove('hidden');
+   window.PoliceRoleManager?.selectUser(null,null,null);
+   return;
+ }
  $('pdUserEmpty').classList.add('hidden');$('pdUserDetails').classList.remove('hidden');
- $('pdUserNick').textContent=selected.nickname;$('pdUserMeta').textContent=[selected.login,selected.department].filter(Boolean).join(' · ');PoliceRoleUI.renderBadges($('pdUserRoles'),selected);
+ if(previous!==selected.login)openUserSection(['#roles','#users-roles'].includes(location.hash)?'roles':'profile');
+ $('pdUserNick').textContent=selected.nickname||selected.login;
+ $('pdUserMeta').textContent=[selected.login,selected.department].filter(Boolean).join(' · ');
+ $('pdUserPublicProfile').href='player.html?'+new URLSearchParams({login:selected.login});
+ $('pdUserPublicProfile').hidden=Boolean(selected.archived);
+ document.querySelectorAll('[data-pd-user-privileged]').forEach(node=>node.hidden=!hasUserSettings());
+ document.querySelectorAll('[data-pd-user-restricted]').forEach(node=>node.hidden=hasUserSettings());
+ renderUserRoles();
  image($('pdUserAvatar'),selected.avatar_url);$('pdVkUrl').value=selected.vk_url||'';
  $('pdPasswordResult').classList.add('hidden');$('pdPasswordValue').textContent='';
+ updateUserSettings();
+ renderUsers();
+}
+function updateUserSettings(){
  const archive=$('pdArchiveProfile');
  archive.textContent=selected.archived?'Восстановить профиль':'Архивировать профиль';
  archive.disabled=selected.login===adminUser?.login||selected.role==='developer'||(selected.role==='admin'&&adminUser?.role!=='developer');
  $('pdResetPassword').disabled=selected.role==='developer'||selected.login===adminUser?.login;
- renderUsers();
 }
 $('pdArchiveProfile').onclick=async()=>{
  if(!selected)return;
@@ -1350,7 +1453,7 @@ $('pdChiefCollectorKey').onclick=async()=>{
 window.addEventListener('pd-roles-updated',()=>{usersReady=false;});
 function setTab(tab){
  if(adminUser?.role==='leader')tab='quests';
- if(adminUser?.role==='minister'&&!['roles','quests','handbook','leadership','binder','news','registrations'].includes(tab))tab='quests';
+ if(adminUser?.role==='minister'&&!['users','quests','handbook','leadership','binder','news','registrations'].includes(tab))tab='quests';
  if(!adminTabs.includes(tab))return;
  currentTab=tab;
  document.querySelectorAll('[data-pd-tab]').forEach(b=>{
@@ -1362,7 +1465,6 @@ function setTab(tab){
  $('pdAdminUsers').classList.toggle('hidden',tab!=='users');
  $('pdAdminRegistrations').classList.toggle('hidden',tab!=='registrations');
  $('pdAdminLeadership').classList.toggle('hidden',tab!=='leadership');
- $('pdAdminRoles').classList.toggle('hidden',tab!=='roles');
  $('pdAdminHandbook').classList.toggle('hidden',tab!=='handbook');
  $('pdAdminBinder').classList.toggle('hidden',tab!=='binder');
  $('pdAdminNews').classList.toggle('hidden',tab!=='news');
@@ -1378,14 +1480,13 @@ function setTab(tab){
  $('pdAdminPersonnel').classList.toggle('hidden',tab!=='personnel');
  error('');
  if(tab==='users'&&adminUser&&!usersReady&&!usersLoad){
-   usersLoad=loadUsers().then(()=>{usersReady=true;if(selected)selectUser(selected.login);}).catch(e=>error(e.message)).finally(()=>{usersLoad=null});
+   usersLoad=loadUsers().then(ok=>{if(ok){usersReady=true;if(selected)selectUser(selected.login);}}).catch(e=>error(e.message)).finally(()=>{usersLoad=null});
  }
  if(tab==='leadership'&&adminUser){
    if(!leadershipLayout)loadLeadership().catch(e=>error(e.message));
    window.PoliceChiefVkAdmin?.init(req,adminUser.role);
  }
  if(tab==='registrations')window.PoliceRegistrationAdmin?.init(req,()=>{usersReady=false;});
- if(tab==='roles')window.PoliceRoleManager?.init();
  if(tab==='handbook')window.PoliceHandbookAdmin?.init(req);
  if(tab==='binder'){
    window.PoliceBinderAdmin?.init(req,adminUser?.role);
@@ -1418,7 +1519,21 @@ sidebar.addEventListener('keydown',event=>{
  setTab(buttons[next].dataset.pdTab);
  buttons[next].focus();
 });
-window.addEventListener('hashchange',()=>{if(adminUser)setTab(linkedTab())});
+window.addEventListener('hashchange',()=>{if(adminUser){setTab(linkedTab());if(['#roles','#users-roles'].includes(location.hash)&&selected)openUserSection('roles');}});
+window.addEventListener('pd-session-changed',()=>{
+ selected=null;
+ users=[];
+ usersReady=false;
+ adminUser=null;
+ $('pdAdminSection').classList.add('hidden');
+ $('pdUserDetails').classList.add('hidden');
+ $('pdUserEmpty').classList.remove('hidden');
+ $('pdPasswordValue').textContent='';
+ $('pdPasswordResult').classList.add('hidden');
+ $('pdVkUrl').value='';
+ $('pdUsersCount').textContent='';
+ $('pdUsersList').replaceChildren();
+});
 window.addEventListener('pd-admin-ready',openAdmin);
 if(location.pathname.endsWith('/admin.html'))openAdmin();
 window.addEventListener('storage',e=>{if(e.key==='pd_site_token'&&!e.newValue){selected=null;$('pdAdminSection').classList.add('hidden')}});
