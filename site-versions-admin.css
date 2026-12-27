@@ -71,3 +71,10 @@
 @media(prefers-reduced-motion:reduce){
   .site-version-overview button,.site-version-icon{transition:none}
 }
+
+.site-version-metadata{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.site-version-number{
+  display:inline-flex;align-items:center;min-height:34px;padding:5px 9px;border-radius:5px;
+  border:1px solid var(--card-accent);background:#132c44;color:#d3eaff;
+  font-size:.82rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;
+}

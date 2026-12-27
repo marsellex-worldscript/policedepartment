@@ -99,7 +99,7 @@
         !window.confirm('Сбросить несохранённый текст?')) return;
     editing = record;
     submissionId = null;
-    editorTitle.textContent = record ? 'Редактировать запись' : 'Добавить запись';
+    editorTitle.textContent = record ? 'Редактировать запись № ' + record.record_number : 'Добавить запись';
     input.value = record?.body || '';
     editorStatus.textContent = '';
     editor.hidden = false;
@@ -152,15 +152,19 @@
     actions.append(edit,remove);
     header.append(actions);
     const footer = element('footer',null,'site-version-footer');
+    const metadata = element('div',null,'site-version-metadata');
+    const number = element('span','№ ' + record.record_number,'site-version-number');
+    number.title = 'Номер записи';
+    metadata.append(number);
     const published = element('div',null,'site-version-date');
     const created = new Date(record.created_at);
     if (record.created_at && Number.isFinite(created.getTime())) {
       const date = element('time',dates.format(created).replace(/\sг\.$/u,''));
       date.dateTime=record.created_at;
       published.append(element('span','Опубликовано'),date);
-      footer.append(published);
+      metadata.append(published);
     }
-    footer.append(state);
+    footer.append(metadata,state);
     row.append(header,element('p',record.body,'site-version-text'),footer);
     return row;
   }
