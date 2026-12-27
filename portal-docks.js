@@ -117,7 +117,7 @@
     renderGreeting();
     login.classList.toggle('hidden',Boolean(user));
     profile.classList.toggle('hidden',!user);
-    byId('pdAdminOpen').classList.toggle('hidden',!['admin','developer','minister'].includes(user?.role));
+    byId('pdAdminOpen').classList.toggle('hidden',!(user?.base_role==='developer'||['admin','developer','minister'].includes(user?.role)));
     if (!user) {
       byId('pdAdminSection')?.classList.add('hidden');
       return;
@@ -186,7 +186,7 @@
 
   byId('pdAdminOpen').addEventListener('click',() => {
     if (byId('pdAdminSection')) return;
-    location.assign(user?.role === 'minister' ? 'admin.html#roles' : 'admin.html');
+    location.assign(user?.prime_role ? 'admin.html#users-roles' : user?.role === 'minister' ? 'admin.html#roles' : 'admin.html');
   });
   byId('pdLogout').addEventListener('click',async () => {
     try {await PolicePublicData.logout(token);} catch { /* Still clear the local session. */ }

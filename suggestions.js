@@ -7,7 +7,7 @@
   const inbox = document.getElementById('suggestionInbox');
   const body = document.getElementById('suggestionBody');
   const more = document.getElementById('suggestionMore');
-  const api = 'https://police-api-b2y4.onrender.com';
+  const api = 'https://police-api-bqyk.onrender.com';
   let revision = 0;
   let before = null;
   let inlineImagesAvailable = false;

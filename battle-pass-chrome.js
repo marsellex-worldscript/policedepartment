@@ -9,7 +9,7 @@
   const onlineList=document.getElementById('pass-online-list');
   const onlineStatus=document.getElementById('pass-online-status');
   const onlineCount=document.getElementById('pass-online-count');
-  const presenceUrl='https://police-api-b2y4.onrender.com/api/portal/battle-pass/heartbeat';
+  const presenceUrl='https://police-api-bqyk.onrender.com/api/portal/battle-pass/heartbeat';
   const token=()=>window.PoliceSession?.get();
   const storage=key=>localStorage.getItem('pd-bp-'+key)==='1';
   const remember=(key,value)=>localStorage.setItem('pd-bp-'+key,value?'1':'0');

@@ -7,7 +7,7 @@
   window.__policeApiRetryInstalled = true;
 
   const originalFetch = window.fetch.bind(window);
-  const API_ORIGIN = 'https://police-api-b2y4.onrender.com';
+  const API_ORIGIN = 'https://police-api-bqyk.onrender.com';
   const RETRYABLE = new Set([408, 425, 429, 500, 502, 503, 504]);
   const MAX_ATTEMPTS = 3;
   const PER_ATTEMPT_MS = 8000;

@@ -271,14 +271,14 @@ header.header a.brand.pd-unified-brand strong{
 <link rel="stylesheet" href="news.css?v=portal-versions-1">
 <script src="news.js?v=home-news-3" defer></script>
 <link rel="stylesheet" href="home-binder.css?v=catalog-20261201">
-  <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
+  <script src="api-fetch-retry.js?v=prime-api-1"></script>
   <script src="ui-pending.js?v=20261031fix2"></script>
-  <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=profile-presence-1"></script>
+  <script src="site-session.js?v=prime-api-1"></script>
+  <script src="public-data.js?v=prime-api-1"></script>
   <script src="chief-terms.js?v=unified-20261127"></script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=badges-4"></script>
+  <script src="role-ui.js?v=prime-api-1"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
 <link rel="stylesheet" href="site-versions-admin.css?v=record-number-1">
@@ -293,6 +293,7 @@ header.header a.brand.pd-unified-brand strong{
   <link rel="stylesheet" href="quest-account-picker.css?v=1">
   <script src="quest-account-picker.js?v=1" defer></script>
 <link rel="stylesheet" href="admin-user-sections.css?v=1">
+<link rel="stylesheet" href="prime-admin.css?v=1">
 </head>
 <body class="pd-admin-only">
 <div class="pd-admin-ambience pd-ambient-dots" aria-hidden="true"></div>
@@ -330,7 +331,12 @@ header.header a.brand.pd-unified-brand strong{
 </section>
 
 <section id="pdAdminSection" class="shell pd-admin-section hidden" aria-labelledby="pdAdminTitle">
-  <div class="pd-admin-workspace">
+  <section id="pdPrimeActive" class="pd-admin-card pd-prime-active" hidden>
+    <div class="pd-prime-active-head"><div><strong>Режим PRIME</strong><p id="pdPrimeCurrent" class="pd-hint"></p></div>
+    <button id="pdPrimeStop" type="button" class="pd-admin-btn pd-admin-ghost">Выключить PRIME</button></div>
+    <div id="pdPrimeActiveForm"></div>
+  </section>
+  <div class="pd-admin-workspace" id="pdPrimeWorkspace">
   <nav class="pd-admin-sidebar" aria-label="Разделы админки" role="tablist" aria-orientation="vertical">
     <button type="button" data-pd-tab="complaint-vk" role="tab" aria-controls="pdAdminComplaintVk" aria-selected="false"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#file"/></svg></span><span class="pd-admin-sidebar-label"><span>Жалобы на сотрудников</span></span></button>
     <button type="button" data-pd-tab="users" role="tab" aria-controls="pdAdminUsers" aria-selected="true"><span class="pd-admin-sidebar-icon" aria-hidden="true"><svg class="icon"><use href="#users"/></svg></span><span class="pd-admin-sidebar-label"><span>Пользователи</span></span></button>
@@ -415,6 +421,18 @@ header.header a.brand.pd-unified-brand strong{
         <div class="pd-roles-control hidden" id="pdAssignDeptControl"><label for="pdAssignDept">Департамент</label><select id="pdAssignDept"><option value="LSPD">LSPD</option><option value="SFPD">SFPD</option><option value="LVPD">LVPD</option></select></div>
         <div id="pdRolePreview" class="pd-roles-preview"></div>
         <p id="pdRolePermissionHint" class="pd-roles-hint"></p><div class="pd-roles-actions"><button id="pdRoleApply" type="button" class="pd-admin-btn pd-admin-primary">Выдать роль</button></div>
+        <div id="pdPrimeOwnForm"></div>
+        <form id="pdPrimeForm" class="pd-admin-subcard pd-prime-form" hidden>
+          <h4>Режим PRIME</h4>
+          <label for="pdPrimeRole">Роль для проверки</label>
+          <select id="pdPrimeRole"></select>
+          <div id="pdPrimeDeptControl" hidden>
+            <label for="pdPrimeDept">Департамент</label>
+            <select id="pdPrimeDept"><option>LSPD</option><option>SFPD</option><option>LVPD</option></select>
+          </div>
+          <button type="submit" class="pd-admin-btn pd-admin-primary">Выдать роль в режим PRIME</button>
+          <p id="pdPrimeStatus" class="pd-hint" role="status"></p>
+        </form>
         <div id="pdRevokeControls" class="pd-roles-revoke" hidden>
           <div class="pd-roles-control"><label for="pdRevokeRole">Какую роль снять</label><select id="pdRevokeRole"></select></div>
           <div class="pd-roles-actions"><button id="pdRoleRevoke" type="button" class="pd-admin-btn pd-admin-danger">Снять роль</button></div>
@@ -1006,7 +1024,7 @@ function readSharedSession(){return PoliceSession.get();}
 let token=readSharedSession(),user=null;
 const roles={developer:'Разработчик',admin:'Администратор',minister:'Министр',leader:'Лидер',senior:'Старший состав'};
 const dialog=$('pdLoginDialog');
-function render(){const on=!!user;$('openLogin').classList.toggle('hidden',on);$('pdProfile').classList.toggle('hidden',!on);if(on){$('pdNick').textContent=user.nickname||user.login;$('pdRole').textContent=roles[user.role]||'Пользователь';$('pdAvatar').src=user.avatar_url||'png_police_site/profile.png';PoliceRoleUI.decorateExisting(user);$('pdAvatar').onerror=()=>{$('pdAvatar').onerror=null;$('pdAvatar').src='png_police_site/profile.png';}}$('pdAdminOpen').classList.toggle('hidden',!on||!['admin','developer','minister','leader'].includes(user?.role));if(!on)$('pdAdminSection').classList.add('hidden');
+function render(){const on=!!user;$('openLogin').classList.toggle('hidden',on);$('pdProfile').classList.toggle('hidden',!on);if(on){$('pdNick').textContent=user.nickname||user.login;$('pdRole').textContent=roles[user.role]||'Пользователь';$('pdAvatar').src=user.avatar_url||'png_police_site/profile.png';PoliceRoleUI.decorateExisting(user);$('pdAvatar').onerror=()=>{$('pdAvatar').onerror=null;$('pdAvatar').src='png_police_site/profile.png';}}$('pdAdminOpen').classList.toggle('hidden',!on||!(user?.base_role==='developer'||['admin','developer','minister','leader'].includes(user?.role)));if(!on)$('pdAdminSection').classList.add('hidden');
  else if(!$('pdAdminOpen').classList.contains('hidden')&&$('pdAdminSection').classList.contains('hidden'))
    window.dispatchEvent(new Event('pd-admin-ready'));
 }
@@ -1057,17 +1075,18 @@ restore();
 </script>
 
 <script src="role-manager.js?v=users-accordion-1"></script>
-<script src="range-admin.js?v=catalog-20261201"></script>
+<script src="prime-admin.js?v=prime-api-1"></script>
+<script src="range-admin.js?v=prime-api-1"></script>
 <script src="battle-pass-task-card.js?v=1"></script>
 <script src="battle-pass-prizes-admin.js?v=2"></script>
 <script src="battle-pass-admin.js?v=prizes-1"></script>
 <script src="registration-admin.js?v=quest-audit-1"></script>
-<script src="quests-admin.js?v=accounts-1"></script>
+<script src="quests-admin.js?v=prime-api-1"></script>
 <script src="handbook-admin.js?v=clipboard-images-1"></script>
 <script src="personnel-files.js?v=20261130"></script>
 <script src="news-cover.js?v=clipboard-images-1"></script>
 <script src="news-admin.js?v=clipboard-images-1"></script>
-<script src="suggestions.js?v=1" defer></script>
+<script src="suggestions.js?v=prime-api-1" defer></script>
 <script src="home-binder.js?v=pass-card-1"></script>
 <script src="bonus-client.js?v=bp-reward-source"></script>
 <script src="bonus-admin.js?v=catalog-20261201"></script>
@@ -1078,7 +1097,7 @@ restore();
 <script src="complaint-vk-admin.js?v=1"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
+const $=id=>document.getElementById(id),API='https://police-api-bqyk.onrender.com';
 const escape=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={responsible:'Ответственный за PD',curator_lspd:'Куратор LSPD',curator_sfpd:'Куратор SFPD',curator_lvpd:'Куратор LVPD',minister:'Министр внутренних дел',leader_lspd:'Лидер LSPD',leader_sfpd:'Лидер SFPD',leader_lvpd:'Лидер LVPD',swat_deputy:'Заместитель SWAT',swat_commander:'Командир SWAT',swat_deputy_2:'Заместитель SWAT II',swat_director:'Директор SWAT',fbi_hrt_director:'Директор FBI & HRT'};
 const defaultAvatar='png_police_site/profile.png';
@@ -1112,7 +1131,12 @@ async function openAdmin(){
  $('pdAdminSection').scrollIntoView({behavior:'smooth',block:'start'});
  try{
    adminUser=(await window.PolicePublicData.admin('me')).user;
-   if(!['developer','admin','minister','leader'].includes(adminUser?.role))throw Error('Недостаточно прав');
+   const canManage=['developer','admin','minister','leader'].includes(adminUser?.role);
+   const canExitPrime=adminUser?.base_role==='developer'&&Boolean(adminUser.prime_role);
+   if(!canManage&&!canExitPrime)throw Error('Недостаточно прав');
+   $('pdPrimeWorkspace').classList.toggle('hidden',!canManage);
+   window.PolicePrimeAdmin.render(adminUser,selected);
+   if(!canManage)return;
    document.querySelectorAll('[data-pd-tab]').forEach(button=>{
      const tab=button.dataset.pdTab;
      button.classList.toggle('hidden',adminUser.role==='leader'?tab!=='quests':
@@ -1181,6 +1205,7 @@ function renderUserRoles(){
  PoliceRoleUI.renderBadges($('pdUserRoles'),selected);
  PoliceRoleUI.renderBadges($('pdRoleCurrent'),selected);
  window.PoliceRoleManager?.selectUser(adminUser,selected,updateUserRoles);
+ window.PolicePrimeAdmin.render(adminUser,selected);
 }
 function updateUserRoles(login,roles){
  const user=users.find(item=>item.login===login);
@@ -1452,6 +1477,7 @@ $('pdChiefCollectorKey').onclick=async()=>{
 };
 window.addEventListener('pd-roles-updated',()=>{usersReady=false;});
 function setTab(tab){
+ if(adminUser&&!['developer','admin','minister','leader'].includes(adminUser.role))return;
  if(adminUser?.role==='leader')tab='quests';
  if(adminUser?.role==='minister'&&!['users','quests','handbook','leadership','binder','news','registrations'].includes(tab))tab='quests';
  if(!adminTabs.includes(tab))return;
@@ -1525,6 +1551,7 @@ window.addEventListener('pd-session-changed',()=>{
  users=[];
  usersReady=false;
  adminUser=null;
+ window.PolicePrimeAdmin.render(null,null);
  $('pdAdminSection').classList.add('hidden');
  $('pdUserDetails').classList.add('hidden');
  $('pdUserEmpty').classList.remove('hidden');
@@ -1539,7 +1566,7 @@ if(location.pathname.endsWith('/admin.html'))openAdmin();
 window.addEventListener('storage',e=>{if(e.key==='pd_site_token'&&!e.newValue){selected=null;$('pdAdminSection').classList.add('hidden')}});
 })();
 </script>
-<script src="profile-client.js?v=bonus-20261201" defer></script>
+<script src="profile-client.js?v=prime-api-1" defer></script>
 <script src="bonus-notices.js?v=complaint-history-1" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   const shortDate = new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short'});
   const views = ['tasks','rewards','inventory','cases','ranking'];
   const artworkNames = new Set(['patrol','detention','assignment','shield','medal','cash','base-case','premium-case']);
-  const root = 'https://police-api-b2y4.onrender.com/api/portal/battle-pass/';
+  const root = 'https://police-api-bqyk.onrender.com/api/portal/battle-pass/';
   const signIn = '<a class="button" href="index.html">На сайт полиции</a>';
   const escape = value => String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const tokenQuantity = new Intl.PluralRules('ru-RU');

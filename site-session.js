@@ -65,5 +65,11 @@
   }
   window.PoliceSession = Object.freeze({ get, save, signIn, clear, expiresAt: () => Number(localStorage.getItem(EXP) || 0) });
   // Keep the browser profile in sync across tabs. Don't blindly log out on network errors.
-  window.addEventListener('pageshow', () => get());
+  const primeRevision = localStorage.getItem('pd_prime_revision');
+  window.addEventListener('storage',event => {
+    if (event.key==='pd_prime_revision' && get()) location.reload();
+  });
+  window.addEventListener('pageshow',event => {
+    if (get() && event.persisted && localStorage.getItem('pd_prime_revision')!==primeRevision) location.reload();
+  });
 })();

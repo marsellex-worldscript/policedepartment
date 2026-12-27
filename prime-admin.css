@@ -1,0 +1,6 @@
+.pd-prime-active { margin-bottom:12px; border-color:#8a75bb; background:linear-gradient(130deg,#262044,#122638); }
+.pd-prime-active-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.pd-prime-active-head strong { color:#e5d7ff; }
+.pd-prime-form { border-color:#7760ac; }
+.pd-prime-form [hidden],.pd-prime-form[hidden],.pd-prime-active[hidden] { display:none !important; }
+#pdPrimeStatus:empty { display:none; }

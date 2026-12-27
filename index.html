@@ -256,17 +256,17 @@ header.top a.brand.pd-unified-brand small {
 <script src="home-employee-ranks.js?v=public-player-1" defer></script>
 <link rel="stylesheet" href="news.css?v=home-columns-1">
 <script src="news.js?v=home-news-3" defer></script>
-<script src="suggestions.js?v=1" defer></script>
+<script src="suggestions.js?v=prime-api-1" defer></script>
 <link rel="stylesheet" href="home-binder.css?v=catalog-20261201">
 <script src="home-binder.js?v=pass-card-1" defer></script>
-  <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
+  <script src="api-fetch-retry.js?v=prime-api-1"></script>
   <script src="ui-pending.js"></script>
-  <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=profile-presence-1"></script>
+  <script src="site-session.js?v=prime-api-1"></script>
+  <script src="public-data.js?v=prime-api-1"></script>
   <script>window.pdHomePanelSettings = Promise.resolve().then(() => PolicePublicData.binder()).catch(() => null);</script>
   <script src="leadership-order.js?v=quick-20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=badges-4"></script>
+  <script src="role-ui.js?v=prime-api-1"></script>
 <script src="forum-avatar.js?v=20261106"></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
 <link rel="stylesheet" href="page-titles.css?v=2">
@@ -390,8 +390,8 @@ header.top a.brand.pd-unified-brand small {
 <dialog id="pdLoginDialog" class="pd-login-dialog"><form id="pdLoginForm" method="dialog"><div class="pd-login-heading"><span>POLICE DEPARTMENT</span><button type="button" id="pdLoginClose" aria-label="Закрыть">×</button></div><h2>Вход в профиль</h2><label for="pdLoginName">Логин или игровой ник</label><input id="pdLoginName" autocomplete="username" required maxlength="32" placeholder="Логин"><label for="pdLoginPassword">Пароль</label><input id="pdLoginPassword" type="password" autocomplete="current-password" required placeholder="Пароль"><p id="pdLoginError" role="alert" class="pd-login-error"></p><button type="submit" class="pd-submit-login">Войти</button><div class="pd-login-bottom"><a href="entrance.html#register">Регистрация</a><a href="entrance.html">Открыть кабинет</a></div><p class="pd-login-hint"><span aria-hidden="true">✦</span> Можете использовать свой аккаунт из Police Script, введя его логин и пароль здесь.</p></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Поиск по порталу"><div class="search-modal"><input id="globalSearch" placeholder="Найти раздел или материал..." autocomplete="off" aria-label="Поиск по сайту"><div class="search-results" id="searchResults"></div><button class="close-search" id="closeSearch">Закрыть · Esc</button></div></div>
-<script src="profile-client.js?v=bonus-20261201"></script>
-<script src="portal-docks.js?v=portal-access-2"></script>
+<script src="profile-client.js?v=prime-api-1"></script>
+<script src="portal-docks.js?v=prime-api-1"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -472,7 +472,7 @@ renderRoster('watchers');refreshPublicPeople();
 
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),API='https://police-api-b2y4.onrender.com';
+const $=id=>document.getElementById(id),API='https://police-api-bqyk.onrender.com';
 const escape=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={responsible:'Ответственный за PD',curator_lspd:'Куратор LSPD',curator_sfpd:'Куратор SFPD',curator_lvpd:'Куратор LVPD',minister:'Министр внутренних дел',leader_lspd:'Лидер LSPD',leader_sfpd:'Лидер SFPD',leader_lvpd:'Лидер LVPD',swat_deputy:'Заместитель SWAT',swat_commander:'Командир SWAT',swat_deputy_2:'Заместитель SWAT II',swat_director:'Директор SWAT',fbi_hrt_director:'Директор FBI & HRT'};
 const defaultAvatar='png_police_site/profile.png';

@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const api = 'https://police-api-b2y4.onrender.com/api/portal/profile/';
+  const api = 'https://police-api-bqyk.onrender.com/api/portal/profile/';
   const logged = new Map();
 
   async function send(action, method, data, keepalive = false) {
