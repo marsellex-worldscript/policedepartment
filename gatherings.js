@@ -8,6 +8,8 @@
   const formDialog = $('gatheringFormDialog');
   const rejectForm = $('gatheringRejectForm');
   const rejectDialog = $('gatheringRejectDialog');
+  const createButton = $('gatheringApply');
+  const removeCover = $('gatheringRemoveCover');
   const reviewTab = document.querySelector('[data-gathering-view=review]');
   const fallback = 'employees_assets/blank-avatar.png';
   const dates = new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',dateStyle:'long',timeStyle:'short'});
@@ -23,6 +25,7 @@
   let cover = null;
   let saving = false;
   let rejecting = null;
+  let editing = null;
   const covers = new Map();
   const expanded = new Set();
   const coverObserver = new IntersectionObserver(entries => {
@@ -180,19 +183,41 @@
       card.append(label);
       if (item.reason) card.append(el('p','Причина отказа: '+item.reason,'gathering-reason'));
     }
+    if (item.can_edit || item.can_delete) {
+      const actions=el('div',null,'gathering-review-actions');
+      if (item.can_edit) actions.append(button('Редактировать',()=>openForm(item)));
+      if (item.can_delete) {
+        const remove=button('Удалить',async()=>{
+          if (!confirm('Удалить сбор «'+item.title+'»?')) return;
+          remove.disabled=true;
+          try {
+            await PolicePublicData.writeGathering('delete',{id:item.id,revision:item.revision});
+            if (eventId===item.id) {
+              eventId=null;
+              history.replaceState(null,'','gatherings.html');
+            }
+            await load();
+            status.textContent='Сбор удалён.';
+          } catch(e) { status.textContent=e.message; }
+          finally { remove.disabled=false; }
+        },'danger');
+        actions.append(remove);
+      }
+      card.append(actions);
+    }
     if (view === 'review' && !reviewTab.hidden && item.state === 'pending') {
       const actions=el('div',null,'gathering-review-actions');
       const approve=button('Утвердить',async()=>{
         approve.disabled=true;
         try {
-          await PolicePublicData.writeGathering('approve',{id:item.id});
+          await PolicePublicData.writeGathering('approve',{id:item.id,revision:item.revision});
           await load();
           status.textContent='Сбор опубликован.';
         } catch(e) { status.textContent=e.message; }
         finally { approve.disabled=false; }
       },'primary');
       actions.append(approve,button('Отказать',()=>{
-        rejecting=item.id;
+        rejecting={id:item.id,revision:item.revision};
         rejectForm.reset();
         $('gatheringRejectError').textContent='';
         rejectDialog.showModal();
@@ -213,13 +238,16 @@
     }
     more.hidden = true;
     status.textContent = 'Загружаем сборы…';
-    if (view === 'mine' && !token) {
-      status.textContent = 'Войдите на сайт, чтобы увидеть свои заявки.';
+    if (!token) {
+      createButton.hidden=true;
+      reviewTab.hidden=true;
+      status.textContent = 'Войдите на сайт, чтобы открыть сборы.';
       return;
     }
     try {
       const data = await PolicePublicData.gatherings(view,null,offset);
       if (current !== revision) return;
+      createButton.hidden = !data.can_create;
       reviewTab.hidden = !data.can_review;
       let pinned;
       if (!append && eventId && !data.items.some(item=>item.id===eventId)) {
@@ -259,16 +287,51 @@
     void load();
   });
   more.addEventListener('click',()=>load(true));
-  $('gatheringApply').addEventListener('click',()=>{
+  function moscowTime(value) {
+    return value ? new Date(Date.parse(value)+3*60*60*1000).toISOString().slice(0,16) : '';
+  }
+
+  function openForm(item = null) {
     if (needsSession()) return;
     form.reset();
-    cover=null;
-    coverRevision++;
-    $('gatheringPreview').hidden=true;
+    editing=item;
+    cover=undefined;
+    const revision=++coverRevision;
+    const preview=$('gatheringPreview');
+    preview.hidden=true;
+    removeCover.hidden=!item?.has_cover;
     $('gatheringFormError').textContent='';
+    $('gatheringFormTitle').textContent=item?'Редактирование сбора':'Новый сбор';
+    submit.textContent=item?'Сохранить':'Отправить на рассмотрение';
+    if (item) {
+      inputs.title.value=item.title;
+      inputs.description.value=item.description;
+      inputs.start.value=moscowTime(item.starts_at);
+      inputs.period.checked=Boolean(item.ends_at);
+      inputs.end.value=moscowTime(item.ends_at);
+      if (item.has_cover) {
+        void PolicePublicData.gatherings('cover',item.id).then(data=>{
+          if (revision===coverRevision && data.cover) {
+            preview.src='data:image/webp;base64,'+data.cover;
+            preview.hidden=false;
+          }
+        }).catch(()=>{});
+      }
+    }
     syncPeriod();
     formDialog.showModal();
+  }
+
+  createButton.addEventListener('click',()=>openForm());
+  removeCover.addEventListener('click',()=>{
+    coverRevision++;
+    cover=null;
+    inputs.cover.value='';
+    $('gatheringPreview').hidden=true;
+    removeCover.hidden=true;
+    submit.disabled=false;
   });
+
   const inputs=form.elements;
   const submit=form.querySelector('[type=submit]');
   function syncPeriod() {
@@ -280,12 +343,12 @@
   inputs.start.addEventListener('change',syncPeriod);
 
   inputs.cover.addEventListener('change',async()=>{
-    const selected = ++coverRevision;
     const image = inputs.cover.files[0];
-    cover=null;
+    if (!image) return;
+    const selected = ++coverRevision;
+    cover=undefined;
     $('gatheringPreview').hidden=true;
     $('gatheringFormError').textContent='';
-    if (!image) {submit.disabled=false; return;}
     submit.disabled=true;
     try {
       const encoded = await PoliceNewsCover(image,{maxBytes:300000,maxSide:1600});
@@ -294,6 +357,7 @@
       const preview=$('gatheringPreview');
       preview.src='data:image/webp;base64,'+cover;
       preview.hidden=false;
+      removeCover.hidden=false;
     } catch(e) {
       if(selected===coverRevision){
         inputs.cover.value='';
@@ -308,16 +372,23 @@
     saving = submit.disabled = true;
     $('gatheringFormError').textContent='';
     try {
-      await PolicePublicData.writeGathering('submit',{
+      const item=editing;
+      await PolicePublicData.writeGathering(item?'edit':'submit',{
+        ...(item?{id:item.id,revision:item.revision}:{}),
         title:inputs.title.value,description:inputs.description.value,
         starts_at:inputs.start.value+'+03:00',
-        ends_at:inputs.period.checked ? inputs.end.value+'+03:00' : null,cover
+        ends_at:inputs.period.checked ? inputs.end.value+'+03:00' : null,
+        ...(cover!==undefined?{cover}:{})
       });
+      if (item) covers.delete(item.id);
       formDialog.close();
       eventId=null;
-      select('mine');
+      const needsReview=item?.is_mine && reviewTab.hidden;
+      if (!item || needsReview) select('mine');
       await load();
-      status.textContent='Заявка отправлена на рассмотрение.';
+      status.textContent=item
+        ? (needsReview?'Изменения отправлены на рассмотрение.':'Изменения сохранены.')
+        : 'Заявка отправлена на рассмотрение.';
     } catch(e) { $('gatheringFormError').textContent=e.message; }
     finally { saving = submit.disabled = false; }
   });
@@ -328,7 +399,7 @@
     control.disabled=true;
     $('gatheringRejectError').textContent='';
     try {
-      await PolicePublicData.writeGathering('reject',{id:rejecting,reason:rejectForm.elements.reason.value.trim()});
+      await PolicePublicData.writeGathering('reject',{...rejecting,reason:rejectForm.elements.reason.value.trim()});
       rejectDialog.close();
       await load();
       status.textContent='Отказ сохранён. Автор получит уведомление.';
@@ -345,7 +416,11 @@
   window.addEventListener('pd-session-changed',()=>{
     covers.clear();
     expanded.clear();
-    if(!PoliceSession.get() && view==='review')select('feed');
+    if (!PoliceSession.get()) {
+      select('feed');
+      formDialog.close();
+      rejectDialog.close();
+    }
     void load();
   });
   select(view);

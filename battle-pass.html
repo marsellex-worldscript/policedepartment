@@ -12,11 +12,13 @@
   <link rel="preload" href="battle-pass-assets/season-banner-still.webp" as="image">
   <link rel="preload" href="battle-pass-assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script src="site-session.js?v=rolling-3" defer></script>
-  <script src="public-data.js?v=profile-release-battle-pass-presence-1" defer></script>
-  <script src="role-ui.js?v=portal-versions-1" defer></script>
+  <script src="public-data.js?v=portal-access-2" defer></script>
+  <script src="role-ui.js?v=portal-access-2" defer></script>
   <script src="battle-pass-chrome.js?v=full-banner-1" defer></script>
   <script src="battle-pass-task-card.js?v=1" defer></script>
   <script src="battle-pass.js?v=prizes-versions-1-dashboard-1" defer></script>
+  <link rel="stylesheet" href="section-access.css?v=1">
+  <script src="section-access.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip" href="#pass-content">К содержанию</a>
@@ -26,7 +28,7 @@
         <img src="pd_photo.webp" alt="" width="44" height="44">
         <span><strong>POLICE DEPARTMENT</strong><small>PLATINUM</small></span>
       </a>
-      <nav class="main-nav" aria-label="Боевой пропуск">
+      <nav class="main-nav" data-restricted-nav hidden aria-label="Боевой пропуск">
         <a href="#tasks" data-pass-nav="pass" data-pass-icon="shield" aria-current="true">Пропуск</a>
         <a href="#cases" data-pass-nav="cases" data-pass-icon="crate">Кейсы</a>
         <a href="#ranking" data-pass-nav="ranking" data-pass-icon="trophy">Рейтинг</a>
@@ -37,7 +39,8 @@
       </div>
     </div>
   </header>
-  <main>
+  <p class="pd-access-message" data-access-message role="status" hidden></p>
+<main data-restricted>
     <section class="season-hero" aria-labelledby="pass-title">
       <h1 class="banner-title" id="pass-title">Боевой пропуск Police Department</h1>
       <video id="season-banner" width="1440" height="480" muted loop playsinline

@@ -16,20 +16,9 @@
     handbook: url('pd_handbook_sections', {select:'slug,title,sort_order,is_important',order:'sort_order.asc'}),
     leadership: url('pd_portal_leadership', {select: 'slot,nickname,avatar_url,vk_url,forum_url,gender'}),
     leadershipOrder: url('pd_leadership_order', {select: 'slots,version', id: 'eq.1'}),
-    chiefs: url('rpc/pd_public_chiefs'),
     staffOnline: url('rpc/pd_public_staff_online'),
-    chiefTerms: url('pd_chief_term_snapshot',{select:'entries,updated_at',id:'eq.1'}),
     thefts: url('pd_theft_snapshot', {select: 'payload', id: 'eq.1'}),
-    exams: url('rpc/pd_public_exams'),
-    registry: url('pd_punishments', {select: registryColumns, order: 'status.asc,issued_at.desc,id.desc', limit: 100, offset: 0}),
-    prizes: url('pd_range_prizes', {
-      select: 'id,name,tier,hp,armor,image_url,icon,is_enabled,sort_order',
-      is_enabled: 'eq.true', order: 'sort_order.asc', limit: 100
-    }),
-    rangeSettings: url('pd_range_settings', {
-      select: 'id,round_seconds,speed_multiplier,bonus_a,bonus_b,bonus_interval,max_extra_seconds',
-      id: 'eq.1', limit: 1
-    })
+    registry: url('pd_punishments', {select: registryColumns, order: 'status.asc,issued_at.desc,id.desc', limit: 100, offset: 0})
   });
 
   async function read(address, signal, fetcher = window.fetch.bind(window)) {
@@ -46,16 +35,16 @@
     return rows;
   }
 
-  async function callRpc(name, body) {
+  async function callRpc(name, body, signal) {
     const response = await window.fetch(url('rpc/' + name), {
       method: 'POST', headers: {...headers, 'Content-Type': 'application/json'},
-      credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(15000),
+      credentials: 'omit', cache: 'no-store', signal: signal ?? AbortSignal.timeout(15000),
       body: JSON.stringify(body)
     });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.ok === false) {
       const status = response.ok ? (data?.status ?? 502) : response.status;
-      const message = data?.error || (data?.code==='PT404' || (['pd_minister_order_write','pd_gatherings_read','pd_gatherings_write','pd_complaint_vk','pd_complaint_vk_config'].includes(name) && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
+      const message = data?.error || (data?.code==='PT404' || (['pd_minister_order_write','pd_gatherings_read','pd_gatherings_write','pd_self_rename','pd_portal_section','pd_battle_pass_read','pd_bonus_read','pd_complaint_vk','pd_complaint_vk_config'].includes(name) && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
         status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + status + ')');
       throw Object.assign(new Error(message), {status});
     }
@@ -65,6 +54,10 @@
   function requireSession(token = window.PoliceSession?.get()) {
     if (!token) throw Object.assign(new Error('Войдите в профиль'), {status: 401});
     return token;
+  }
+
+  function section(name, slug = null, signal) {
+    return callRpc('pd_portal_section',{p_token:requireSession(),p_section:name,p_slug:slug},signal);
   }
 
   function avatarItem({avatar_path, ...item}) {
@@ -102,6 +95,7 @@
     gatherings: (view,id=null,offset=0) => callRpc('pd_gatherings_read',{
       p_view:view,p_id:id,p_offset:offset,p_token:window.PoliceSession?.get() || null
     }),
+    renameProfile: nickname => callRpc('pd_self_rename',{p_token:requireSession(),p_nickname:nickname}),
     writeGathering: (action,data) => callRpc('pd_gatherings_write',{
       p_token:requireSession(),p_action:action,p_data:data
     }),
@@ -128,24 +122,11 @@
     battlePassCatalog: () => callRpc('pd_battle_pass_catalog',{p_token:requireSession()}),
     battlePassOnline: token => callRpc('pd_battle_pass_online',{p_token:requireSession(token)}),
     battlePass: (view,season,token=window.PoliceSession?.get()) => callRpc('pd_battle_pass_read',{
-      p_view:view,p_season:season||null,...(token?{p_token:token}:{})
+      p_view:view,p_season:season||null,p_token:requireSession(token)
     }),
-    async questWorkspace(resource) {
-      const body = {p_resource:resource};
-      if (['jobs','rewards'].includes(resource)) return callRpc('pd_quest_workspace',body);
-      if (!['rankings','senior-exchange'].includes(resource))
-        return callRpc('pd_quest_workspace',{...body,p_session_token:requireSession()});
-      const token = window.PoliceSession?.get();
-      if (token) {
-        try {
-          return await callRpc('pd_quest_workspace',{...body,p_session_token:token});
-        } catch (error) {
-          if (error.status !== 401) throw error;
-          // Expired sessions can still read the guest projection.
-        }
-      }
-      return callRpc('pd_quest_workspace',body);
-    },
+    questWorkspace: resource => callRpc('pd_quest_workspace',{
+      p_resource:resource,p_session_token:requireSession()
+    }),
     urls,
     prefetch: (address, fetcher) => read(address, AbortSignal.timeout(8000), fetcher),
     async binder(signal) {
@@ -210,7 +191,7 @@
       return layout;
     },
     async chiefs(signal) {
-      const data = await read(urls.chiefs, signal);
+      const data = await section('chiefs',null,signal);
       if (data?.ok !== true || !Array.isArray(data.items)) throw new Error('Не удалось получить список шефов');
       return data;
     },
@@ -224,7 +205,7 @@
       return result;
     },
     async chiefTerms(signal) {
-      const [snapshot] = await readRows(urls.chiefTerms,signal);
+      const snapshot = await section('chief-terms',null,signal);
       if (!Array.isArray(snapshot?.entries)) throw new Error('Сроки из таблицы пока недоступны');
       return snapshot;
     },
@@ -249,20 +230,15 @@
       if (!page || !Array.isArray(page.items)) throw new Error('История пока недоступна');
       return page;
     },
-    async range(signal) {
-      const [prizes, settings] = await Promise.all([
-        readRows(urls.prizes, signal), readRows(urls.rangeSettings, signal)
-      ]);
-      return {prizes, settings: settings[0] ?? null};
-    },
+    range: signal => section('bonuses',null,signal),
     async exams() {
-      const data = await read(urls.exams);
+      const data = await section('exams');
       if (data?.ok !== true || !Array.isArray(data.exams)) throw new Error('Не удалось получить список экзаменов');
       return data;
     },
     async exam(slug) {
-      const data = await read(url('rpc/pd_public_exams', {p_slug: slug}));
-      if (data?.ok !== true || !data.exam || !Array.isArray(data.questions)) throw new Error('Экзамен недоступен');
+      const data = await section('exams',slug);
+      if (data?.ok !== true || !data.exam) throw new Error('Экзамен недоступен');
       return data;
     },
     punishmentPermissions: token => callRpc('pd_punishment_permissions',{p_token:requireSession(token)}),

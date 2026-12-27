@@ -6,13 +6,14 @@
  function notify(text,bad=false){const el=$('pdRolesStatus');el.textContent=text||'';el.classList.toggle('error',!!bad);}
  async function request(path, method='GET',body){const token=PoliceSession.get();if(!token)throw new Error('Необходимо войти в аккаунт');const headers={Authorization:'Bearer '+token,Accept:'application/json'};if(body!==undefined)headers['Content-Type']='application/json';const r=await fetch(API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw Object.assign(new Error(d.error||`Ошибка ${r.status}`),{status:r.status});return d;}
  const scopedRoles=['leader','senior'];
+ const staffRoles=[...scopedRoles,'officer'];
  const specialUnitRoles=['swat_commander','fbi_hrt_director'];
  const globalRoles=['developer','admin','minister',...specialUnitRoles];
  const hasFullAccess=()=>['admin','developer'].includes(actor?.role);
  function allowedRoles(){
-  if(actor?.role==='developer')return ['developer','admin','minister',...scopedRoles,...specialUnitRoles];
-  if(actor?.role==='admin')return [...scopedRoles,...specialUnitRoles];
-  return actor?.role==='minister'?scopedRoles:[];
+  if(actor?.role==='developer')return ['developer','admin','minister',...staffRoles,...specialUnitRoles];
+  if(actor?.role==='admin')return [...staffRoles,...specialUnitRoles];
+  return actor?.role==='minister'?staffRoles:[];
  }
  const label=role=>role==='leader'?'Лидер':PoliceRoleUI.meta({role}).title;
  const title=assignment=>PoliceRoleUI.meta(assignment).title+
@@ -35,7 +36,7 @@
   return {role,department:scopedRoles.includes(role)?$('pdAssignDept').value:'ALL'};
  }
  const revocable=()=>canEdit()?PoliceRoleUI.assignments(selected).filter(entry=>
-  hasFullAccess()||scopedRoles.includes(entry.role)):[];
+  hasFullAccess()||staffRoles.includes(entry.role)):[];
  function preview(){
   const entry=nextAssignment(), existing=PoliceRoleUI.assignments(selected).find(role=>role.role===entry.role);
   $('pdAssignDept').disabled=!scopedRoles.includes(entry.role)||busy;
