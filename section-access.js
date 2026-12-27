@@ -2,7 +2,7 @@
   'use strict';
 
   const bonusRoles = ['senior','leader','minister','admin','developer'];
-  const passRoles = [...bonusRoles,'officer','swat_commander','fbi_hrt_director'];
+  const passRoles = ['admin','developer'];
   const names = {
     'exams.html':'электронных экзаменов',
     'chiefs.html':'активности шефов',
@@ -29,7 +29,7 @@
     return Boolean(user);
   }
 
-  const denial = page => 'У вас нет прав для перехода в раздел ' + names[page] + '.';
+  const denial = 'У тебя нет прав для перехода на эту страницу';
 
   async function loadAccount(refresh = false) {
     const token = window.PoliceSession.get();
@@ -55,24 +55,32 @@
     const page = location.pathname.split('/').pop();
     const main = document.querySelector('main[data-restricted]');
     const denied = document.querySelector('[data-access-message]');
-    const bonus = document.querySelector('#services a[href="bonuses.html"]');
+    const services = document.getElementById('services');
     const pass = document.querySelectorAll('[data-officer-pass]');
-    const notification = document.getElementById('toast');
-    if (!main && !bonus && !pass.length) return;
+    const notification = document.getElementById('pdHomeAccessNotice');
+    const noticeText = notification?.querySelector('span');
+    const choice = document.getElementById('pdNewsChoice');
+    const choiceLink = services?.querySelector('[aria-controls="pdNewsChoice"]');
+    if (!main && !services && !pass.length) return;
 
     let noticeTimer;
+    let clearNoticeTimer;
     let previouslyDenied = false;
     function toast(message) {
-      if (!notification) return;
-      notification.textContent = message;
-      notification.classList.add('show');
+      if (!noticeText) return;
+      if (choice?.open) choice.close();
+      noticeText.textContent = message;
+      notification.classList.add('is-visible');
       clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => notification.classList.remove('show'),3600);
+      clearTimeout(clearNoticeTimer);
+      noticeTimer = setTimeout(() => {
+        notification.classList.remove('is-visible');
+        clearNoticeTimer = setTimeout(() => { noticeText.textContent = ''; },340);
+      },3000);
     }
 
     function render(error) {
-      if (bonus) bonus.hidden = Boolean(user) && !allowed('bonuses.html');
-      for (const link of pass) link.hidden = !allowed('battle-pass.html');
+      for (const link of pass) link.hidden = Boolean(error) || !allowed('battle-pass.html');
       if (!main) return;
       const access = !error && allowed(page);
       if (access && previouslyDenied && page !== 'gatherings.html') {
@@ -83,8 +91,10 @@
       main.toggleAttribute('data-access-granted',access);
       const nav = document.querySelector('[data-restricted-nav]');
       if (nav) nav.hidden = !access;
-      denied.hidden = access;
-      if (!access) denied.textContent = error?.message || denial(page);
+      if (denied) {
+        denied.hidden = access;
+        if (!access) denied.textContent = error?.message || denial;
+      }
     }
 
     async function refresh() {
@@ -92,21 +102,44 @@
       catch (error) { render(error); }
     }
 
-    if (bonus) document.addEventListener('click',event => {
-      const link = event.target.closest('a[href]');
+    function handleNavigation(event) {
+      const link = event.target.closest?.('a[href]');
       if (!link || link.origin !== location.origin) return;
+      if (link === choiceLink && choice && event.type === 'click' &&
+          !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        if (!choice.open) choice.showModal();
+        return;
+      }
       const to = link.pathname.split('/').pop();
-      if (!Object.hasOwn(names,to) || (allowed(to) && session === PoliceSession.get())) return;
+      if (!Object.hasOwn(names,to)) return;
+      const token = window.PoliceSession.get();
+      if (allowed(to) && session === token) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (session === token && (!token || user)) {
+        toast(denial);
+        return;
+      }
       void (async () => {
         try {
           await loadAccount();
-          if (allowed(to)) location.assign(link.href);
-          else toast(denial(to));
+          if (session !== window.PoliceSession.get() || !allowed(to)) toast(denial);
+          else if (event.type === 'auxclick' || event.ctrlKey || event.metaKey || event.shiftKey) {
+            window.open(link.href,'_blank','noopener');
+          } else location.assign(link.href);
         } catch (error) { toast(error.message); }
       })();
-    },true);
+    }
+    if (services) {
+      document.addEventListener('click',handleNavigation,true);
+      document.addEventListener('auxclick',event => {
+        if (event.button === 1) handleNavigation(event);
+      },true);
+      choice?.addEventListener('click',event => {
+        if (event.target === choice) choice.close();
+      });
+    }
 
     window.addEventListener('pd-session-changed',refresh);
     window.addEventListener('pd-roles-updated',refresh);
