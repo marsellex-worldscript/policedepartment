@@ -1107,7 +1107,7 @@ let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
 const adminTabs=['complaint-vk','users','registrations','leadership','handbook','binder','news','site-versions','range','prizes','cases','reward-queue','quests','battle-pass','personnel','staff-complaints'];
-const developerTabs=new Set(['binder','site-versions','range','cases','battle-pass']);
+const developerTabs=new Set(['binder','site-versions','range','cases','battle-pass','prizes']);
 const ministerTabs=new Set(['users','quests','handbook','leadership','binder','news','registrations']);
 function canOpenTab(tab,role){
  if(!adminTabs.includes(tab))return false;

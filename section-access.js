@@ -3,11 +3,12 @@
 
   const bonusRoles = ['senior','leader','minister','admin','developer'];
   const policeRoles = [...bonusRoles,'officer','swat_commander','fbi_hrt_director'];
-  const restrictedViews = new Set(['exams.html','chiefs.html','bonuses.html','gatherings.html']);
+  const restrictedViews = new Set(['exams.html','chiefs.html','leadership.html','bonuses.html','gatherings.html']);
   const passRoles = ['admin','developer'];
   const names = {
     'exams.html':'электронных экзаменов',
     'chiefs.html':'активности шефов',
+    'leadership.html':'руководства полиции',
     'gatherings.html':'массовых сборов',
     'quests.html':'квестов',
     'frozen-points.html':'замороженных баллов',
@@ -18,6 +19,7 @@
   let user = null;
   let session = null;
   let pending = null;
+  let accountReady = false;
   let accountRevision = 0;
 
   function eligible(roles) {
@@ -26,7 +28,8 @@
 
   function allowed(page) {
     if (!Object.hasOwn(names,page)) return true;
-    if (page === 'chiefs.html' || page === 'gatherings.html') return eligible(policeRoles);
+    if (page === 'leadership.html') return !user || eligible(policeRoles);
+    if (page === 'exams.html' || page === 'chiefs.html' || page === 'gatherings.html') return eligible(policeRoles);
     if (page === 'bonuses.html') return eligible(bonusRoles);
     if (page === 'battle-pass.html') return eligible(passRoles);
     return Boolean(user);
@@ -41,8 +44,12 @@
     const revision = ++accountRevision;
     session = token;
     user = null;
+    accountReady = !token;
     pending = token ? window.PolicePublicData.session(token).then(({user:account}) => {
-      if (revision === accountRevision) user = account;
+      if (revision === accountRevision) {
+        user = account;
+        accountReady = true;
+      }
     }).catch(error => {
       if (revision !== accountRevision) return;
       if (error.status === 401) window.PoliceSession.clear();
@@ -92,7 +99,9 @@
         return;
       }
       previouslyDenied = !access;
+      const wasGranted=main.hasAttribute('data-access-granted');
       main.toggleAttribute('data-access-granted',access);
+      if (access && !wasGranted) main.dispatchEvent(new Event('pd-section-access-granted'));
       const nav = document.querySelector('[data-restricted-nav]');
       if (nav) nav.hidden = !access;
       if (denied) {
@@ -118,17 +127,17 @@
       const to = link.pathname.split('/').pop();
       if (!Object.hasOwn(names,to)) return;
       const token = window.PoliceSession.get();
-      if (allowed(to) && session === token) return;
+      if (accountReady && allowed(to) && session === token) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (session === token && (!token || user)) {
+      if (session === token && accountReady) {
         toast(denial(to));
         return;
       }
       void (async () => {
         try {
           await loadAccount();
-          if (session !== window.PoliceSession.get() || !allowed(to)) toast(denial(to));
+          if (!accountReady || session !== window.PoliceSession.get() || !allowed(to)) toast(denial(to));
           else if (event.type === 'auxclick' || event.ctrlKey || event.metaKey || event.shiftKey) {
             window.open(link.href,'_blank','noopener');
           } else location.assign(link.href);
@@ -136,8 +145,8 @@
       })();
     }
     if (services) {
-      document.addEventListener('click',handleNavigation,true);
-      document.addEventListener('auxclick',event => {
+      window.addEventListener('click',handleNavigation,true);
+      window.addEventListener('auxclick',event => {
         if (event.button === 1) handleNavigation(event);
       },true);
       choice?.addEventListener('click',event => {

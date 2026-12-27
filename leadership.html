@@ -174,12 +174,15 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
   <script src="role-ui.js?v=prime-api-1"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
 <link rel="stylesheet" href="leadership-scenes.css?v=1">
+<link rel="stylesheet" href="section-access.css?v=1">
+<script src="section-access.js?v=role-views-2" defer></script>
   <link rel="stylesheet" href="portal-online.css?v=2">
   <script src="portal-online.js?v=2" defer></script>
 </head>
 <body>
 <header class="top"><div class="shell topin"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><div data-police-user-slot class="pd-header-user-slot"></div></div></header>
-<main class="shell">
+<p class="pd-access-message" data-access-message role="status" hidden></p>
+<main data-restricted class="shell">
 <section class="main-title"><h1 class="pd-page-title pd-page-title--center"><span class="pd-page-title__part">РУКОВОДСТВО</span> <span class="pd-page-title__part pd-page-title__part--pink">ПОЛИЦИИ</span></h1><div class="title-accent" aria-hidden="true"></div></section>
 <div id="loading" role="status" aria-live="polite"></div>
 <div id="leadershipGroups" class="leadership-groups" aria-label="Действующее руководство"></div>
@@ -234,7 +237,9 @@ function draw(items,order=[]){const map=new Map(items.map(item=>[item.slot,item]
    return section;
  }));}
 draw([]);status.textContent='Загрузка...';
+const page=document.querySelector('main[data-restricted]');
 async function load(){
+  if(!page.hasAttribute('data-access-granted'))return;
   status.textContent='Загрузка руководства...';
   status.onclick=null;
   status.style.cursor='';
@@ -254,7 +259,7 @@ async function load(){
     if(load.failures<=2)setTimeout(()=>{if(status.onclick===load)load();},3000*load.failures);
   }
 }
-load();
+page.addEventListener('pd-section-access-granted',load);
 const dialog=document.getElementById('privacyDialog');document.getElementById('privacyBtn').onclick=()=>dialog.showModal();document.getElementById('closePrivacy').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 })();
 </script>
