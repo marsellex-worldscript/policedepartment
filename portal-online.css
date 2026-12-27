@@ -1,0 +1,41 @@
+.pd-online-panel {
+  box-sizing: border-box;
+  width: min(1000px, calc(100% - 28px));
+  margin: 18px auto 10px;
+  padding: 9px 13px;
+  border: 1px solid #80a5c62b;
+  border-radius: 9px;
+  background: #101e2ee6;
+  color: #bfd1e1;
+  font: 400 13px/1.5 system-ui, sans-serif;
+}
+.pd-online-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #e5eef5;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pd-online-panel h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #70d2b2;
+}
+.pd-online-count { color: #a6bfd5; font-weight: 600; }
+.pd-online-users {
+  max-height: 4.5em;
+  margin: 3px 0 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.pd-online-panel .pd-online-users a {
+  color: var(--pd-online-role, #bed8ef);
+  font-weight: 750;
+  text-decoration: none;
+}
+.pd-online-panel .pd-online-users a:is(:hover,:focus-visible) { text-decoration: underline; }
