@@ -1107,6 +1107,15 @@ let lockedLeadership=new Set();
 let usersReady=false,usersLoad=null;
 const chiefDepartment={leader_lspd:'LSPD',leader_sfpd:'SFPD',leader_lvpd:'LVPD'};
 const adminTabs=['complaint-vk','users','registrations','leadership','handbook','binder','news','site-versions','range','prizes','cases','reward-queue','quests','battle-pass','personnel','staff-complaints'];
+const developerTabs=new Set(['binder','site-versions','range','cases','battle-pass']);
+const ministerTabs=new Set(['users','quests','handbook','leadership','binder','news','registrations']);
+function canOpenTab(tab,role){
+ if(!adminTabs.includes(tab))return false;
+ if(role==='leader')return tab==='quests';
+ if(role==='minister')return ministerTabs.has(tab);
+ if(role==='admin')return !developerTabs.has(tab);
+ return role==='developer';
+}
 function linkedTab(){
  const hash=location.hash.slice(1);
  if(hash==='roles'||hash==='users-roles')return 'users';
@@ -1138,9 +1147,7 @@ async function openAdmin(){
    window.PolicePrimeAdmin.render(adminUser,selected);
    if(!canManage)return;
    document.querySelectorAll('[data-pd-tab]').forEach(button=>{
-     const tab=button.dataset.pdTab;
-     button.classList.toggle('hidden',adminUser.role==='leader'?tab!=='quests':
-       adminUser.role==='minister'&&!['users','quests','handbook','leadership','binder','news','registrations'].includes(tab));
+     button.classList.toggle('hidden',!canOpenTab(button.dataset.pdTab,adminUser.role));
    });
    $('pdChiefCollector').hidden=!['admin','developer'].includes(adminUser.role);
    setTab(linkedTab());
@@ -1477,10 +1484,9 @@ $('pdChiefCollectorKey').onclick=async()=>{
 };
 window.addEventListener('pd-roles-updated',()=>{usersReady=false;});
 function setTab(tab){
- if(adminUser&&!['developer','admin','minister','leader'].includes(adminUser.role))return;
- if(adminUser?.role==='leader')tab='quests';
- if(adminUser?.role==='minister'&&!['users','quests','handbook','leadership','binder','news','registrations'].includes(tab))tab='quests';
- if(!adminTabs.includes(tab))return;
+ const role=adminUser?.role;
+ if(!canOpenTab(tab,role))tab=role==='leader'||role==='minister'?'quests':'users';
+ if(!canOpenTab(tab,role))return;
  currentTab=tab;
  document.querySelectorAll('[data-pd-tab]').forEach(b=>{
    const active=b.dataset.pdTab===tab;

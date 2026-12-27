@@ -2,6 +2,8 @@
   'use strict';
 
   const bonusRoles = ['senior','leader','minister','admin','developer'];
+  const policeRoles = [...bonusRoles,'officer','swat_commander','fbi_hrt_director'];
+  const restrictedViews = new Set(['exams.html','chiefs.html','bonuses.html','gatherings.html']);
   const passRoles = ['admin','developer'];
   const names = {
     'exams.html':'электронных экзаменов',
@@ -24,12 +26,14 @@
 
   function allowed(page) {
     if (!Object.hasOwn(names,page)) return true;
+    if (page === 'chiefs.html' || page === 'gatherings.html') return eligible(policeRoles);
     if (page === 'bonuses.html') return eligible(bonusRoles);
     if (page === 'battle-pass.html') return eligible(passRoles);
     return Boolean(user);
   }
 
-  const denial = 'У тебя нет прав для перехода на эту страницу';
+  const denial = page => restrictedViews.has(page) ? 'У вас нет прав для просмотра' :
+    'У тебя нет прав для перехода на эту страницу';
 
   async function loadAccount(refresh = false) {
     const token = window.PoliceSession.get();
@@ -93,7 +97,7 @@
       if (nav) nav.hidden = !access;
       if (denied) {
         denied.hidden = access;
-        if (!access) denied.textContent = error?.message || denial;
+        if (!access) denied.textContent = error?.message || denial(page);
       }
     }
 
@@ -118,13 +122,13 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       if (session === token && (!token || user)) {
-        toast(denial);
+        toast(denial(to));
         return;
       }
       void (async () => {
         try {
           await loadAccount();
-          if (session !== window.PoliceSession.get() || !allowed(to)) toast(denial);
+          if (session !== window.PoliceSession.get() || !allowed(to)) toast(denial(to));
           else if (event.type === 'auxclick' || event.ctrlKey || event.metaKey || event.shiftKey) {
             window.open(link.href,'_blank','noopener');
           } else location.assign(link.href);
