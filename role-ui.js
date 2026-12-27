@@ -1,7 +1,7 @@
 /* Shared role identity UI for Police Department. */
 (()=>{'use strict';
  const IMG='png_police_site/profile.png';
- const CONFIG={developer:['Разработчик','developer.png','#68b9ff'],admin:['Администратор','administrator.png','#ff788c'],minister:['Министр','minister.png','#f9c66b'],leader_lspd:['Лидер LSPD','leader_lspd.png','#70b7ff'],leader_sfpd:['Лидер SFPD','leader_sfpd.png','#67e6c9'],leader_lvpd:['Лидер LVPD','leader_lvpd.png','#cd99ff'],senior:['Старший состав','senior_staff.png','#f4b968'],swat_commander:['Командир SWAT',null,'#d8b2ff'],fbi_hrt_director:['Директор FBI & HRT',null,'#a1deff'],user:['Пользователь','user.png','#adbed4']};
+ const CONFIG={developer:['Разработчик','developer.png','#68b9ff'],admin:['Администратор','administrator.png','#ff788c'],minister:['Министр','minister.png','#f9c66b'],leader_lspd:['Лидер LSPD','leader_lspd.png','#70b7ff'],leader_sfpd:['Лидер SFPD','leader_sfpd.png','#67e6c9'],leader_lvpd:['Лидер LVPD','leader_lvpd.png','#cd99ff'],senior:['Старший состав','senior_staff.png','#f4b968'],swat_commander:['Командир SWAT',null,'#d8b2ff'],fbi_hrt_director:['Директор FBI & HRT',null,'#a1deff'],officer:['Офицер','user.png','#a7d7ff'],user:['Пользователь','user.png','#adbed4']};
  function type(user){if(!user)return 'user';const role=user.role||'user',dep=String(user.role_department||user.department||'').toUpperCase();if(role==='leader')return 'leader_'+(dep==='SFPD'?'sfpd':dep==='LVPD'?'lvpd':'lspd');return Object.hasOwn(CONFIG,role)?role:'user';}
  function meta(user){
    const key=type(user),[title,file,color]=CONFIG[key];
@@ -13,7 +13,7 @@
  }
  function badge(role){
    const {key,title,src,color}=meta(role);
-   return src?`<img class="pd-role-image" alt="${escape(title)}" title="${escape(title)}" src="${escape(src)}">`:
+   return key==='officer'?'<span class="pd-role-chip" style="--pd-chip-color:#a7d7ff">Офицер</span>':src?`<img class="pd-role-image" alt="${escape(title)}" title="${escape(title)}" src="${escape(src)}">`:
      `<span class="pd-role-chip" style="--pd-chip-color:${color}"><img src="leadership_police/insignia/${key}.png" alt="">${escape(title)}</span>`;
  }
  function badges(user){

@@ -1,0 +1,12 @@
+main[data-restricted]:not([data-access-granted]),
+[data-restricted-nav][hidden] {
+  display: none !important;
+}
+
+.pd-access-message {
+  max-width: 46rem;
+  margin: 3rem auto;
+  padding: 0 1rem;
+  color: #dcecff;
+  text-align: center;
+}

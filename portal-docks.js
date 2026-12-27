@@ -210,6 +210,7 @@
   }
 
   window.addEventListener('pageshow',syncSession);
+  window.addEventListener('pd-profile-renamed',restore);
   window.addEventListener('storage',event => {
     if (['pd_site_token','pd_site_token_expires_at'].includes(event.key)) syncSession();
   });

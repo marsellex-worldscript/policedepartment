@@ -11,15 +11,15 @@
   <link rel="stylesheet" href="ambient-dots.css?v=20261127">
   <link rel="stylesheet" href="profile.css?v=versions-1-profile-background-1">
   <script src="site-session.js?v=rolling-3" defer></script>
-  <script src="public-data.js?v=complaint-vk-callback-1" defer></script>
-  <script src="role-ui.js?v=portal-versions-1" defer></script>
+  <script src="public-data.js?v=portal-access-2" defer></script>
+  <script src="role-ui.js?v=portal-access-2" defer></script>
   <script src="profile-client.js?v=bonus-20261201" defer></script>
-  <script src="portal-docks.js?v=gatherings-only-1" defer></script>
+  <script src="portal-docks.js?v=portal-access-2" defer></script>
   <script src="bonus-client.js?v=bp-reward-source" defer></script>
-  <script src="bonus-profile.js?v=20261201" defer></script>
+  <script src="bonus-profile.js?v=portal-access-2" defer></script>
   <script src="bonus-notices.js?v=complaint-history-1" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
-  <script src="profile.js?v=complaint-vk-callback-1" defer></script>
+  <script src="profile.js?v=portal-access-2" defer></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
 </head>
@@ -70,6 +70,11 @@
       </section>
       <section id="personalData" class="personal-panel" hidden>
         <h2>Личные данные</h2>
+        <form id="personalRename">
+          <label>Игровой ник <input name="nickname" autocomplete="off" required minlength="3" maxlength="24" pattern="[A-Za-z]+_[A-Za-z]+" placeholder="Name_Surname"></label>
+          <button class="personal-button" type="submit">Сменить ник</button>
+          <p id="personalRenameStatus" role="status"></p>
+        </form>
         <form id="personalDetails">
           <label>Игровой номер аккаунта <input name="account_number" inputmode="numeric" pattern="[1-9][0-9]{0,15}" maxlength="16" required></label>
           <label>Департамент <select name="department" required><option value="">Выберите департамент</option><option>LSPD</option><option>SFPD</option><option>LVPD</option></select></label>

@@ -116,10 +116,10 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 </style>  <script src="api-fetch-retry.js?v=render-wakeup-20261107"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=rolling-3"></script>
-  <script src="public-data.js?v=profile-release-catalog-20261201"></script>
+  <script src="public-data.js?v=portal-access-2"></script>
   <script src="news-cover.js?v=20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=portal-versions-1"></script>
+  <script src="role-ui.js?v=portal-access-2"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
 <style>
 #landing .exam-title-block h1.pd-page-title.pd-page-title {
@@ -140,9 +140,12 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 .exam-rp-step { margin:8px 0 12px; }
 @media(max-width:720px){.exam-grid{grid-template-columns:1fr}.exam-card{height:180px}}
 </style>
+  <link rel="stylesheet" href="section-access.css?v=1">
+  <script src="section-access.js?v=1" defer></script>
 </head>
 <body><header class="top"><div class="shell topin"><a class="brand pd-unified-brand" href="index.html" aria-label="Police Department — главная"><img src="pd_photo.webp" alt=""><span><strong>POLICE DEPARTMENT</strong></span></a><div class="headright"><div data-police-user-slot class="pd-header-user-slot"></div><button type="button" class="btn ghost hidden" id="manageBtn">⚙ Управление</button></div></div></header>
-<main class="shell page"><section id="landing"><div class="exam-title-block"><h1 class="pd-page-title"><span class="pd-page-title__part">ЭЛЕКТРОННЫЕ</span> <span class="pd-page-title__part pd-page-title__part--pink">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
+<p class="pd-access-message" data-access-message role="status" hidden></p>
+<main data-restricted class="shell page"><section id="landing"><div class="exam-title-block"><h1 class="pd-page-title"><span class="pd-page-title__part">ЭЛЕКТРОННЫЕ</span> <span class="pd-page-title__part pd-page-title__part--pink">ЭКЗАМЕНЫ</span></h1></div><div class="exam-loading"><span class="status" id="loadStatus" role="status">Загрузка...</span></div><div class="exam-grid">
 <button class="exam-card" data-open="private"><img src="exams_assets/private_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/private_avatar.webp" alt=""><strong class="card-title">Электронный зачёт рядового</strong></span><span class="card-bottom"><span id="count-private">Подготовка</span><span class="arrow">→</span></span></span></button>
 <button class="exam-card attestation" data-open="attestation"><img src="exams_assets/attestation_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="png_police_site/exams.png" alt=""><strong class="card-title">Повышение квалификации (аттестация)</strong></span><span class="card-bottom"><span id="count-attestation">Подготовка</span><span class="arrow">→</span></span></span></button>
 <button class="exam-card captain" data-open="captain"><img src="exams_assets/captain_card.webp" alt=""><span class="card-content"><span class="avatar-title"><img class="exam-avatar" src="exams_assets/captain_avatar.webp" alt=""><strong class="card-title">Экзамен капитана</strong></span><span class="card-bottom"><span id="count-captain">Подготовка</span><span class="arrow">→</span></span></span></button></div>
@@ -195,7 +198,7 @@ let user=null,token=readSharedSession(),examList=[],activeExam=null,questions=[]
 const views=['landing','startView','takingView','resultView','manageView'];
 function show(id){views.forEach(k=>$(k).classList.toggle('hidden',k!==id));scrollTo({top:0,behavior:'smooth'});}
 let toastTimeout;function toast(text){$('toast').textContent=text;$('toast').classList.remove('hidden');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').classList.add('hidden'),4800);}
-async function api(path,{method='GET',data,auth=false}={}){
+async function api(path,{method='GET',data,auth=true}={}){
  const headers={'Accept':'application/json'};
  if(data!==undefined)headers['Content-Type']='application/json';
  if(auth){const active=readSharedSession();if(!active||active!==token)throw Error('Сессия закончилась. Войди на главной странице полиции');headers.Authorization='Bearer '+token;}

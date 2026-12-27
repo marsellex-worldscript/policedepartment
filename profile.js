@@ -14,6 +14,8 @@
   const more = get('personalMore');
   const settingsStatus = get('personalSettingsStatus');
   const detailsForm = get('personalDetails');
+  const renameForm = get('personalRename');
+  const renameStatus = get('personalRenameStatus');
   const passwordForm = get('personalPassword');
   const vkStatus = get('complaintVkStatus');
   const vkStart = get('complaintVkStart');
@@ -172,6 +174,7 @@
     get('personalLogin').textContent = '@' + profile.login;
     get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
     get('personalJoined').textContent = 'Дата регистрации · ' + showDate(profile.created_at);
+    renameForm.elements.nickname.value=profile.nickname||'';
     for(const key of ['account_number','department','bank_account','vk_url','discord','forum_url']){
       detailsForm.elements[key].value=profile[key]||'';
     }
@@ -239,6 +242,26 @@
       if (id === generation) more.disabled = false;
     }
   }
+
+  renameForm.addEventListener('submit',async event => {
+    event.preventDefault();
+    const session = PoliceSession.get();
+    const button = event.submitter;
+    button.disabled = true;
+    renameStatus.textContent = '';
+    try {
+      const {nickname} = await PolicePublicData.renameProfile(renameForm.elements.nickname.value);
+      if (session !== PoliceSession.get()) return;
+      get('personalNickname').textContent=nickname.replace('_',' ');
+      renameForm.elements.nickname.value=nickname;
+      renameStatus.textContent='Игровой ник сохранён';
+      window.dispatchEvent(new Event('pd-profile-renamed'));
+    } catch (error) {
+      if (session === PoliceSession.get()) renameStatus.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   detailsForm.addEventListener('submit',async event => {
     event.preventDefault();
