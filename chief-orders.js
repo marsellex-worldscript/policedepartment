@@ -8,6 +8,8 @@
   const form = $('chiefOrderForm');
   const fields = $('chiefOrderFields');
   const actions = $('chiefOrderActions');
+  const authorSlot = $('chiefOrderAuthor');
+  const title = $('chiefOrderTitle');
   const department = $('orderDepartment');
   const create = $('chiefOrderCreate');
   const status = $('chiefOrderStatus');
@@ -17,8 +19,6 @@
   const decisions = ['completed','failed','exempt'];
   const dayMs = 86400000;
   const dateTime = new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'});
-  const issuedDate = new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',timeZone:'Europe/Moscow'});
-  const issuedTime = new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
   const maxImages = 6;
   const blankAvatar = 'employees_assets/blank-avatar.png';
   let data = null, filter = 'current', opened = null, trigger = null, saving = false, revision = 0, clockOffset = 0;
@@ -123,17 +123,67 @@
     avatar.src=safe?profile.avatar_url:blankAvatar;
     avatar.alt='';
     avatar.addEventListener('error',()=>{avatar.src=blankAvatar;},{once:true});
-    const copy=node('div');
     const identity=node('div','chief-order-author-identity');
-    const badges=node('span');
+    const badges=node('div','chief-order-author-badges');
     window.PoliceRoleUI?.renderBadges(badges,profile);
-    identity.append(node('strong','',order.author),badges);
-    const timestamp=new Date(order.created_at);
-    const issued=node('time','','выдал поручение '+issuedDate.format(timestamp)+' в '+issuedTime.format(timestamp)+' МСК');
-    issued.dateTime=order.created_at;
-    copy.append(identity,issued);
-    author.append(avatar,copy);
+    identity.append(node('strong','',profile.nickname || order.author),badges);
+    author.append(avatar,identity);
     return author;
+  }
+
+  function orderIcon(name) {
+    const icon=node('img','chief-order-icon');
+    icon.src='chiefs_assets/order-icons/'+name+'.webp';
+    icon.alt='';
+    icon.width=24;
+    icon.height=24;
+    return icon;
+  }
+
+  function actionIcon(label,name,handler) {
+    const action=button(label,handler);
+    action.classList.add('chief-order-icon-button');
+    action.dataset.action=name;
+    action.setAttribute('aria-label',label);
+    action.title=label;
+    if(name==='decision'){
+      const graphic=node('span','chief-order-decision-icon');
+      graphic.append(orderIcon('edit'),orderIcon('delete'),orderIcon('report'));
+      action.replaceChildren(graphic);
+    }else{
+      action.replaceChildren(orderIcon(name));
+    }
+    return action;
+  }
+
+  function orderDetails(order) {
+    const list=node('dl','chief-order-metadata');
+    const badge=node('span','chief-order-status',states[order.state] || order.state);
+    badge.dataset.state=order.state;
+    const timestamp=new Date(order.created_at);
+    const validDate=order.created_at && Number.isFinite(timestamp.getTime());
+    const issued=validDate ? node('time','',dateTime.format(timestamp)+' МСК') : node('span','','—');
+    if(validDate)issued.dateTime=order.created_at;
+    const rows=[
+      ['department','Департамент',order.department],
+      ['status','Статус',badge],
+      ['period','Период проведения',dayText(order.starts_on)+' – '+dayText(order.ends_on)],
+      ['issued','Дата выдачи',issued]
+    ];
+    for(const [icon,label,value] of rows){
+      const row=node('div','chief-order-meta-row');
+      const term=node('dt','chief-order-meta-label');
+      term.append(orderIcon(icon),label);
+      const description=node('dd');
+      description.append(value);
+      row.append(term,description);
+      list.append(row);
+    }
+    const conditions=node('section','chief-order-conditions');
+    const heading=node('h4','chief-order-conditions-title');
+    heading.append(orderIcon('conditions'),'Условия');
+    conditions.append(heading,node('p','chief-order-description',order.description));
+    fields.append(list,conditions);
   }
 
   function picture(attachment,index) {
@@ -257,7 +307,15 @@
     fields.replaceChildren();
     actions.replaceChildren();
     error.textContent='';
-    $('chiefOrderTitle').textContent=order?.title||'Новое поручение';
+    dialog.dataset.mode=mode;
+    authorSlot.hidden=mode!=='details';
+    authorSlot.replaceChildren();
+    title.replaceChildren();
+    if(mode==='details'){
+      authorSlot.append(orderAuthor(order));
+      title.append(orderIcon('title'));
+    }
+    title.append(order?.title||'Новое поручение');
     if(mode==='create'||mode==='edit'){
       const today=new Date(now()+3*3600000).toISOString().slice(0,10);
       field('Название','title','input',order?.title||'',{required:true,maxLength:160});
@@ -280,8 +338,7 @@
       fields.append(node('p','','Удалить это поручение и его отчёт из списка и архива?'));
       actions.append(button('Удалить'),button('Отмена',()=>showDialog('details',order),true));
     }else{
-      fields.append(node('p','',order.department+' · '+states[order.state]+' · '+dayText(order.starts_on)+' – '+dayText(order.ends_on)),
-        node('p','chief-order-description',order.description));
+      orderDetails(order);
       if(order.attachment_count){
         const view=opened;
         const images=node('div');
@@ -291,7 +348,6 @@
           if(opened===view)images.replaceChildren(gallery(items));
         }).catch(e=>{if(opened===view)images.textContent=e.message;});
       }
-      fields.append(orderAuthor(order));
       if(order.report_at){
         fields.append(node('p','','Отчёт: '+order.reporter+' · '+dateTime.format(new Date(order.report_at))+' МСК'));
         order.proofs.forEach((url,index)=>{
@@ -310,12 +366,14 @@
         if(order.decision_note)fields.append(node('p','chief-order-description',order.decision_note));
       }
       if(order.state==='exempt')fields.append(node('p','','Освобождён по системе квестов.'));
-      if(data.manage)actions.append(button('Изменить поручение',()=>showDialog('edit',order),true),
-        button('Изменить решение',()=>showDialog('decide',order)));
-      if(canReport(order))actions.append(button('Сдать отчёт',()=>showDialog('report',order)));
-      if(data.developer)actions.append(button('Удалить поручение',()=>showDialog('delete',order),true));
+      if(data.manage)actions.append(actionIcon('Изменить поручение','edit',()=>showDialog('edit',order)),
+        actionIcon('Изменить решение','decision',()=>showDialog('decide',order)));
+      if(canReport(order))actions.append(actionIcon('Сдать отчёт','report',()=>showDialog('report',order)));
+      if(data.developer)actions.append(actionIcon('Удалить поручение','delete',()=>showDialog('delete',order)));
     }
     if(!dialog.open)dialog.showModal();
+    else if(mode==='delete')actions.querySelector('button[type=button]')?.focus();
+    else if(mode!=='details')fields.querySelector('input,textarea,select')?.focus();
   }
 
   async function load() {
