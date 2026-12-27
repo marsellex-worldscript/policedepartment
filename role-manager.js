@@ -7,24 +7,26 @@
  const scopedRoles=['leader','senior'];
  const staffRoles=[...scopedRoles,'officer'];
  const specialUnitRoles=['swat_commander','fbi_hrt_director'];
- const globalRoles=['developer','admin','minister',...specialUnitRoles];
+ const protectedRoles=['developer','admin','minister'];
+ const ministerRoles=[...staffRoles,...specialUnitRoles];
  const hasFullAccess=()=>['admin','developer'].includes(actor?.role);
  function allowedRoles(){
   if(actor?.role==='developer')return ['developer','admin','minister',...staffRoles,...specialUnitRoles];
   if(actor?.role==='admin')return [...staffRoles,...specialUnitRoles];
-  return actor?.role==='minister'?staffRoles:[];
+  return actor?.role==='minister'?ministerRoles:[];
  }
  const label=role=>role==='leader'?'Лидер':PoliceRoleUI.meta({role}).title;
  const title=assignment=>PoliceRoleUI.meta(assignment).title+
   (assignment.role==='senior'&&assignment.department?' · '+assignment.department:'');
  const canEdit=()=>!!selected&&!!actor&&selected.login.toLowerCase()!==actor.login.toLowerCase()&&
-  (hasFullAccess()||actor.role==='minister'&&!globalRoles.includes(selected.role));
+  (hasFullAccess()||actor.role==='minister'&&!protectedRoles.includes(selected.role)&&
+   !PoliceRoleUI.assignments(selected).some(entry=>protectedRoles.includes(entry.role)));
  function nextAssignment(){
   const role=$('pdAssignRole').value;
   return {role,department:scopedRoles.includes(role)?$('pdAssignDept').value:null};
  }
  const revocable=()=>canEdit()?PoliceRoleUI.assignments(selected).filter(entry=>
-  hasFullAccess()||staffRoles.includes(entry.role)):[];
+  hasFullAccess()||ministerRoles.includes(entry.role)):[];
  function preview(){
   const entry=nextAssignment(), existing=PoliceRoleUI.assignments(selected).find(role=>role.role===entry.role);
   const scoped=scopedRoles.includes(entry.role);
@@ -47,7 +49,7 @@
   if(removable.length===1)$('pdRevokeRole').value=removable[0].role;
  }
  function selectUser(viewer,person,callback){
-  const same=selected?.login===person?.login&&actor?.login===viewer?.login;
+  const same=selected?.login===person?.login&&actor?.login===viewer?.login&&actor?.role===viewer?.role;
   actor=viewer;
   selected=person;
   onChanged=callback;

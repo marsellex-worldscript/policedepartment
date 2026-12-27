@@ -25,10 +25,16 @@ function rewardOptions(reward){
  return price?choices.map(([quantity,label],index)=>({quantity,label,cost:Number(price[index+1].replace(',','.'))})):[];
 }
 const workspace=PoliceQuestWorkspace({me,auth,announce,h,fmt,niceDate,canApply,rewardOptions});
-const managementViews=['chief-work','leader-exchange','balance-audit'];
+const managementViews=['chief-work','balance-audit'];
 const canManageChiefs=()=>me().permissions==='all';
+const canViewLeaderExchange=()=>canManageChiefs()||['leader','senior'].includes(me().role);
+function canOpenView(view){
+ if(!views.includes(view))return false;
+ if(view==='leader-exchange')return canViewLeaderExchange();
+ return !managementViews.includes(view)||canManageChiefs();
+}
 function setView(view){
- if(!views.includes(view)||(managementViews.includes(view)&&!canManageChiefs()))return;
+ if(!canOpenView(view))return;
  state.view=view;
  document.querySelectorAll('.side-nav button[data-tab]').forEach(button=>{
   const active=button.dataset.tab===view;
@@ -97,7 +103,7 @@ function renderJobs(){
   const limits=[j.daily_limit?'Не более '+fmt(j.daily_limit)+' в день':'',j.weekly_limit?'Не более '+fmt(j.weekly_limit)+' в неделю':''].filter(Boolean);
   const points=j.calc_type==='online'?'Онлайн × 0,20':j.calc_type==='premium'?'4 балла / 50 000$':price(j)+' балл.';
   const eligible=canApply()&&(j.audience!=='leader'||me().role==='leader');
-  return `<article class="quest-row"><div class="quest-card-top"><span class="quest-symbol" aria-hidden="true">${j.audience==='leader'?'★':'✓'}</span><span class="tiny-tag">${j.audience==='leader'?'Только шефам · 10 ранг':'СС и шефам · 8–10 ранги'}</span></div><h3 class="quest-name">${h(j.title)}</h3>${points?`<div class="points-chip">+ ${h(points)}</div>`:''}<details class="quest-details"><summary>Условия и доказательства</summary><p>${h(j.requirements||'Смотрите полные правила во вкладке «Правила».')}</p></details>${limits.length?`<p class="quest-limits">${h(limits.join(' · '))}</p>`:''}<div class="card-action">${['admin','minister','developer'].includes(me().role)?'':reference&&!token()?'<a class="row-cta" href="entrance.html#login">Войти для подачи отчёта ↗</a>':`<button type="button" data-job="${h(j.id)}" class="row-cta" ${eligible?'':'disabled'}>${eligible?'Отправить отчёт':'Недоступно для вашей роли'}</button>`}</div></article>`;
+  return `<article class="quest-row"><div class="quest-card-top"><span class="quest-symbol" aria-hidden="true">${j.audience==='leader'?'★':'✓'}</span><span class="tiny-tag">${j.audience==='leader'?'Только шефам · 10 ранг':'Старшему составу и шефам · 8–10 ранги'}</span></div><h3 class="quest-name">${h(j.title)}</h3>${points?`<div class="points-chip">+ ${h(points)}</div>`:''}<details class="quest-details"><summary>Условия и доказательства</summary><p>${h(j.requirements||'Смотрите полные правила во вкладке «Правила».')}</p></details>${limits.length?`<p class="quest-limits">${h(limits.join(' · '))}</p>`:''}<div class="card-action">${['admin','minister','developer'].includes(me().role)?'':reference&&!token()?'<a class="row-cta" href="entrance.html#login">Войти для подачи отчёта ↗</a>':`<button type="button" data-job="${h(j.id)}" class="row-cta" ${eligible?'':'disabled'}>${eligible?'Отправить отчёт':'Недоступно для вашей роли'}</button>`}</div></article>`;
  }).join(''):'<div class="empty-state">Задания не найдены. Попробуйте другой запрос или категорию.</div>';
  $('jobsCount').textContent='Найдено: '+rows.length+' · Постоянные задания, доступные для повторного выполнения по правилам';
 }
@@ -155,7 +161,7 @@ async function init(){
  bind();renderRules();renderJobs();
  const urlTab=new URLSearchParams(location.search).get('tab');
  const requested=({history:'senior-exchange',roster:'seniors'})[urlTab]||urlTab;
- setView(views.includes(requested)&&!managementViews.includes(requested)?requested:'shop');
+ setView(canOpenView(requested)?requested:'shop');
  if(!token()){
   $('refreshRequests').disabled=true;
   $('requestList').innerHTML='<p class="empty-state"><a href="entrance.html#login">Войдите</a>, чтобы увидеть свои заявки.</p>';
@@ -167,7 +173,8 @@ async function init(){
   $('myDept').textContent=me().department||'Все PD';
   document.querySelectorAll('[data-chief-management]').forEach(button=>button.hidden=!canManageChiefs());
   renderJobs();
-  if(canManageChiefs()&&managementViews.includes(requested))setView(requested);
+  document.querySelector('[data-tab="leader-exchange"]').hidden=!canViewLeaderExchange();
+  if(requested!==state.view&&canOpenView(requested))setView(requested);
   else workspace.refreshView(state.view);
   await loadRequests();
  }catch(e){announce(e.message,true)}
