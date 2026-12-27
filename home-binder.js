@@ -22,7 +22,7 @@
     thefts: ["#ff637e", "png_police_site/03_car_thefts.webp", "png_police_site/car_thefts.png"],
     handbook: ["#b494ff", "png_police_site/04_guide.webp", "png_police_site/guide.png"],
     news: ["#56e2bc", "png_police_site/05_news.webp", "png_police_site/news.png"],
-    leadership: ["#f1bd67", "png_police_site/06_staff.webp", "png_police_site/staff.png"],
+    leadership: ["#f1bd67", "png_police_site/06_staff.webp?v=command-cover-2", "png_police_site/staff.png"],
     chiefs: ["#ff9a64", "png_police_site/07_chief_activity.webp", "png_police_site/chief_activity.png"],
     employees: ["#ad8cff", "png_police_site/08_top_employees.webp", "png_police_site/top_employees.png"],
     quests: ["#55ccff", "png_police_site/09_quests.webp", "png_police_site/quests.png"],
