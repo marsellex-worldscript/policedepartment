@@ -19,7 +19,9 @@
   <script src="bonus-profile.js?v=vk-short-1" defer></script>
   <script src="bonus-notices.js?v=dossier-2" defer></script>
   <script src="news-cover.js?v=20261130" defer></script>
-  <script src="profile.js?v=presence-1" defer></script>
+  <link rel="stylesheet" href="profile-chips.css?v=1">
+  <script src="profile-chips.js?v=1" defer></script>
+  <script src="profile.js?v=chips-1" defer></script>
 <link rel="stylesheet" href="bonus-rewards.css?v=complaint-history-1">
 <link rel="stylesheet" href="portal-login-hint.css?v=1">
   <link rel="stylesheet" href="portal-online.css?v=2">
@@ -52,11 +54,7 @@
         <div class="personal-name"><h1 id="personalNickname"></h1><a href="#settings-data" id="editNickname" aria-label="Изменить ник" title="Изменить ник"><span class="personal-icon" aria-hidden="true">&#xf303;</span></a></div>
         <p id="personalLogin"></p>
         <div class="personal-badges" data-police-role-badges></div>
-        <div class="personal-meta">
-          <span id="personalDeptChip" title="Департамент" hidden><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> <span id="personalDepartment"></span></span>
-          <span id="personalAccountChip" title="Игровой номер аккаунта" hidden><span class="personal-icon" aria-hidden="true">&#xf2c2;</span> <span id="personalAccount"></span></span>
-          <span title="Дата регистрации"><span class="personal-icon" aria-hidden="true">&#xf133;</span> <span id="personalJoined"></span></span>
-        </div>
+        <div class="personal-meta pd-profile-chips" id="pdProfileChips" aria-label="Данные профиля" hidden></div>
         <div id="pdProfileSection" class="pd-profile-section" hidden><span>Просматривает раздел:</span><strong data-presence-section></strong></div>
         <p class="personal-status" id="personalAvatarStatus" role="status"></p>
       </div>
@@ -104,6 +102,7 @@
           <label>Департамент <select name="department" required><option value="">Выберите департамент</option><option>LSPD</option><option>SFPD</option><option>LVPD</option></select></label>
           <label>Игровой банковский счёт <input name="bank_account" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20"></label>
           <label>VK <input name="vk_url" type="url" pattern="https://vk[.]ru/[A-Za-z0-9_][A-Za-z0-9_.]{0,63}/?" maxlength="79" placeholder="https://vk.ru/marsellex"></label>
+          <label>Telegram <input name="telegram" maxlength="72" placeholder="@имя или https://t.me/имя" autocomplete="off"></label>
           <label>Discord <input name="discord" maxlength="100"></label>
           <label>Форум <input name="forum_url" type="url" maxlength="1500"></label>
           <button class="personal-button" type="submit">Сохранить данные</button>

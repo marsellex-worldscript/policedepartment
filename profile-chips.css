@@ -1,0 +1,33 @@
+.personal-meta.pd-profile-chips { gap:7px; margin-top:11px; }
+.personal-meta .pd-profile-chip {
+  display:inline-grid;
+  grid-template-columns:22px minmax(0,1fr);
+  gap:8px;
+  align-items:center;
+  max-width:100%;
+  min-width:0;
+  padding:6px 10px;
+  border:1px solid #739dc13d;
+  border-radius:9px;
+  background:#0b1b2cbe;
+  color:#fff;
+  text-decoration:none;
+}
+.pd-profile-chip img { display:block; object-fit:contain; }
+.pd-profile-chip > span { display:grid; gap:2px; min-width:0; }
+.pd-profile-chip small {
+  color:#a7b9cb;
+  font-size:10px;
+  font-weight:650;
+  line-height:1.2;
+}
+.pd-profile-chip strong {
+  color:#fff;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:13px;
+  line-height:1.2;
+  font-weight:650;
+}
+.personal-meta a.pd-profile-chip:is(:hover,:focus-visible) { border-color:#91c7ef; background:#173651; }

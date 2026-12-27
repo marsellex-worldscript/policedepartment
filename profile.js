@@ -264,21 +264,20 @@
     image.src = url || 'png_police_site/profile.png';
   }
 
-  function renderAccountMetadata({department,account_number}) {
-    get('personalDepartment').textContent = department || '';
-    get('personalAccount').textContent = account_number ? '#' + account_number : '';
-    get('personalDeptChip').hidden = !department;
-    get('personalAccountChip').hidden = !account_number;
+  let profileMetadata = {};
+  function renderAccountMetadata(values) {
+    profileMetadata = {...profileMetadata,...values};
+    PoliceProfileChips.render(get('pdProfileChips'),profileMetadata,true);
   }
   function renderProfile({profile,metrics:values}) {
     setAvatar(get('personalAvatar'),profile.avatar_url);
     get('personalLogin').textContent = '@' + profile.login;
     get('pdProfilePresence').dataset.presenceLogin=profile.login || '';
     get('personalNickname').textContent = (profile.nickname || profile.login).replace(/_+/g,' ').trim();
-    get('personalJoined').textContent = showDate(profile.created_at);
+    profileMetadata = {};
     renderAccountMetadata(profile);
     renameForm.elements.nickname.value=profile.nickname||'';
-    for(const key of ['account_number','department','bank_account','vk_url','discord','forum_url']){
+    for(const key of ['account_number','department','bank_account','vk_url','telegram','discord','forum_url']){
       detailsForm.elements[key].value=profile[key]||'';
     }
 

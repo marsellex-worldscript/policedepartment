@@ -10,7 +10,9 @@
   <script src="public-data.js?v=profile-presence-1" defer></script>
   <script src="site-session.js?v=rolling-3" defer></script>
   <script src="role-ui.js?v=badges-4" defer></script>
-  <script src="player.js?v=presence-1" defer></script>
+  <link rel="stylesheet" href="profile-chips.css?v=1">
+  <script src="profile-chips.js?v=1" defer></script>
+  <script src="player.js?v=chips-1" defer></script>
   <link rel="stylesheet" href="portal-online.css?v=2">
   <script src="portal-online.js?v=2" defer></script>
 </head>
@@ -32,10 +34,7 @@
           <div class="personal-name"><h1 id="personalNickname"></h1></div>
           <p id="personalLogin"></p>
           <div class="personal-badges" id="playerBadges"></div>
-          <div class="personal-meta">
-            <span id="personalDeptChip" title="Департамент" hidden><span class="personal-icon" aria-hidden="true">&#xf3ed;</span> <span id="personalDepartment"></span></span>
-            <span title="Дата регистрации"><span class="personal-icon" aria-hidden="true">&#xf133;</span> <span id="personalJoined"></span></span>
-          </div>
+          <div class="personal-meta pd-profile-chips" id="pdProfileChips" aria-label="Данные профиля" hidden></div>
           <div id="pdProfileSection" class="pd-profile-section" hidden><span>Просматривает раздел:</span><strong data-presence-section></strong></div>
         </div>
       </section>
@@ -49,7 +48,6 @@
           <ul id="playerPunishments"></ul>
         </section>
       </div>
-      <nav id="playerContacts" aria-label="Контакты" hidden></nav>
     </div>
   </main>
 </body>

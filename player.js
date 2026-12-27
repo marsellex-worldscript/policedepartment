@@ -2,7 +2,6 @@
   'use strict';
   const get = id => document.getElementById(id);
   const number = new Intl.NumberFormat('ru-RU');
-  const date = new Intl.DateTimeFormat('ru-RU',{dateStyle:'long',timeZone:'Europe/Moscow'});
   const details = get('playerDetails');
   const status = get('playerStatus');
 
@@ -11,22 +10,6 @@
     if (text != null) node.textContent = text;
     if (className) node.className = className;
     return node;
-  }
-
-  function addContact(label,url) {
-    try {
-      const address = new URL(url);
-      if (address.protocol !== 'https:' || address.username || address.password) return;
-      const anchor = element('a',label);
-      anchor.href = address.href;
-      anchor.rel = 'noopener noreferrer';
-      anchor.target = '_blank';
-      const contacts = get('playerContacts');
-      contacts.append(anchor);
-      contacts.hidden = false;
-    } catch {
-      // Invalid or missing contact.
-    }
   }
 
   function renderActivity(profile,metrics) {
@@ -56,10 +39,7 @@
       get('personalNickname').textContent = nickname;
       get('personalLogin').textContent = profile.login ? '@' + profile.login : '';
       get('pdProfilePresence').dataset.presenceLogin=profile.login || '';
-      get('personalDepartment').textContent = profile.department || '';
-      get('personalDeptChip').hidden = !profile.department;
-      const joined = Date.parse(profile.created_at);
-      get('personalJoined').textContent = Number.isFinite(joined) ? date.format(joined) : '—';
+      PoliceProfileChips.render(get('pdProfileChips'),profile);
       PoliceRoleUI.renderBadges(get('playerBadges'),profile);
       const avatar = get('playerAvatar');
       if (profile.avatar_url) {
@@ -71,8 +51,6 @@
       const entries = punishments.map(item => [item.department,item.punishment_type,item.article].filter(Boolean).join(' · '));
       get('playerPunishments').replaceChildren(...(entries.length ? entries : ['Активных наказаний нет'])
         .map(text => element('li',text)));
-      addContact('VK',profile.vk_url);
-      addContact('Форум',profile.forum_url);
       details.hidden = false;
       status.hidden = true;
     } catch (error) {
