@@ -26,6 +26,7 @@
   let saving = false;
   let rejecting = null;
   let editing = null;
+  let canPublish = false;
   const covers = new Map();
   const expanded = new Set();
   const coverObserver = new IntersectionObserver(entries => {
@@ -216,7 +217,8 @@
         } catch(e) { status.textContent=e.message; }
         finally { approve.disabled=false; }
       },'primary');
-      actions.append(approve,button('Отказать',()=>{
+      actions.append(approve);
+      if (item.can_reject !== false) actions.append(button('Отказать',()=>{
         rejecting={id:item.id,revision:item.revision};
         rejectForm.reset();
         $('gatheringRejectError').textContent='';
@@ -241,6 +243,7 @@
     if (!token) {
       createButton.hidden=true;
       reviewTab.hidden=true;
+      canPublish=false;
       status.textContent = 'Войдите на сайт, чтобы открыть сборы.';
       return;
     }
@@ -248,6 +251,7 @@
       const data = await PolicePublicData.gatherings(view,null,offset);
       if (current !== revision) return;
       createButton.hidden = !data.can_create;
+      canPublish = data.can_publish === true;
       reviewTab.hidden = !data.can_review;
       let pinned;
       if (!append && eventId && !data.items.some(item=>item.id===eventId)) {
@@ -302,7 +306,7 @@
     removeCover.hidden=!item?.has_cover;
     $('gatheringFormError').textContent='';
     $('gatheringFormTitle').textContent=item?'Редактирование сбора':'Новый сбор';
-    submit.textContent=item?'Сохранить':'Отправить на рассмотрение';
+    submit.textContent=item?'Сохранить':canPublish?'Опубликовать сбор':'Отправить на рассмотрение';
     if (item) {
       inputs.title.value=item.title;
       inputs.description.value=item.description;
@@ -373,7 +377,7 @@
     $('gatheringFormError').textContent='';
     try {
       const item=editing;
-      await PolicePublicData.writeGathering(item?'edit':'submit',{
+      const result=await PolicePublicData.writeGathering(item?'edit':'submit',{
         ...(item?{id:item.id,revision:item.revision}:{}),
         title:inputs.title.value,description:inputs.description.value,
         starts_at:inputs.start.value+'+03:00',
@@ -382,13 +386,15 @@
       });
       if (item) covers.delete(item.id);
       formDialog.close();
-      eventId=null;
-      const needsReview=item?.is_mine && reviewTab.hidden;
-      if (!item || needsReview) select('mine');
+      const published = result.state === 'approved';
+      const needsReview = result.state === 'pending' && item?.is_mine && reviewTab.hidden;
+      eventId = !item && published ? result.id : null;
+      if (!item) select(published?'feed':'mine');
+      else if (needsReview) select('mine');
       await load();
-      status.textContent=item
+      status.textContent = item
         ? (needsReview?'Изменения отправлены на рассмотрение.':'Изменения сохранены.')
-        : 'Заявка отправлена на рассмотрение.';
+        : (published?'Сбор опубликован.':'Заявка отправлена на рассмотрение.');
     } catch(e) { $('gatheringFormError').textContent=e.message; }
     finally { saving = submit.disabled = false; }
   });
