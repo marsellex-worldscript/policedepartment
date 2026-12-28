@@ -3,7 +3,7 @@
 
   const bonusRoles = ['senior','leader','minister','admin','developer'];
   const policeRoles = [...bonusRoles,'officer','swat_commander','fbi_hrt_director'];
-  const restrictedViews = new Set(['exams.html','chiefs.html','leadership.html','bonuses.html','gatherings.html']);
+  const restrictedViews = new Set(['exams.html','chiefs.html','leadership.html','bonuses.html','gatherings.html','quests.html']);
   const passRoles = ['admin','developer'];
   const names = {
     'exams.html':'электронных экзаменов',
@@ -28,7 +28,7 @@
 
   function allowed(page) {
     if (!Object.hasOwn(names,page)) return true;
-    if (page === 'leadership.html') return !user || eligible(policeRoles);
+    if (page === 'leadership.html') return true;
     if (page === 'exams.html' || page === 'chiefs.html' || page === 'gatherings.html') return eligible(policeRoles);
     if (page === 'bonuses.html') return eligible(bonusRoles);
     if (page === 'battle-pass.html') return eligible(passRoles);
@@ -106,7 +106,10 @@
       if (nav) nav.hidden = !access;
       if (denied) {
         denied.hidden = access;
-        if (!access) denied.textContent = error?.message || denial(page);
+        if (!access) {
+          const orders = page === 'chiefs.html' && location.hash === '#orders';
+          denied.textContent = error?.message || (orders ? 'Поручения доступны лидерам и руководству.' : denial(page));
+        }
       }
     }
 

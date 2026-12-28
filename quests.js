@@ -58,8 +58,8 @@ async function loadBalanceAudit(offset=0){
   host.innerHTML=items.length?`<div class="table-wrap quest-table-wrap" tabindex="0"><table class="history-table"><thead><tr><th>Дата</th><th>Кто изменил</th><th>У кого</th><th>Тип</th><th>Было</th><th>Изменение</th><th>Стало</th><th>Причина</th></tr></thead><tbody>${items.map(row=>`<tr>
    <td>${h(niceDate(row.created_at))}</td><td>${h(row.actor_nickname)}<br><small>@${h(row.performed_by)}</small></td>
    <td>${h(row.member_nickname)} · ${h(row.department)}</td><td>${row.track==='leader'?'Шеф':'Старший состав'}</td>
-   <td>${row.balance_before==null?'—':fmt(row.balance_before)}</td><td>${Number(row.amount)>0?'+':''}${fmt(row.amount)}</td>
-   <td>${row.balance_after==null?'—':fmt(row.balance_after)}</td><td>${h([row.description,row.review_note].filter(Boolean).join(' · ')||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p>Записей пока нет.</p>';
+   <td>${row.balance_before==null?'—':fmt(row.balance_before)}</td><td>${row.amount==null?'—':(Number(row.amount)>0?'+':'')+fmt(row.amount)}</td>
+   <td>${row.balance_after==null?'—':fmt(row.balance_after)}</td><td>${h([row.action==='removed_exchange'?('Удалён обмен'+(row.removed_amount==null?'':' ('+fmt(row.removed_amount)+' балл.)')):'',row.description,row.review_note].filter(Boolean).join(' · ')||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p>Записей пока нет.</p>';
   const pager=document.createElement('div');
   pager.className='pager';
   function button(label,page){

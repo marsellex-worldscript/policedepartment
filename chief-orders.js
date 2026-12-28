@@ -42,7 +42,7 @@
   const dayText = day => day.split('-').reverse().join('.');
   const now = () => Date.now()+clockOffset;
   const archived = order => decisions.includes(order.state) || end(order)<=now();
-  const canReport = order => data && (data.developer || (!data.manage &&
+  const canReport = order => data && (data.developer || (data.leader &&
     order.department===data.department && now()>=start(order.starts_on) &&
     now()<end(order) && ['assigned','failed'].includes(order.state)));
 
@@ -381,7 +381,7 @@
     if(!PoliceSession.get()){
       data=null;
       draw();
-      status.textContent='Войдите в аккаунт лидера или руководителя, чтобы открыть поручения.';
+      status.textContent='Поручения доступны лидерам и руководству.';
       return;
     }
     if(!data)status.textContent='Загружаем поручения…';
