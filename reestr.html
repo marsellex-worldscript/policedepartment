@@ -917,11 +917,31 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 header.top .headright > #username, header.top .headright > #loginBtn,
 header.top .headright > #registerBtn, header.top .headright > #logoutBtn {display:none!important}
 header.top .headright > #manageBtn {display:none!important}
+.section-top .audit-open { position: absolute; left: 0; }
+#punishmentAuditDialog { width: min(740px,calc(100% - 28px)); }
+.audit-list { display: grid; gap: 10px; }
+.audit-entry { padding: 12px 14px; border: 1px solid #8cc5ea30; border-radius: 12px; background: #091b2a80; }
+.audit-entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; }
+.audit-entry-head time, .audit-actor, .audit-value-before { color: var(--muted); }
+.audit-actor { margin: 5px 0 8px; font-size: 13px; }
+.audit-entry summary { color: #a6ddff; cursor: pointer; }
+.audit-entry dl { display: grid; gap: 6px 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); font-size: 13px; }
+.audit-entry dt, .audit-entry dd { margin: 0; overflow-wrap: anywhere; }
+.audit-entry dd { white-space: pre-wrap; }
+#auditMore { margin-top: 14px; }
+@media (max-width:860px) {
+  .section-top .audit-open { position: static; }
+}
+@media (max-width:480px) {
+  #punishmentAuditDialog .dialog-content { padding: 18px; }
+  .audit-entry dl { grid-template-columns: minmax(0,1fr); row-gap: 3px; }
+  .audit-entry dd { margin-bottom: 7px; }
+}
 </style>
   <script src="api-fetch-retry.js?v=prime-api-1"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=prime-api-1"></script>
-  <script src="public-data.js?v=prime-api-1"></script>
+  <script src="public-data.js?v=registry-audit-1"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=prime-api-1"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
@@ -959,6 +979,7 @@ header.top .headright > #manageBtn {display:none!important}
   <section class="wrap main-section" id="registry">
     <div class="section-top">
       <h2>УЧЁТ ВЗЫСКАНИЯ</h2>
+      <button class="btn plain audit-open" id="auditBtn" type="button" hidden>История изменений</button>
       <div class="add-wrap">
         <button class="btn" id="addBtn" type="button" hidden>
           ＋ Добавить наказание
@@ -1061,6 +1082,21 @@ header.top .headright > #manageBtn {display:none!important}
     </nav>
   </div>
 </footer>
+
+<dialog id="punishmentAuditDialog" aria-labelledby="punishmentAuditTitle">
+  <div class="dialog-content">
+    <div class="dialoghead">
+      <div>
+        <h3 id="punishmentAuditTitle">История изменений</h3>
+        <p>Действия с наказаниями в реестре</p>
+      </div>
+      <button class="x" data-close="punishmentAuditDialog" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <p id="auditStatus" class="hint" role="status" hidden></p>
+    <div id="auditEntries" class="audit-list"></div>
+    <button id="auditMore" class="btn plain" type="button" hidden>Показать ещё</button>
+  </div>
+</dialog>
 
 <dialog id="recordDialog">
   <div class="dialog-content">
@@ -1280,6 +1316,8 @@ const anyAdd = () => departments.some(canAdd);
 const canDelete = record => ['minister','admin','developer'].includes(state.user?.role) ||
   (state.user?.role==='leader' && state.user.role_department===record.department);
 const canManage = record => !!state.user && record.status==='active' && state.manageable.has(record.id);
+const canReadAudit = () => Boolean(state.token && state.token===PoliceSession.get() &&
+  ['admin','developer'].includes(state.user?.role));
 
 const humanError = error =>
   error?.status===409 ? 'Запись закрыта или изменилась. Обнови список.' :
@@ -1457,6 +1495,8 @@ function updateAuth(){
   $('manageBtn').classList.toggle('hidden',!u||!['developer','admin','minister'].includes(u.role));
   $('username').textContent = u?(u.nickname||u.login):'';
   $('addBtn').hidden = !anyAdd();
+  $('auditBtn').hidden = !canReadAudit();
+  if($('auditBtn').hidden && $('punishmentAuditDialog').open) $('punishmentAuditDialog').close();
   draw();
 }
 
@@ -1466,9 +1506,10 @@ async function loadPermissions(){
   const revision = ++loadPermissions.revision;
   try {
     const response = await PolicePublicData.punishmentPermissions(token);
-    if(revision===loadPermissions.revision && token===state.token)
+    if(revision===loadPermissions.revision && token===state.token){
       state.manageable = new Set(response.items);
       state.reports = new Map(Object.entries(response.reports||{}));
+    }
   } catch(error) {
     if(revision!==loadPermissions.revision || token!==state.token) return;
     state.manageable.clear();state.reports.clear();
@@ -1531,6 +1572,120 @@ document.querySelectorAll('[data-close]').forEach(b=>
 document.querySelectorAll('dialog').forEach(d=>
   d.addEventListener('click',e=>{if(e.target===d&&(d.id!=='recordDialog'||state.editing))d.close();})
 );
+
+const auditActions = {
+  created:'Добавил наказание', updated:'Изменил наказание', paid:'Погасил наказание',
+  cancelled:'Отменил наказание', restored:'Восстановил наказание', deleted:'Удалил наказание'
+};
+const auditFields = {
+  department:'Департамент', nickname:'Никнейм', account_number:'Номер аккаунта',
+  punishment_type:'Наказание', article:'Статья УПД', reason:'Причина',
+  evidence_url:'Доказательства', issued_by:'Кто выдал', status:'Статус',
+  issued_at:'Дата выдачи', paid_at:'Дата погашения', paid_by:'Кто погасил',
+  redemption_type:'Тип отработки', redemption_proof_url:'Ссылка на отработку',
+  redemption_proof_label:'Название доказательства отработки', report_url:'Отчёт'
+};
+const auditTime = new Intl.DateTimeFormat('ru-RU',{
+  dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'
+});
+const auditDialog = $('punishmentAuditDialog');
+let auditRequest = null;
+let auditBefore = null;
+
+function auditValue(field,value){
+  if(value==null||value==='') return '—';
+  if(field==='status') return statuses[value]||value;
+  if(field==='redemption_type') return workNames[value]||value;
+  if(field==='issued_at'||field==='paid_at') return auditTime.format(new Date(value))+' МСК';
+  return value;
+}
+
+function renderAuditEntry(entry){
+  const author = entry.actor_nickname||entry.actor_login||'Автор неизвестен';
+  const login = entry.actor_nickname && entry.actor_login && entry.actor_nickname!==entry.actor_login
+    ? ' (@'+entry.actor_login+')' : '';
+  const fields = Object.entries(entry.changes).map(([field,values])=>{
+    const before = esc(auditValue(field,values.before));
+    const after = esc(auditValue(field,values.after));
+    const change = entry.action==='created' ? after : entry.action==='deleted' ? before :
+      '<span class="audit-value-before">'+before+'</span> → '+after;
+    return `<dt>${esc(auditFields[field]||field)}</dt><dd>${change}</dd>`;
+  }).join('');
+  return `<article class="audit-entry">
+    <div class="audit-entry-head">
+      <strong>${esc(auditActions[entry.action])} · ${esc(entry.nickname)} · ${esc(entry.department)}</strong>
+      <time datetime="${esc(entry.created_at)}">${auditTime.format(new Date(entry.created_at))} МСК</time>
+    </div>
+    <p class="audit-actor">${esc(author+login)}</p>
+    <details><summary>${entry.action==='deleted'?'Удалённая запись':entry.action==='created'?'Данные записи':'Что изменилось'}</summary>
+      <dl>${fields}</dl>
+    </details>
+  </article>`;
+}
+
+function setAuditStatus(message){
+  $('auditStatus').textContent = message;
+  $('auditStatus').hidden = !message;
+}
+
+async function loadAudit(){
+  if(auditRequest||!canReadAudit()) return;
+  const request = new AbortController();
+  const before = auditBefore;
+  auditRequest = request;
+  $('auditMore').hidden = true;
+  setAuditStatus('Загрузка…');
+  try {
+    const data = await PolicePublicData.punishmentAudit(state.token,before,request.signal);
+    if(!auditDialog.open||auditRequest!==request||!canReadAudit()) return;
+    $('auditEntries').insertAdjacentHTML('beforeend',data.items.map(renderAuditEntry).join(''));
+    setAuditStatus(!before&&!data.items.length?'Изменений пока нет.':'');
+    auditBefore = data.next_before;
+    $('auditMore').textContent = 'Показать ещё';
+    $('auditMore').hidden = !auditBefore;
+  } catch(error){
+    if(!auditDialog.open||auditRequest!==request||!canReadAudit()) return;
+    if(error.status===401||error.status===403){
+      $('auditEntries').replaceChildren();
+      setAuditStatus(error.message);
+    } else {
+      setAuditStatus('Не удалось загрузить историю.');
+      $('auditMore').textContent = 'Повторить';
+      $('auditMore').hidden = false;
+    }
+  } finally {
+    if(auditRequest===request) auditRequest = null;
+  }
+}
+
+$('auditBtn').onclick = ()=>{
+  if(!canReadAudit()) return;
+  resetAudit();
+  modalOpen('punishmentAuditDialog');
+  loadAudit();
+};
+$('auditMore').onclick = loadAudit;
+function resetAudit(){
+  auditRequest?.abort();
+  auditRequest = null;
+  auditBefore = null;
+  $('auditEntries').replaceChildren();
+}
+auditDialog.addEventListener('close',()=>{
+  if(!auditDialog.open) resetAudit();
+});
+function syncRegistrySession(){
+  const token = PoliceSession.get();
+  if(token===state.token) return;
+  state.token = token;
+  state.user = null;
+  state.manageable.clear();
+  state.reports.clear();
+  updateAuth();
+  restoreUser();
+}
+window.addEventListener('pd-session-changed',syncRegistrySession);
+window.addEventListener('storage',syncRegistrySession);
 
 $('logoutBtn').onclick = async()=>{
   try {
@@ -1836,15 +1991,18 @@ document.addEventListener('keydown',e=>{
 });
 
 async function restoreUser(){
-  if(!state.token){
+  const token = state.token;
+  if(!token){
     updateAuth();
     return;
   }
 
   try {
-    const data = await PolicePublicData.session(state.token);
+    const data = await PolicePublicData.session(token);
+    if(token!==state.token) return;
     state.user = data.user;restoreUser.failures=0;
    } catch(e) {
+     if(token!==state.token) return;
      if(e.status===401){PoliceSession.clear();state.token=null;state.user=null;state.manageable.clear();state.reports.clear();}
      else {restoreUser.failures=(restoreUser.failures||0)+1;if(restoreUser.failures<=3)setTimeout(()=>{if(state.token&&!state.user)restoreUser();},2500*restoreUser.failures);}
    }

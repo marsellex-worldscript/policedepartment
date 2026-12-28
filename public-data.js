@@ -257,6 +257,9 @@
       return data;
     },
     punishmentPermissions: token => callRpc('pd_punishment_permissions',{p_token:requireSession(token)}),
+    punishmentAudit: (token, before, signal) => callRpc('pd_punishment_audit',{
+      p_token:requireSession(token),p_before:before
+    },signal),
     async registry(offset = 0) {
       const address = new URL(urls.registry);
       address.searchParams.set('offset', offset);
