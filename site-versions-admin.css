@@ -33,11 +33,23 @@
 }
 .site-version-card[data-status=review]{--card-accent:#bf9458}
 .site-version-card[data-status=added]{--card-accent:#66ba91;border-color:#345749;border-left-color:var(--card-accent);background:linear-gradient(135deg,#17342f,#112333)}
+.site-version-card[data-important]{
+  --card-accent:#f0bb76;border-color:#92734b;border-left-color:var(--card-accent);
+  background:linear-gradient(128deg,#453124,#292317 62%,#1b212a);
+}
+.site-version-importance{
+  display:inline-flex;align-items:center;gap:6px;min-height:35px;
+  padding:0 8px;border:1px solid #52677d;border-radius:6px;
+  background:#1b2c40;color:#dfeafa;font-size:.76rem;font-weight:700;cursor:pointer;
+}
+.site-version-importance input{margin:0;width:15px;height:15px;accent-color:#ffc87e;cursor:pointer}
+.site-version-card[data-important] .site-version-importance{background:#664829;border-color:#d0a36a;color:#ffe5bc}
+.site-version-importance:focus-within{outline:2px solid #80bded;outline-offset:2px}
 .site-version-header,.site-version-footer,.site-version-tools{display:flex;gap:8px;justify-content:space-between}
 .site-version-header{align-items:start}
 .site-version-footer{align-items:end;flex-wrap:wrap}
 .site-version-tools{justify-content:start;align-items:center;flex-wrap:wrap}
-.site-version-header .site-version-tools{flex:none;flex-wrap:nowrap}
+.site-version-header .site-version-tools{justify-content:flex-end;flex-wrap:wrap}
 .site-version-author .pd-role-avatar{display:block;box-sizing:border-box;background:#172d47}
 .site-version-author .pd-role-nick{max-width:min(190px,100%)}
 .site-version-roles{max-width:100%}
@@ -63,6 +75,8 @@
 .site-version-editor textarea{box-sizing:border-box;width:100%;resize:vertical}
 .site-version-editor [role=status]:empty{display:none}
 @media(max-width:620px){
+  .site-version-header .site-version-tools{max-width:42%;gap:5px}
+  .site-version-importance{padding-inline:5px;gap:4px}
   .site-version-overview button,.site-version-card{padding:9px}
   .site-version-overview button span{font-size:.77rem;gap:4px}
   .site-version-overview svg{width:15px;height:15px}

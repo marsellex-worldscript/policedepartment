@@ -110,6 +110,8 @@
   function card(record) {
     const row = element('li',null,'site-version-card');
     row.dataset.status = record.status;
+    row.dataset.versionId = record.id;
+    row.toggleAttribute('data-important',record.is_important===true);
     const header = element('div',null,'site-version-header');
     const author = element('div',null,'site-version-author pd-role-identity');
     const avatar = element('img',null,'pd-role-avatar');
@@ -149,7 +151,26 @@
       await mutate('DELETE',{id:record.id,version:record.version});
       remove.disabled = false;
     };
-    actions.append(edit,remove);
+    const important = element('label',null,'site-version-importance');
+    const checkbox = element('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = record.is_important===true;
+    important.append(checkbox,element('span','Важное'));
+    checkbox.onchange = async () => {
+      const checked = checkbox.checked;
+      checkbox.disabled = true;
+      const saved = await saveChange(()=>PolicePublicData.setSiteVersionImportance(record.id,record.version,checked));
+      if (!saved) checkbox.checked = record.is_important===true;
+      checkbox.disabled = false;
+      if (!saved) return;
+      if (row.isConnected) row.toggleAttribute('data-important',checked);
+      const updated = list.querySelector(`[data-version-id="${CSS.escape(record.id)}"]`);
+      const focusTarget = updated?.querySelector('.site-version-importance input') || tabs.find(tab=>tab.dataset.versionView===view);
+      focusTarget?.focus({preventScroll:true});
+      if (checked && updated) updated.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'auto':'smooth'});
+    };
+
+    actions.append(important,edit,remove);
     header.append(actions);
     const footer = element('footer',null,'site-version-footer');
     const metadata = element('div',null,'site-version-metadata');
@@ -218,7 +239,11 @@
     }
   }
 
-  async function mutate(method,body,feedback = notice) {
+  function mutate(method,body,feedback = notice) {
+    return saveChange(()=>request(path,method,body),feedback,method==='POST');
+  }
+
+  async function saveChange(write,feedback = notice,created = false) {
     if (saving) return false;
     const token = session;
     saving = true;
@@ -228,10 +253,10 @@
     cancel.disabled = true;
     feedback.textContent = 'Сохранение…';
     try {
-      await request(path,method,body);
+      await write();
       if (token !== window.PoliceSession.get()) return false;
       if (feedback === editorStatus) {
-        if (method === 'POST' && view !== 'waiting') {
+        if (created && view !== 'waiting') {
           updateTabs(tabs[0]);
           scroller.scrollTop=0;
         }
