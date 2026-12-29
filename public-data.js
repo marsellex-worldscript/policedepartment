@@ -80,7 +80,7 @@
     admin,
     suggestions: before => callRpc('pd_portal_suggestions_read',{p_token:requireSession(),p_before:before||null}),
     registryAuthorNames: logins => callRpc('pd_registry_author_names',{p_logins:logins}),
-    removeQuestExchange: (track,source,id) => callRpc('pd_remove_quest_exchange','pd_set_site_version_importance',{
+    removeQuestExchange: (track,source,id) => callRpc('pd_remove_quest_exchange',{
       p_token:requireSession(),p_track:track,p_source:source,p_id:id
     }),
     questBalanceAudit: offset => callRpc('pd_quest_balance_audit',{p_token:requireSession(),p_offset:offset}),
