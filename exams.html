@@ -337,7 +337,15 @@ $('prevQ').onclick=()=>{if(position>0){saveCurrent();position--;renderQuestion()
 $('backHome').onclick=()=>{loadExams();show('landing')};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>selectExam(b.dataset.open));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{show(b.dataset.back);loadExams();});
-$('manageBtn').onclick=()=>{if(!canViewResults()||!readSharedSession())return;show('manageView');switchAdminView('history');};
+$('manageBtn').onclick=()=>{
+ if(!canViewResults()||!readSharedSession())return;
+ if(canEditExams()){
+  // Let Render start while the editor loads directly from Supabase.
+  fetch(API+'/health',{cache:'no-store',signal:AbortSignal.timeout(60000)}).catch(()=>{});
+ }
+ show('manageView');
+ switchAdminView('history');
+};
 let questionImage=null,imageUploading=false,imageRevision=0;
 function renderQuestionImage(status='',error=false){
  $('qImagePreview').innerHTML=questionImageMarkup(questionImage);
