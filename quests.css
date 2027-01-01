@@ -26,3 +26,28 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(max-width:760px){body::before{background-position:65% top}.footer .footer-links{justify-content:center}.footer-inner{justify-content:center;text-align:center}}
 @media(prefers-reduced-motion:reduce){*::before,*::after{transition:none!important;animation:none!important}}
 .side-nav .nav-page-link{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;min-height:54px;padding:10px 7px 14px;font-size:15px;font-weight:650;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;overflow:hidden}.side-nav .nav-page-link::before{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--cyan);transform:scaleX(0);transform-origin:left;transition:transform .28s ease}.side-nav .nav-page-link:is(:hover,:focus-visible){color:#fff}.side-nav .nav-page-link:is(:hover,:focus-visible)::before{transform:scaleX(1)}
+
+.quest-focus-copy,
+.quest-details p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.quest-catalog-form { display: grid; gap: 9px; margin: 10px 0 0; }
+.quest-catalog-form label { display: grid; gap: 5px; color: #bdd3e4; font-size: .85rem; }
+.quest-catalog-form input,
+.quest-catalog-form textarea {
+  width: 100%; min-width: 0; border-radius: 8px; border: 1px solid #36546c;
+  background: #0c1c2c; color: #edf7ff; padding: 8px; font: inherit;
+}
+.quest-catalog-form textarea { resize: vertical; }
+.quest-points-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.quest-catalog-form button { justify-self: start; }
+#jobsCards > .quest-row {
+  --job-accent: #73c9ff;
+  border-inline-start: 3px solid var(--job-accent);
+  background: linear-gradient(125deg, #132d43, #0b1c2e 75%);
+}
+#jobsCards > .quest-row[data-audience="leader"] {
+  --job-accent: #d9b578;
+  background: linear-gradient(125deg, #302a2d, #111e30 75%);
+}
+#jobsCards .quest-name { margin-block: 10px; line-height: 1.35; }
+#jobsCards .quest-details { margin-block: 12px 8px; }
+#jobsCards .quest-details summary { color: var(--job-accent); }

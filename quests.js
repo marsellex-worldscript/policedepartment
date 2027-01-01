@@ -71,12 +71,28 @@ async function loadBalanceAudit(offset=0){
  }catch(error){host.textContent=error.message;}
 }
 
+let weeklyFocus=null;
+function renderFocus(host){
+ const fallback=window.PoliceQuestGuide.jobs.find(job=>job.reference&&job.title.startsWith('Фокус недели'));
+ const focus=weeklyFocus||{title:'Фокус недели',description:fallback?.requirements||''};
+ host.innerHTML=`<summary>Фокус недели</summary><div class="rules-copy">
+  <h3>${h(focus.title)}</h3><p class="quest-focus-copy">${h(focus.description)}</p>
+  ${canManageChiefs()&&weeklyFocus?`<details class="quest-edit"><summary>Редактировать фокус</summary>
+    <form class="quest-catalog-form" data-focus-editor>
+      <label>Заголовок<input name="title" required maxlength="160" value="${h(focus.title)}"></label>
+      <label>Описание<textarea name="description" maxlength="4000" rows="4">${h(focus.description)}</textarea></label>
+      <button class="btn-primary" type="submit">Сохранить фокус</button>
+    </form></details>`:''}</div>`;
+}
+async function loadFocus(){
+ try{weeklyFocus=await PolicePublicData.questFocus();renderRules();}
+ catch(error){if(canManageChiefs())announce(error.message,true);}
+}
 function renderRules(){
  const guide=window.PoliceQuestGuide;
  const sections=guide.sections.filter(section=>section.title==='Правила и отчётность');
- const focus=guide.jobs.find(job=>job.reference&&job.title.startsWith('Фокус недели'));
- if(focus)sections.push({title:'Фокус недели',lines:focus.requirements.split('\n')});
- $('rulesContent').innerHTML=sections.map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('');
+ $('rulesContent').innerHTML=sections.map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('')+'<details class="rules-section" id="questWeeklyFocus"></details>';
+ renderFocus($('questWeeklyFocus'));
 }
 
 async function loadPublicJobs(){
@@ -95,24 +111,69 @@ async function loadPublicJobs(){
 function renderJobs(){
  const source=state.boot?.jobs||state.publicJobs;
  if(!source)return;
- const reference=!state.boot;
  const query=$('jobSearch').value.trim().toLocaleLowerCase('ru');
  let rows=source.filter(x=>x.active!==false&&!/временно неактуально/i.test(x.title+' '+(x.requirements||''))).filter(x=>(state.jobFilter==='all'||x.audience===(state.jobFilter==='leader'?'leader':'all'))&&(!query||(x.title+' '+(x.requirements||'')).toLocaleLowerCase('ru').includes(query)));
  if($('jobSort').value==='title')rows.sort((a,b)=>a.title.localeCompare(b.title,'ru'));
  $('jobsCards').innerHTML=rows.length?rows.map(j=>{
   const limits=[j.daily_limit?'Не более '+fmt(j.daily_limit)+' в день':'',j.weekly_limit?'Не более '+fmt(j.weekly_limit)+' в неделю':''].filter(Boolean);
-  const points=j.calc_type==='online'?'Онлайн × 0,20':j.calc_type==='premium'?'4 балла / 50 000$':price(j)+' балл.';
-  const eligible=canApply()&&(j.audience!=='leader'||me().role==='leader');
-  return `<article class="quest-row"><div class="quest-card-top"><span class="quest-symbol" aria-hidden="true">${j.audience==='leader'?'★':'✓'}</span><span class="tiny-tag">${j.audience==='leader'?'Только шефам · 10 ранг':'Старшему составу и шефам · 8–10 ранги'}</span></div><h3 class="quest-name">${h(j.title)}</h3>${points?`<div class="points-chip">+ ${h(points)}</div>`:''}<details class="quest-details"><summary>Условия и доказательства</summary><p>${h(j.requirements||'Смотрите полные правила во вкладке «Правила».')}</p></details>${limits.length?`<p class="quest-limits">${h(limits.join(' · '))}</p>`:''}<div class="card-action">${['admin','minister','developer'].includes(me().role)?'':reference&&!token()?'<a class="row-cta" href="entrance.html#login">Войти для подачи отчёта ↗</a>':`<button type="button" data-job="${h(j.id)}" class="row-cta" ${eligible?'':'disabled'}>${eligible?'Отправить отчёт':'Недоступно для вашей роли'}</button>`}</div></article>`;
+  const points=j.calc_type==='online'?'Онлайн × '+fmt(Number(j.points_min)||0.2):j.calc_type==='premium'?fmt(Number(j.points_min)||4)+' балл. за 50 000 $':price(j)+' балл.';
+  return `<article class="quest-row" data-audience="${j.audience==='leader'?'leader':'all'}"><div class="quest-card-top"><span class="quest-symbol" aria-hidden="true">${j.audience==='leader'?'★':'✓'}</span><span class="tiny-tag">${j.audience==='leader'?'Только шефам · 10 ранг':'Старшему составу и шефам · 8–10 ранги'}</span></div><h3 class="quest-name">${h(j.title)}</h3>${points?`<div class="points-chip">+ ${h(points)}</div>`:''}<details class="quest-details"><summary>Условия и доказательства</summary><p>${h(j.requirements||'Смотрите раздел «Правила и отчётность».')}</p></details>${limits.length?`<p class="quest-limits">${h(limits.join(' · '))}</p>`:''}${canManageChiefs()?jobEditor(j):''}</article>`;
  }).join(''):'<div class="empty-state">Задания не найдены. Попробуйте другой запрос или категорию.</div>';
  $('jobsCount').textContent='Найдено: '+rows.length+' · Постоянные задания, доступные для повторного выполнения по правилам';
+}
+function jobEditor(job){
+ const ranged=job.calc_type==='range';
+ const units=({online:'Баллы за одного сотрудника в сети',premium:'Баллы за 50 000 $',per_unit:'Баллы за единицу'})[job.calc_type];
+ const rate=Number(job.points_min)||({online:0.2,premium:4})[job.calc_type]||0;
+ return `<details class="quest-edit"><summary>Редактировать задание</summary>
+  <form class="quest-catalog-form" data-job-editor="${h(job.id)}">
+   <label>Название<input name="title" value="${h(job.title)}" required maxlength="160"></label>
+   <div class="quest-points-fields">
+    <label>${ranged?'Минимум баллов':units||'Баллы'}<input type="number" name="points_min" min="${units?0.01:0}" max="500" step="0.01" value="${h(rate)}" required></label>
+    ${ranged?`<label>Максимум баллов<input type="number" name="points_max" min="0" max="500" step="0.01" value="${h(job.points_max)}" required></label>`:''}
+   </div>
+   <label>Условия<textarea name="requirements" rows="5" maxlength="1400">${h(job.requirements)}</textarea></label>
+   <button class="btn-primary" type="submit">Сохранить задание</button>
+  </form></details>`;
+}
+async function saveCatalog(event){
+ const form=event.target;
+ if(!form.matches('[data-job-editor],[data-focus-editor]'))return;
+ event.preventDefault();
+ if(!canManageChiefs()||event.submitter.disabled)return;
+ const submit=event.submitter,data=Object.fromEntries(new FormData(form));
+ submit.disabled=true;
+ try{
+  if(form.hasAttribute('data-focus-editor')){
+   weeklyFocus=await PolicePublicData.saveQuestFocus(data.title,data.description,weeklyFocus.version);
+   const focus=$('questWeeklyFocus');
+   renderFocus(focus);
+   focus.open=true;
+  }else{
+   if('points_min' in data){
+    data.points_min=Number(data.points_min);
+    if('points_max' in data){
+     data.points_max=Number(data.points_max);
+     if(data.points_min>data.points_max)throw Error('Минимум баллов должен быть не больше максимума.');
+    }else{
+     const job=state.boot.jobs.find(row=>row.id===form.dataset.jobEditor);
+     data.points_max=['online','premium'].includes(job.calc_type)?Math.max(Number(job.points_max),data.points_min):data.points_min;
+    }
+   }
+   const {item}=await auth('/api/portal/quests/catalog/'+encodeURIComponent(form.dataset.jobEditor),'PUT',data);
+   state.boot.jobs=state.boot.jobs.map(row=>row.id===item.id?item:row);
+   renderJobs();
+  }
+  announce('Сохранено');
+ }catch(error){announce(error.message,true);}
+ finally{submit.disabled=false;}
 }
 function closeModal(force=false){if(state.busy&&force!==true)return;$('requestModal').hidden=true;document.body.classList.remove('modal-open');state.returnFocus?.focus();}
 const currencyReward=x=>['senior_14','leader_14'].includes(x.id);
 function updateEstimate(){
  const x=state.openItem;if(!x)return;const qty=Number($('quantity').value)||0;
  const option=rewardOptions(x).find(row=>row.quantity===Number($('rewardOption').value));
- const value=state.openKind==='reward'?(option?.cost??Number(x.cost)*(currencyReward(x)?qty/100000:1)):x.calc_type==='online'?qty*.2:x.calc_type==='premium'?Math.floor(qty/50000)*4:x.calc_type==='per_unit'?qty*Number(x.points_min):x.calc_type==='range'?Number($('requestedPoints').value):Number(x.points_min);
+ const value=state.openKind==='reward'?(option?.cost??Number(x.cost)*(currencyReward(x)?qty/100000:1)):x.calc_type==='online'?qty*(Number(x.points_min)||.2):x.calc_type==='premium'?Math.floor(qty/50000)*(Number(x.points_min)||4):x.calc_type==='per_unit'?qty*Number(x.points_min):x.calc_type==='range'?Number($('requestedPoints').value):Number(x.points_min);
  $('pointsEstimate').textContent=(state.openKind==='reward'?'К списанию: ':'К начислению после одобрения: ')+fmt(value)+' баллов';
 }
 document.addEventListener('keydown',e=>{
@@ -149,7 +210,8 @@ function bind(){
   document.querySelectorAll('[data-job-filter]').forEach(item=>item.classList.toggle('selected',item===button));
   renderJobs();
  }));
- $('jobsCards').addEventListener('click',event=>{const button=event.target.closest('[data-job]');if(button)formOpen('quest',button.dataset.job)});
+ $('jobsCards').addEventListener('submit',saveCatalog);
+ $('rulesContent').addEventListener('submit',saveCatalog);
  $('shopCards').addEventListener('click',event=>{const button=event.target.closest('[data-reward]');if(button)formOpen('reward',button.dataset.reward)});
  $('questForm').addEventListener('submit',submitRequest);
  $('modalCancel').onclick=closeModal;
@@ -158,7 +220,7 @@ function bind(){
  $('refreshRequests').onclick=()=>loadRequests(true);
 }
 async function init(){
- bind();renderRules();renderJobs();
+ bind();renderRules();renderJobs();void loadFocus();
  const urlTab=new URLSearchParams(location.search).get('tab');
  const requested=({history:'senior-exchange',roster:'seniors'})[urlTab]||urlTab;
  setView(canOpenView(requested)?requested:'shop');
@@ -169,6 +231,7 @@ async function init(){
  }
  try{
   state.boot=await PolicePublicData.protectedRead('quest-bootstrap');
+  renderRules();
   $('balance').textContent=state.boot.member?fmt(state.boot.member.balance):'—';
   $('myDept').textContent=me().department||'Все PD';
   document.querySelectorAll('[data-chief-management]').forEach(button=>button.hidden=!canManageChiefs());

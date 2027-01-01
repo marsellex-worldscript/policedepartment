@@ -116,7 +116,7 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 </style>  <script src="api-fetch-retry.js?v=prime-api-1"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=prime-api-1"></script>
-  <script src="public-data.js?v=prime-api-1"></script>
+  <script src="public-data.js?v=four-site-items-1"></script>
   <script src="news-cover.js?v=20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
   <script src="role-ui.js?v=prime-api-1"></script>
@@ -471,7 +471,7 @@ async function loadAttempts(){
   list.innerHTML=items.length?items.map(item=>{
    const status=item.status==='passed'?'passed':item.status==='failed'?'failed':'review';
    const pct=Math.round(item.score/item.total*100);
-   return `<article class="attempt-card ${status}"><div class="attempt-rail"></div><div class="attempt-card-main"><div class="attempt-card-top"><span class="attempt-badge">${attemptStatusName(item.status)}</span><span class="attempt-date">${esc(attemptDate(item.submitted_at))}</span></div><div class="attempt-nick">${esc(item.nickname)}</div><div class="attempt-meta"><span>${esc(examTitle(item.exam_slug))}</span><span>Верно: <b>${item.score} / ${item.total}</b></span><span><b>${pct}%</b></span></div></div>${canEditExams()?`<button class="attempt-more" type="button" data-attempt-id="${esc(item.id)}">Подробнее</button>`:''}</article>`;
+   return `<article class="attempt-card ${status}"><div class="attempt-rail"></div><div class="attempt-card-main"><div class="attempt-card-top"><span class="attempt-badge">${attemptStatusName(item.status)}</span><span class="attempt-date">${esc(attemptDate(item.submitted_at))}</span></div><div class="attempt-nick">${esc(item.nickname)}</div><div class="attempt-meta"><span>${esc(examTitle(item.exam_slug))}</span><span>Верно: <b>${item.score} / ${item.total}</b></span><span><b>${pct}%</b></span></div></div>${canViewResults()?`<button class="attempt-more" type="button" data-attempt-id="${esc(item.id)}">Подробнее</button>`:''}</article>`;
   }).join(''):'<div class="empty">Результатов пока нет</div>';
   list.querySelectorAll('[data-attempt-id]').forEach(btn=>btn.onclick=()=>openAttempt(btn.dataset.attemptId));
   $('attemptPage').textContent=`Страница ${Math.floor(attemptOffset/ATTEMPT_PAGE_SIZE)+1}`;
@@ -480,8 +480,8 @@ async function loadAttempts(){
 }
 function renderAttemptDetails(data){
  const a=data.attempt,rows=data.review||[];
- const note=data.snapshot_available?'':'<div class="attempt-warning">Это старая сдача до сохранения снимков ответов. Показано сравнение с текущей редакцией вопросов; она могла измениться после сдачи.</div>';
- const summary=`<div class="attempt-summary"><span>Игрок: <strong>${esc(a.nickname)}</strong></span><span>${esc(examTitle(a.exam_slug))}</span><span>${esc(attemptDate(a.submitted_at))}</span><span>${esc(attemptStatusName(a.status))}</span><span>Правильно: <strong>${a.score} из ${a.total}</strong></span></div>`;
+ const note=data.snapshot_available || ['senior','leader'].includes(user?.role)?'':'<div class="attempt-warning">Это старая сдача до сохранения снимков ответов. Показано сравнение с текущей редакцией вопросов; она могла измениться после сдачи.</div>';
+ const summary=`<div class="attempt-summary"><span>Игрок: <strong>${esc(a.nickname)}</strong></span><span>${esc(examTitle(a.exam_slug))}</span><span>${esc(attemptDate(a.submitted_at))}</span><span>${esc(attemptStatusName(a.status))}</span><span>Правильно: <strong>${a.score} из ${a.total} · ${Math.round(a.score/a.total*100)}%</strong></span><span>Неверно: ${Math.max(0,a.total-a.score-rows.filter(q=>q.is_correct==null&&q.manual).length)}</span>${a.reviewed_by?`<span>Проверил: <strong>${esc(a.reviewed_by)}</strong> · ${esc(attemptDate(a.reviewed_at))}</span>`:''}</div>`;
  const pending=a.status==='pending_review';
  const questions=rows.map((q,i)=>{
   let opts='';const picked=Array.isArray(q.selected_ids)?q.selected_ids:[];
@@ -498,8 +498,7 @@ function renderAttemptDetails(data){
   return `<section class="attempt-question ${style}"><div class="attempt-question-head"><b>${i+1}. ${esc(q.title||'Вопрос удалён')}</b><span>${label}</span></div>${q.description?`<p>${esc(q.description)}</p>`:''}${questionImageMarkup(q.image_url)}${opts}${free}${stages}${accepted}${marks}</section>`;
  }).join('');
  if(pending&&rows.some(row=>row.manual))return note+summary+`<form id="examManualReview">${questions}<div class="exam-manual-actions">
-  <button class="btn primary" type="submit" value="passed">Одобрить экзамен</button>
-  <button class="btn red" type="submit" value="failed">Отклонить экзамен</button></div></form>`;
+  <button class="btn primary" type="submit">Сохранить оценки и рассчитать результат</button></div></form>`;
  return note+summary+(questions||'<div class="empty">Подробности ответов для этой сдачи отсутствуют</div>');
 }
 async function openAttempt(id){
@@ -514,7 +513,7 @@ async function openAttempt(id){
    const marks=Object.fromEntries([...new FormData(review)].map(([key,value])=>[key,value==='true']));
    for(const button of review.querySelectorAll('button'))button.disabled=true;
    try{
-    await api('/api/exams/admin/attempts/'+id,{method:'PATCH',auth:true,data:{status:submit.value,marks}});
+    await PolicePublicData.finishExamReview(id,marks);
     dlg.close();toast('Результат сохранён');loadAttempts();
    }catch(error){toast(error.message);}
    finally{for(const button of review.querySelectorAll('button'))button.disabled=false;}

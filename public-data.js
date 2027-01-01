@@ -44,7 +44,7 @@
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.ok === false) {
       const status = response.ok ? (data?.status ?? 502) : response.status;
-      const message = data?.error || (data?.code==='PT404' || (['pd_minister_order_write','pd_remove_quest_exchange','pd_change_chief_work','pd_set_bonus_queue_status','pd_set_site_version_importance','pd_gatherings_read','pd_gatherings_write','pd_self_rename','pd_save_profile_details','pd_site_change_role','pd_set_prime','pd_quest_roster_account','pd_portal_section','pd_battle_pass_read','pd_bonus_read','pd_complaint_vk','pd_complaint_vk_config'].includes(name) && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
+      const message = data?.error || (data?.code==='PT404' || (['pd_minister_order_write','pd_finish_exam_review','pd_quest_focus','pd_remove_quest_exchange','pd_change_chief_work','pd_set_bonus_queue_status','pd_set_site_version_importance','pd_gatherings_read','pd_gatherings_write','pd_self_rename','pd_save_profile_details','pd_site_change_role','pd_set_prime','pd_quest_roster_account','pd_portal_section','pd_battle_pass_read','pd_bonus_read','pd_complaint_vk','pd_complaint_vk_config'].includes(name) && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
         status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + status + ')');
       throw Object.assign(new Error(message), {status});
     }
@@ -137,6 +137,13 @@
     battlePassOnline: token => callRpc('pd_battle_pass_online',{p_token:requireSession(token)}),
     battlePass: (view,season,token=window.PoliceSession?.get()) => callRpc('pd_battle_pass_read',{
       p_view:view,p_season:season||null,p_token:requireSession(token)
+    }),
+    questFocus: () => callRpc('pd_quest_focus',{}),
+    saveQuestFocus: (title,description,version) => callRpc('pd_quest_focus',{
+      p_token:requireSession(),p_title:title,p_description:description,p_version:version
+    }),
+    finishExamReview: (id,marks) => callRpc('pd_finish_exam_review',{
+      p_token:requireSession(),p_id:id,p_marks:marks
     }),
     questWorkspace: resource => callRpc('pd_quest_workspace',{
       p_resource:resource,p_session_token:requireSession()

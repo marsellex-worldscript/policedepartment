@@ -19,7 +19,7 @@
   const decisions = ['completed','failed','exempt'];
   const dayMs = 86400000;
   const dateTime = new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'});
-  const maxImages = 6;
+  const maxImages = 2;
   const blankAvatar = 'employees_assets/blank-avatar.png';
   let data = null, filter = 'current', opened = null, trigger = null, saving = false, revision = 0, clockOffset = 0;
 
@@ -85,7 +85,9 @@
     updateProgress(progress,order.starts_on,order.ends_on);
     progress.dataset.start=order.starts_on;
     progress.dataset.end=order.ends_on;
-    el.append(header,title,node('p','chief-order-description',order.description),footer,progress);
+    el.append(header,title);
+    if(order.chief_nickname)el.append(node('p','chief-order-chief','Шеф: '+order.chief_nickname));
+    el.append(node('p','chief-order-description',order.description),footer,progress);
     return el;
   }
 
@@ -232,7 +234,7 @@
     input.accept='image/png,image/jpeg,image/webp';
     input.multiple=true;
     label.append(input);
-    const message=node('p','chief-order-image-message','До 6 изображений, каждое сжимается до 300 КБ.');
+    const message=node('p','chief-order-image-message','До 2 изображений, каждое сжимается до 300 КБ.');
     message.setAttribute('role','status');
     const list=node('div','chief-order-image-list');
     section.append(label,message,list);
@@ -269,7 +271,7 @@
       input.value='';
       if(!files.length || view.imageBusy)return;
       if(files.length+view.images.length>maxImages){
-        message.textContent='Можно прикрепить не более шести изображений.';
+        message.textContent='Можно прикрепить не более двух изображений.';
         return;
       }
       lock(true);
@@ -296,7 +298,7 @@
         view.images=items;
         lock(false);
         drawImages();
-        message.textContent='До 6 изображений, каждое сжимается до 300 КБ.';
+        message.textContent=items.length>maxImages?'Вложения из архива сохранены. Новые можно добавить в пределах двух изображений.':'До 2 изображений, каждое сжимается до 300 КБ.';
       }).catch(e=>{if(opened===view)message.textContent=e.message;});
     }
   }
@@ -320,6 +322,7 @@
       const today=new Date(now()+3*3600000).toISOString().slice(0,10);
       field('Название','title','input',order?.title||'',{required:true,maxLength:160});
       choose('Департамент','department',departments.map(d=>[d,d]),order?.department||(department.value==='all'?'LSPD':department.value));
+      field('Игровой ник шефа','chief_nickname','input',order?.chief_nickname||'',{required:mode==='create',maxLength:80});
       field('Начало по Москве','starts_on','input',order?.starts_on||today,{type:'date',required:true});
       field('Окончание по Москве','ends_on','input',order?.ends_on||today,{type:'date',required:true});
       field('Описание','description','textarea',order?.description||'',{required:true,maxLength:7000});
@@ -339,6 +342,7 @@
       actions.append(button('Удалить'),button('Отмена',()=>showDialog('details',order),true));
     }else{
       orderDetails(order);
+      if(order.chief_nickname)fields.append(node('p','chief-order-chief','Шеф: '+order.chief_nickname));
       if(order.attachment_count){
         const view=opened;
         const images=node('div');
