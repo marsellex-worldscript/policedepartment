@@ -157,6 +157,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
         <button type="submit" class="btn-secondary">Снять с ЧС</button></form>`:`
         <form class="quest-editor" data-action="adjust" data-id="${h(row.id)}">
           ${field('Изменение баллов','amount','','type="number" step="0.01" min="-100000" max="100000" required')}
+          <p class="quest-muted">Введите, на сколько баллов нужно изменить баланс. Для уменьшения укажите число со знаком минус.</p>
           ${chief?field('Причина','reason','','required maxlength="500"'):''}
           ${save('Изменить баллы')}
         </form>`}
@@ -165,7 +166,6 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
 
   function chiefs() {
     const editors=managing();
-    const showSanctions=editors||leadership().some(row=>Number(row.sanctions)>0);
     const rows=departments.map(dept=>{
       const chiefs=leadership().filter(row=>row.department===dept);
       const normalize=value=>String(value||'').trim().toLowerCase().replace(/[\s_]+/g,' ');
@@ -175,12 +175,14 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       return (sorted.length?sorted:[null]).map(chief=>{
         const list=render=>chief?render(chief):'—';
         return `<tr><td><span class="tiny-tag quest-dept-badge" data-department="${dept}">${dept}</span></td><td>${list(accountRow)}</td>
-        <td class="quest-score">${list(row=>fmt(row.balance))}</td>${showSanctions?`<td>${list(row=>h((row.sanctions||0)+'/3'))}</td>`: ''}<td>${list(row=>punishment(row.reprimands))}</td>
+        <td class="quest-score">${list(row=>fmt(row.balance))}</td>
+        <td>${list(row=>Number(row.sanctions)>0?`<span class="quest-tag quest-tag-sanction">0/${h(row.sanctions)}</span>`:punishment('нет'))}</td>
+        <td>${list(row=>punishment(row.reprimands))}</td>
         <td>${list(row=>punishment(row.warnings))}</td><td>${list(row=>proof(row.proof))}</td>
         ${editors?`<td>${list(edit)}</td>`:''}</tr>`;
       }).join('');
     });
-    return table(['PD','Шеф','Баллы',...(showSanctions?['Санкции']:[]),'Выговоры','Предупреждения','Ссылки',...(editors?['Действия']:[])],rows,'quest-rank-table')+(editors?addLeaderForm():'');
+    return table(['PD','Шеф','Баллы','Санкции','Выговоры','Предупреждения','Ссылки',...(editors?['Действия']:[])],rows,'quest-rank-table')+(editors?addLeaderForm():'');
   }
 
   function addLeaderForm() {

@@ -70,8 +70,6 @@
     const pass = document.querySelectorAll('[data-officer-pass]');
     const notification = document.getElementById('pdHomeAccessNotice');
     const noticeText = notification?.querySelector('span');
-    const choice = document.getElementById('pdNewsChoice');
-    const choiceLink = services?.querySelector('[aria-controls="pdNewsChoice"]');
     if (!main && !services && !pass.length) return;
 
     let noticeTimer;
@@ -79,7 +77,6 @@
     let previouslyDenied = false;
     function toast(message) {
       if (!noticeText) return;
-      if (choice?.open) choice.close();
       noticeText.textContent = message;
       notification.classList.add('is-visible');
       clearTimeout(noticeTimer);
@@ -121,12 +118,6 @@
     function handleNavigation(event) {
       const link = event.target.closest?.('a[href]');
       if (!link || link.origin !== location.origin) return;
-      if (link === choiceLink && choice && event.type === 'click' &&
-          !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-        event.preventDefault();
-        if (!choice.open) choice.showModal();
-        return;
-      }
       const to = link.pathname.split('/').pop();
       if (!Object.hasOwn(names,to)) return;
       const token = window.PoliceSession.get();
@@ -152,9 +143,6 @@
       window.addEventListener('auxclick',event => {
         if (event.button === 1) handleNavigation(event);
       },true);
-      choice?.addEventListener('click',event => {
-        if (event.target === choice) choice.close();
-      });
     }
 
     window.addEventListener('pd-session-changed',refresh);

@@ -30,6 +30,7 @@
 .quest-tag{display:inline-block;padding:3px 8px;border-radius:8px;font-size:.75rem;line-height:1.25}
 .quest-tag-clear{color:#a5edd2;background:#21483f}
 .quest-tag-alert{color:#ffd2d9;background:#592f47}
+.quest-tag-sanction{color:#ffd2ab;background:#583a24}
 .quest-chief{position:relative;align-self:start;transition:border-color .22s,transform .22s,box-shadow .22s;overflow-wrap:anywhere}
 .quest-chief:hover{border-color:#528ec7;transform:translateY(-2px);box-shadow:0 14px 28px #0004}
 .quest-chief header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -99,7 +100,7 @@
 .quest-tag-frozen { color: #ffe3a1; background: #4a391c; }
 .quest-thaw.quest-tag-frozen input { accent-color: #efc46d; }
 
-.quest-tag-clear, .quest-tag-frozen { display: inline-flex; min-height: 24px; align-items: center; padding: 3px 8px; font-size: .75rem; line-height: 1.25; }
+.quest-tag-clear, .quest-tag-frozen, .quest-tag-sanction { display: inline-flex; min-height: 24px; align-items: center; padding: 3px 8px; font-size: .75rem; line-height: 1.25; }
 .quest-thaw.quest-tag-frozen input { width: 13px; height: 13px; margin: 0; }
 .quest-proof-fields { min-width: 0; margin: 0; padding: 8px; border: 1px solid #335575; border-radius: 8px; }
 .quest-proof-row { display: grid; grid-template-columns: minmax(55px,.7fr) minmax(84px,1.3fr) auto; gap: 5px; padding-block: 4px; }

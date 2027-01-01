@@ -35,42 +35,6 @@
   line-height: 1.35;
   text-shadow: 0 0 12px #68c6ff, 0 0 23px #457effa8;
 }
-.pd-news-choice {
-  width: min(420px, calc(100% - 32px));
-  max-width: none;
-  box-sizing: border-box;
-  padding: 16px;
-  border: 1px solid #4a7799;
-  border-radius: 19px;
-  color: #edf8ff;
-  background: radial-gradient(ellipse at top left, #1d3956, #0a1728 72%);
-  box-shadow: 0 20px 55px #01060dbf, inset 0 1px #a1d6ff33;
-}
-.pd-news-choice[open] { animation: pd-news-choice-in 220ms cubic-bezier(.22,.8,.3,1) both; }
-.pd-news-choice::backdrop { background: #030b17b3; backdrop-filter: blur(5px); }
-.pd-news-choice-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-.pd-news-choice-head h2 { margin:0; font-size:17px; }
-.pd-news-choice-close {
-  width:36px; height:36px; padding:0; border:1px solid #537c9d; border-radius:10px;
-  background:#11263d; color:#d8edff; font:600 23px/1 system-ui,sans-serif; cursor:pointer;
-}
-.pd-news-choice-close:hover { background:#244867; }
-.pd-news-choice-links { display:grid; gap:8px; }
-.pd-news-choice-links a {
-  display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:10px;
-  padding:9px 12px; border:1px solid #3a607c; border-radius:12px;
-  background:#112a40; color:#f0f7fe; text-decoration:none;
-  transition:background-color 160ms ease,border-color 160ms ease;
-}
-.pd-news-choice-links img { object-fit:contain; }
-.pd-news-choice-links a span { color:var(--choice-accent); }
-.pd-news-choice-links a:is(:hover,:focus-visible) { background:#1b3b56; border-color:var(--choice-accent); }
-.pd-news-choice :focus-visible { outline:2px solid #a4d8ff; outline-offset:2px; }
-@keyframes pd-news-choice-in {
-  from { opacity:0; transform:translateY(10px) scale(.98); }
-  to { opacity:1; transform:translateY(0) scale(1); }
-}
 @media (prefers-reduced-motion:reduce) {
-  .pd-home-access-notice,.pd-news-choice-links a { transition:none; }
-  .pd-news-choice[open] { animation:none; }
+  .pd-home-access-notice { transition:none; }
 }

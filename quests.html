@@ -8,13 +8,13 @@
 <link rel="icon" type="image/png" href="pd_favicon.png?v=20261107">
 <link rel="preconnect" href="https://pbwgvyhchpzmgqjyqxzv.supabase.co" crossorigin>
 <link rel="stylesheet" href="quests.css?v=workspace-1">
-<link rel="stylesheet" href="quest-workspace.css?v=exchange-options-1">
+<link rel="stylesheet" href="quest-workspace.css?v=priority-fixes-1">
 <link rel="stylesheet" href="leadership-scenes.css?v=1">
 <script src="api-fetch-retry.js?v=prime-api-1"></script><script src="site-session.js?v=prime-api-1"></script>
 <script src="public-data.js?v=chief-work-history-1" defer></script>
 <script src="role-ui.js?v=prime-api-1" defer></script>
 <script src="quests-guide.js?v=senior-staff-1" defer></script>
-<script src="quest-workspace.js?v=chief-work-history-1" defer></script>
+<script src="quest-workspace.js?v=priority-fixes-1" defer></script>
 <script src="quests.js?v=exchange-remove-1" defer></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
   <link rel="stylesheet" href="section-access.css?v=1">
@@ -42,7 +42,7 @@
     <button type="button" data-tab="seniors"><img class="nav-icon" src="quest_cyber_assets/icon_rank.png" alt="">Баллы и наказания старшего состава</button>
     <button type="button" data-tab="senior-exchange"><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена старшего состава</button>
     <button type="button" data-tab="chiefs"><img class="nav-icon" src="quest_cyber_assets/icon_rank.png" alt="">Баллы и наказания шефов</button>
-    <button type="button" data-tab="leader-exchange" hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена лидеров</button>
+    <button type="button" data-tab="leader-exchange" hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История обмена шефов</button>
     <button type="button" data-tab="chief-work" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_activity.png" alt="">Учёт работы шефов</button>
     <button type="button" data-tab="balance-audit" data-chief-management hidden><img class="nav-icon" src="quest_cyber_assets/icon_history.png" alt="">История изменения баллов</button>
    </nav>
@@ -62,7 +62,7 @@
      <section class="game-panel main-panel" id="panel-senior-exchange" data-panel="senior-exchange" hidden><div class="content-head"><h2 class="content-title">История обмена старшего состава</h2></div><div class="content-body" id="questSeniorExchange"><p class="empty-state loading">Загружаем данные</p></div></section>
      <section class="game-panel main-panel" data-panel="balance-audit" hidden><div class="content-head"><h2 class="content-title">История изменения баллов</h2></div><div class="content-body" id="questBalanceAudit" aria-live="polite"></div></section>
      <section class="game-panel main-panel" id="panel-chief-work" data-panel="chief-work" hidden><div class="content-head"><h2 class="content-title">Учёт работы шефов</h2></div><div class="content-body" id="questChiefWork"><p class="empty-state loading">Загружаем данные</p></div></section>
-     <section class="game-panel main-panel" id="panel-leader-exchange" data-panel="leader-exchange" hidden><div class="content-head"><h2 class="content-title">История обмена лидеров</h2></div><div class="content-body" id="questLeaderExchange"><p class="empty-state loading">Загружаем данные</p></div></section>
+     <section class="game-panel main-panel" id="panel-leader-exchange" data-panel="leader-exchange" hidden><div class="content-head"><h2 class="content-title">История обмена шефов</h2></div><div class="content-body" id="questLeaderExchange"><p class="empty-state loading">Загружаем данные</p></div></section>
      <div class="game-panel main-panel" id="panel-requests" data-panel="requests" hidden><div class="content-head"><h2 class="content-title"><img src="quest_cyber_assets/icon_quests.png" alt="">МОИ ЗАЯВКИ</h2><div class="head-controls"><button id="refreshRequests" class="btn-secondary" type="button">Обновить</button></div></div><div class="content-body"><div class="request-list" id="requestList"></div></div></div>
      <div id="notice" class="notice quest-toast" role="status" aria-live="polite"></div>
     </section>

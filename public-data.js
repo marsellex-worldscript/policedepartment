@@ -44,7 +44,7 @@
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || data.ok === false) {
       const status = response.ok ? (data?.status ?? 502) : response.status;
-      const message = data?.error || (data?.code==='PT404' || (['pd_minister_order_write','pd_remove_quest_exchange','pd_change_chief_work','pd_set_site_version_importance','pd_gatherings_read','pd_gatherings_write','pd_self_rename','pd_save_profile_details','pd_site_change_role','pd_set_prime','pd_quest_roster_account','pd_portal_section','pd_battle_pass_read','pd_bonus_read','pd_complaint_vk','pd_complaint_vk_config'].includes(name) && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
+      const message = data?.error || (data?.code==='PT404' || (['pd_minister_order_write','pd_remove_quest_exchange','pd_change_chief_work','pd_set_bonus_queue_status','pd_set_site_version_importance','pd_gatherings_read','pd_gatherings_write','pd_self_rename','pd_save_profile_details','pd_site_change_role','pd_set_prime','pd_quest_roster_account','pd_portal_section','pd_battle_pass_read','pd_bonus_read','pd_complaint_vk','pd_complaint_vk_config'].includes(name) && /^PT4[0-9]{2}$/.test(data?.code||'')) ? data.message : '') || (status === 401 ? 'Сессия истекла' :
         status === 403 ? 'Недостаточно прав' : 'Не удалось загрузить данные (' + status + ')');
       throw Object.assign(new Error(message), {status});
     }
@@ -177,6 +177,9 @@
     bonus: (view,status,before) => callRpc('pd_bonus_read',{
       p_token:['cases','scratch'].includes(view) ? (window.PoliceSession?.get() || '') : requireSession(),
       p_view:view, p_status:status, p_before:before
+    }),
+    setBonusQueueStatus: (id,version,status) => callRpc('pd_set_bonus_queue_status',{
+      p_token:requireSession(),p_id:id,p_version:version,p_status:status
     }),
     personalProfile: (offset = 0) => callRpc('pd_self_profile', {
       p_session_token:requireSession(), p_offset:offset

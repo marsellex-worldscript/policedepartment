@@ -65,7 +65,7 @@
           status.disabled = true;
           try {
             const selected = status.value;
-            const {result} = await saveRequest('/api/portal/admin/bonus/status','PUT',{id:item.id,version:item.version,status:selected});
+            const {result} = await PolicePublicData.setBonusQueueStatus(item.id,item.version,selected);
             item.version = result;
             item.status = selected;
             if (filter.value !== 'all') loadQueue();
