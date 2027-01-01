@@ -279,12 +279,14 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
 
   function editHistory(row,work){
     if(!row.editable||!row.source||!row.id)return '';
+    const importedWork=work&&row.source==='legacy';
     return `<details class="quest-edit"><summary aria-label="Редактировать запись">Ред.</summary>
-      <form class="quest-editor" data-action="history-edit" data-source="${h(row.source)}" data-id="${h(row.id)}">
+      <form class="quest-editor" data-action="${work?'work-edit':'history-edit'}" data-source="${h(row.source)}" data-id="${h(row.id)}">
         ${field('Игровой ник','nickname',row.nickname,'required maxlength="80"')}
-        ${field(work?'Период с':'Дата','event_date',row.event_date,'type="date" required')}
-        ${work?field('Период по','period_end',row.period_end||row.event_date,'type="date" required'):field('Баллы до обмена','before_points',row.before_points,'type="number" min="0" step="0.01"')}
-        ${field('Баллы','amount',row.amount,'type="number" step="0.01" required')}
+        ${importedWork&&!row.event_date&&row.date_text?`<p class="quest-muted">Период из архива — ${h(row.date_text)}</p>`:''}
+        ${field(work?'Период с':'Дата','event_date',row.event_date,`type="date" ${importedWork?'':'required'}`)}
+        ${work?field('Период по','period_end',row.period_end||row.event_date,'type="date"'):field('Баллы до обмена','before_points',row.before_points,'type="number" min="0" step="0.01"')}
+        ${field('Баллы','amount',row.amount,`type="number" step="0.01" ${importedWork&&row.amount==null?'':'required'}`)}
         ${field('Причина','description',row.description,'required maxlength="500"')}
         ${save()}
       </form></details>`;
@@ -303,14 +305,14 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     filters.set(view,current);
     const slice=rows.slice((current.page-1)*size,current.page*size);
     const editable=managing()||(view==='senior-exchange'&&me().role==='leader');
-    const removeExchange=row=>!work&&managing()&&row.source&&row.id
-      ? `<form data-action="history-remove" data-source="${h(row.source)}" data-id="${h(row.id)}" data-track="${view==='leader-exchange'?'leader':'senior'}">
+    const removeHistory=row=>managing()&&row.source&&row.id
+      ? `<form data-action="${work?'work-remove':'history-remove'}" data-source="${h(row.source)}" data-id="${h(row.id)}" data-track="${view==='leader-exchange'?'leader':'senior'}">
           <button type="submit" class="btn-secondary">Удалить</button></form>` : '';
     const body=slice.map(row=>`<tr class="${row.thawed&&row.freeze?'quest-thawed-row':''}"><td><span class="tiny-tag quest-dept-badge" data-department="${h(row.department||'')}">${h(row.department||'—')}</span></td>
       <td class="who">${h(row.nickname||'—')}</td>${work?'':`<td>${score(row.before_points)}</td>`}
       <td class="quest-score">${score(row.amount)}</td>${work?'':`<td>${score(row.after_points)}</td>`}
       <td class="reason">${h(row.description||'—')}</td>
-      <td>${h(work&&row.date_text?row.date_text:niceDate(row.event_date||row.date_text))}${work&&row.period_end&&row.period_end!==row.event_date?' — '+h(niceDate(row.period_end)):''}</td>${work?'':`<td>${thaw(row)}</td>`}${editable?`<td>${editHistory(row,work)}${removeExchange(row)}</td>`:''}</tr>`);
+      <td>${h(work&&row.date_text?row.date_text:niceDate(row.event_date||row.date_text))}${work&&row.period_end&&row.period_end!==row.event_date?' — '+h(niceDate(row.period_end)):''}</td>${work?'':`<td>${thaw(row)}</td>`}${editable?`<td>${editHistory(row,work)}${removeHistory(row)}</td>`:''}</tr>`);
     return `${work?chiefWorkForm():exchangeForm(view)}
       <div class="quest-log-tools">
         <label class="field">Департамент<select data-log-dept><option value="all">Все PD</option>
@@ -415,6 +417,11 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       const payload=action==='bind-account'?{member_id:id,site_login:data.site_login}:
         {...data,department:data.department||selectedDepartment(),track:tracks[action]};
       change(submit,()=>PolicePublicData.questRosterAccount('save',payload),['rankings']);
+    }else if(action==='work-edit'){
+      if(managing())change(submit,()=>PolicePublicData.changeChiefWork('edit',form.dataset.source,id,data),['chief-work']);
+    }else if(action==='work-remove'){
+      if(managing()&&confirm('Удалить строку из учёта работы? Баланс шефа останется прежним.'))
+        change(submit,()=>PolicePublicData.changeChiefWork('delete',form.dataset.source,id),['chief-work']);
     }else if(action==='history-remove'){
       if(managing()&&confirm('Удалить запись из истории обменов? Баланс сотрудника останется прежним.')){
         const view=form.dataset.track+'-exchange';
