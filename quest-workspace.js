@@ -410,9 +410,9 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       delete data.proof_url;
     }
     if(action==='reward-save'){
-      const path=base+'rewards'+(id?'/'+encodeURIComponent(id):'');
-      const original=(values.get('rewards')||[]).find(row=>row.id===id);
-      change(submit,()=>auth(path,id?'PUT':'POST',{...data,audience:form.dataset.track,reset_cost_label:original?.cost!=data.cost}),['rewards']);
+      if(!managing())return;
+      change(submit,()=>id?PolicePublicData.saveQuestReward(id,data):
+        auth(base+'rewards','POST',{...data,audience:form.dataset.track}),['rewards']);
     }else if(['add-senior','add-leader','add-blacklist','bind-account'].includes(action)){
       if(!data.site_login){announce('Выберите зарегистрированного пользователя из поиска.',true);return;}
       const tracks={'add-senior':'senior','add-leader':'leader','add-blacklist':'blacklist'};
