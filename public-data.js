@@ -90,7 +90,7 @@
     },
     ministerOrders: () => callRpc('pd_minister_orders',{p_token:requireSession()}),
     ministerOrderImages: id => callRpc('pd_minister_order_images',{p_token:requireSession(),p_id:id}),
-    writeMinisterOrder: (action,data) => callRpc('pd_minister_order_write','pd_remove_quest_exchange','pd_set_site_version_importance',{
+    writeMinisterOrder: (action,data) => callRpc('pd_minister_order_write',{
       p_token:requireSession(),p_action:action,p_data:data
     }),
     employeeActivity: (metric,period) => callRpc('pd_employee_activity',{p_metric:metric,p_period:period}),
