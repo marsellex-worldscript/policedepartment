@@ -506,6 +506,7 @@
     .chief-term[data-stage="late"]{--stage:#ff8b9e}
     .chief-term-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
     .chief-term-heading span,.chief-term-details{font-size:11px;color:#b8cfe7}
+    .chief-term-heading span{font-weight:800;letter-spacing:.055em}
     .chief-term-heading strong{color:var(--stage);font-size:clamp(14px,2vw,18px);font-weight:900}
     .chief-term-details{margin:4px 0 0;line-height:1.4}
     .chief-term-details b{font-weight:800;color:#e3f2ff}
@@ -666,17 +667,17 @@
   function showToast(message){toastNode.textContent=message;toastNode.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastNode.classList.remove('visible'),4200)}
   function status(message){stateText.textContent=message;}
   function shield(){return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="ring" cx="80" cy="80" r="70"/><circle class="ring" cx="80" cy="80" r="58"/><path class="line" d="M46 110h68M60 100 80 56l20 44M80 56v54M55 42h50M44 50c12-9 25-14 36-14 16 0 29 6 36 14M52 119c17 9 39 9 56 0M31 80h16M113 80h16"/></svg>`}
-  function termCard(person){
+  function termCard(appointedOn,label){
     const {describe,days}=window.PoliceChiefTerms;
-    const term=describe(person.appointed_on);
+    const term=describe(appointedOn);
     if(!term)return '';
-    const label=person.second_appointed_on?'2 срок на посту':'Срок на посту';
+    const remainingText=(term.remaining===1?'Остался':'Осталось')+' '+days(term.remaining);
     return `<section class="chief-term" data-stage="${term.stage}" aria-label="${label}">
-      <div class="chief-term-heading"><span>${label}</span><strong>${term.remaining===1?'Остался':'Осталось'} ${days(term.remaining)}</strong></div>
+      <div class="chief-term-heading"><span>${label}</span><strong>${remainingText}</strong></div>
       <p class="chief-term-details">Назначение <b>${term.appointment}</b> · На посту <b>${days(term.elapsed)}</b></p>
-      <div class="chief-term-progress" role="progressbar" aria-label="Оставшийся срок"
+      <div class="chief-term-progress" role="progressbar" aria-label="${label}: осталось дней"
         aria-valuemin="0" aria-valuemax="${term.length}" aria-valuenow="${term.remaining}"
-        aria-valuetext="Осталось ${days(term.remaining)}" style="--term-percent:${term.percent}%">
+        aria-valuetext="${remainingText}" style="--term-percent:${term.percent}%">
         <span class="chief-term-fill"></span><span class="chief-term-mood" aria-hidden="true">${term.mood}</span>
       </div>
       <p class="chief-term-caption">${term.label}</p>
@@ -707,7 +708,8 @@
             </div>
           </div>
           <div class="stat-main"><div><small>${period==='day'?'Актив шефа за день':'Актив шефа за неделю'}</small><div class="stat-value">${score}<span>АШ</span></div>${value===null?'':''}</div><div class="bars" aria-hidden="true"><i></i><i></i><i></i></div></div>
-          ${termCard(person)}
+          ${termCard(person.appointed_on,'ПЕРВЫЙ СРОК')}
+          ${termCard(person.second_appointed_on,'ВТОРОЙ СРОК')}
         </div>
       </div>
     </article></div><div class="pedestal"><div class="pedestal-ring"></div><div class="pedestal-label">${label}</div></div></div>`;
