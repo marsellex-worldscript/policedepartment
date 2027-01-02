@@ -76,6 +76,15 @@
     return data;
   }
 
+  const pendingSessions = new Map();
+  async function session(token) {
+    const current = requireSession(token);
+    if (!pendingSessions.has(current)) {
+      pendingSessions.set(current,admin('me',undefined,current).finally(()=>pendingSessions.delete(current)));
+    }
+    return pendingSessions.get(current);
+  }
+
   window.PolicePublicData = Object.freeze({
     admin,
     suggestions: before => callRpc('pd_portal_suggestions_read',{p_token:requireSession(),p_before:before||null}),
@@ -130,7 +139,7 @@
     saveProfileDetails: data => callRpc('pd_save_profile_details',{p_token:requireSession(),p_data:data}),
     questRosterAccount: (action,data) => callRpc('pd_quest_roster_account',{p_token:requireSession(),p_action:action,p_data:data}),
     publicProfile: (login,nick) => callRpc('pd_public_profile',{p_login:login,p_nick:nick}),
-    session: token => admin('me',undefined,token),
+    session,
     login: (login,password) => callRpc('pd_portal_login',{p_login:login,p_password:password}),
     logout: token => callRpc('ws_profile_logout',{p_session_token:requireSession(token)}),
     protectedRead: (resource,filters = {}) => callRpc('pd_portal_read',{

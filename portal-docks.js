@@ -31,6 +31,11 @@
   let toastTimer;
   let token = PoliceSession.get();
   let user;
+  let checkingToken = null;
+  const sessionStatus = document.createElement('button');
+  sessionStatus.type = 'button';
+  sessionStatus.className = 'account hidden';
+  login.after(sessionStatus);
 
   function notify(message) {
     const toast = byId('toast');
@@ -115,7 +120,11 @@
 
   function render() {
     renderGreeting();
-    login.classList.toggle('hidden',Boolean(user));
+    const awaiting = Boolean(token && !user);
+    login.classList.toggle('hidden',Boolean(user)||awaiting);
+    sessionStatus.classList.toggle('hidden',!awaiting);
+    sessionStatus.disabled = Boolean(checkingToken);
+    sessionStatus.textContent = checkingToken ? 'Загружаем профиль…' : 'Повторить загрузку профиля';
     profile.classList.toggle('hidden',!user);
     byId('pdAdminOpen').classList.toggle('hidden',!(user?.base_role==='developer'||['admin','developer','minister'].includes(user?.role)));
     if (!user) {
@@ -136,7 +145,8 @@
   let restoreAttempts = 0;
   async function restore() {
     const session = token;
-    if (!session) return render();
+    if (!session || checkingToken===session) return render();
+    checkingToken=session; render();
     try {
       const reply = await PolicePublicData.session(session);
       if (session !== token || session !== PoliceSession.get()) return;
@@ -153,10 +163,15 @@
       } else if (++restoreAttempts <= 3) {
         setTimeout(() => {if (token === session && !user) restore();},2500 * restoreAttempts);
       }
+    } finally {
+      if (checkingToken===session) {
+        checkingToken=null;
+        render();
+      }
     }
-    render();
   }
 
+  sessionStatus.onclick = () => {restoreAttempts=0;void restore();};
   login.addEventListener('click',() => {
     loginDialog.showModal();
     byId('pdLoginName').focus();
@@ -209,8 +224,9 @@
     renderGreeting();
   }
 
-  window.addEventListener('pageshow',syncSession);
+  window.addEventListener('pageshow',()=>{syncSession();if(token&&!user)void restore();});
   window.addEventListener('pd-profile-renamed',restore);
+  window.addEventListener('pd-session-changed',syncSession);
   window.addEventListener('storage',event => {
     if (['pd_site_token','pd_site_token_expires_at'].includes(event.key)) syncSession();
   });

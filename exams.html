@@ -118,10 +118,10 @@ header.header a.brand.pd-unified-brand small, header.top a.brand.pd-unified-bran
 <script src="site-saves.js?v=edge-save-1"></script>
   <script src="ui-pending.js"></script>
   <script src="site-session.js?v=prime-api-1"></script>
-  <script src="public-data.js?v=four-site-items-1"></script>
+  <script src="public-data.js?v=session-restore-2"></script>
   <script src="news-cover.js?v=20261130"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=prime-api-1"></script>
+  <script src="role-ui.js?v=session-restore-2"></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
 <style>
 #landing .exam-title-block h1.pd-page-title.pd-page-title {
@@ -220,7 +220,7 @@ async function api(path,{method='GET',data,auth=true}={}){
  if(!res.ok||obj.ok===false)throw Object.assign(new Error(obj.error||'Ошибка запроса ('+res.status+')'),{status:res.status});return obj;
 }
 const canViewResults=()=>['admin','developer','minister','leader','senior'].includes(user?.role);
-const canEditExams=()=>['admin','developer'].includes(user?.role);
+const canEditExams=()=>user?.role==='developer';
 
 function refreshExamProfile(){
  $('manageBtn').classList.toggle('hidden',!canViewResults());

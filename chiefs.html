@@ -11,10 +11,10 @@
   <link rel="preload" href="chiefs_assets/city-night.webp" as="image" type="image/webp">
   <script src="api-fetch-retry.js?v=prime-api-1"></script>
   <script src="site-session.js?v=prime-api-1"></script>
-  <script src="public-data.js?v=four-site-items-1"></script>
+  <script src="public-data.js?v=session-restore-2"></script>
   <script src="chief-terms.js?v=20261127"></script>
   <script src="page-ready.js?v=supabase-20261126"></script>
-  <script src="role-ui.js?v=prime-api-1" defer></script>
+  <script src="role-ui.js?v=session-restore-2" defer></script>
   <link rel="stylesheet" href="chief-orders.css?v=order-details-2">
   <script src="news-cover.js?v=clipboard-images-1" defer></script>
   <script src="chief-orders.js?v=four-site-items-1" defer></script>
@@ -668,10 +668,11 @@
   function shield(){return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="ring" cx="80" cy="80" r="70"/><circle class="ring" cx="80" cy="80" r="58"/><path class="line" d="M46 110h68M60 100 80 56l20 44M80 56v54M55 42h50M44 50c12-9 25-14 36-14 16 0 29 6 36 14M52 119c17 9 39 9 56 0M31 80h16M113 80h16"/></svg>`}
   function termCard(person){
     const {describe,days}=window.PoliceChiefTerms;
-    const term=describe(person.appointed_on);
+    const term=describe(person.second_appointed_on||person.appointed_on);
     if(!term)return '';
-    return `<section class="chief-term" data-stage="${term.stage}" aria-label="Срок на посту">
-      <div class="chief-term-heading"><span>Срок на посту</span><strong>${term.remaining===1?'Остался':'Осталось'} ${days(term.remaining)}</strong></div>
+    const label=person.second_appointed_on?'2 срок на посту':'Срок на посту';
+    return `<section class="chief-term" data-stage="${term.stage}" aria-label="${label}">
+      <div class="chief-term-heading"><span>${label}</span><strong>${term.remaining===1?'Остался':'Осталось'} ${days(term.remaining)}</strong></div>
       <p class="chief-term-details">Назначение <b>${term.appointment}</b> · На посту <b>${days(term.elapsed)}</b></p>
       <div class="chief-term-progress" role="progressbar" aria-label="Оставшийся срок"
         aria-valuemin="0" aria-valuemax="${term.length}" aria-valuenow="${term.remaining}"

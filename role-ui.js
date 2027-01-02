@@ -199,20 +199,46 @@
    nodes.forEach(node=>buildSlot(node,user));
    renderProfileBadges(user);
  }
- let lastToken=null;
- async function refresh(){const nodes=document.querySelectorAll('[data-police-user-slot]');if(!nodes.length)return;const token=window.PoliceSession?.get?.();lastToken=token;if(!token){renderSession(nodes,null);return;}
- try {
-   const data=await window.PolicePublicData.session(token);
-   if(lastToken===token && window.PoliceSession?.get()===token) renderSession(nodes,data.user);
- } catch(e) {
-   if(lastToken!==token || window.PoliceSession?.get()!==token) return;
-   if(e.status===401){window.PoliceSession.clear();renderSession(nodes,null);}
-   else console.warn('[Police] Временная ошибка профиля',e.message);
+ let lastToken=null, loadedToken=null, checkingToken=null, retries=0;
+ function showPending(nodes,message,retry){
+   for(const node of nodes){
+     const label=document.createElement(retry?'button':'span');
+     label.className='pd-role-login';label.textContent=message;
+     if(retry){label.type='button';label.onclick=()=>{retries=0;void refresh();};}
+     else label.setAttribute('role','status');
+     node.replaceChildren(label);
+   }
  }
+ async function refresh(){
+   const nodes=document.querySelectorAll('[data-police-user-slot]');
+   if(!nodes.length)return;
+   const token=window.PoliceSession?.get?.();
+   if(lastToken!==token){lastToken=token;loadedToken=null;retries=0;}
+   if(!token){renderSession(nodes,null);return;}
+   if(checkingToken===token)return;
+   checkingToken=token;
+   if(loadedToken!==token)showPending(nodes,'Загружаем профиль…');
+   try{
+     const data=await window.PolicePublicData.session(token);
+     if(lastToken===token && window.PoliceSession?.get()===token){
+       loadedToken=token;retries=0;renderSession(nodes,data.user);
+     }
+   }catch(error){
+     if(lastToken!==token || window.PoliceSession?.get()!==token)return;
+     if(error.status===401){window.PoliceSession.clear();renderSession(nodes,null);}
+     else if(loadedToken!==token){
+       showPending(nodes,'Повторить загрузку профиля',true);
+       if(++retries<=3)setTimeout(()=>{if(lastToken===token&&loadedToken!==token)void refresh();},2500*retries);
+     }
+   }finally{
+     if(checkingToken===token)checkingToken=null;
+   }
  }
  window.addEventListener('pd-profile-renamed',refresh);
+ window.addEventListener('pd-session-changed',refresh);
  document.addEventListener('DOMContentLoaded',refresh);
- window.addEventListener('pageshow',()=>{const token=window.PoliceSession?.get?.();if(token!==lastToken)refresh()});
- window.addEventListener('storage',e=>{if(e.key==='pd_site_token'||e.key==='pd_site_token_expires_at')refresh()});
+ window.addEventListener('pageshow',()=>{const token=window.PoliceSession?.get?.();if(token!==lastToken||(token&&token!==loadedToken))void refresh();});
+ window.addEventListener('online',()=>{if(lastToken!==loadedToken)void refresh();});
+ window.addEventListener('storage',e=>{if(e.key==='pd_site_token'||e.key==='pd_site_token_expires_at')void refresh();});
  window.PoliceRoleUI=Object.freeze({meta,assignments,badge,badges,renderBadges,decorateExisting,buildSlot,refresh,escape});
 })();

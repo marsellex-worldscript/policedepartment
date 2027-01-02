@@ -10,11 +10,18 @@
  const protectedRoles=['developer','admin','minister'];
  const ministerRoles=[...staffRoles,...specialUnitRoles];
  const hasFullAccess=()=>['admin','developer'].includes(actor?.role);
+ const issuanceOrder=['officer','senior','leader',...specialUnitRoles,'minister','admin','developer'];
  function allowedRoles(){
-  if(actor?.role==='developer')return ['developer','admin','minister',...staffRoles,...specialUnitRoles];
-  if(actor?.role==='admin')return [...staffRoles,...specialUnitRoles];
-  return actor?.role==='minister'?ministerRoles:[];
+  if(actor?.role==='developer')return issuanceOrder;
+  if(actor?.role==='admin')return issuanceOrder.filter(role=>staffRoles.includes(role)||specialUnitRoles.includes(role));
+  return actor?.role==='minister'?issuanceOrder.filter(role=>ministerRoles.includes(role)):[];
  }
+ function resetGrant(){
+  $('pdAssignRole').replaceChildren(...allowedRoles().map(role=>new Option(label(role),role)));
+  $('pdAssignDept').value='LSPD';
+  preview();
+ }
+
  const label=role=>role==='leader'?'Лидер':PoliceRoleUI.meta({role}).title;
  const title=assignment=>PoliceRoleUI.meta(assignment).title+
   (assignment.role==='senior'&&assignment.department?' · '+assignment.department:'');
@@ -54,8 +61,7 @@
   selected=person;
   onChanged=callback;
   if(!same){
-   $('pdAssignRole').replaceChildren(...allowedRoles().map(role=>new Option(label(role),role)));
-   $('pdAssignDept').value='LSPD';
+   resetGrant();
    notify('');
   }
   refreshRevokeOptions();
@@ -85,5 +91,5 @@
  }
  window.addEventListener('pd-session-changed',()=>selectUser(null,null,null));
  $('pdRevokeRole').onchange=preview;$('pdAssignRole').onchange=preview;$('pdAssignDept').onchange=preview;$('pdRoleApply').onclick=apply;$('pdRoleRevoke').onclick=revoke;
- window.PoliceRoleManager=Object.freeze({selectUser});
+ window.PoliceRoleManager=Object.freeze({selectUser,resetGrant});
 })();
