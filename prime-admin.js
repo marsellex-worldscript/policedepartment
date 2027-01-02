@@ -46,16 +46,8 @@
     const submit = form.querySelector('button[type=submit]');
     submit.disabled = stop.disabled = chooser.disabled = true;
     updateDept();
-    status.textContent = role ? 'Проверяем поддержку PRIME…' : 'Выключаем PRIME…';
+    status.textContent = role ? 'Включаем PRIME…' : 'Выключаем PRIME…';
     try {
-      if (role) {
-        const response = await fetch('https://police-api-bqyk.onrender.com/health',{
-          cache:'no-store',signal:AbortSignal.timeout(65000)
-        });
-        if (!response.ok || (await response.json()).features?.prime_roles!==true) {
-          throw new Error('Сервер пока не подтвердил поддержку PRIME. Попробуйте ещё раз.');
-        }
-      }
       await PolicePublicData.setPrime(role,role && scoped() ? dept.value : null);
       try { localStorage.setItem('pd_prime_revision',String(Date.now())); }
       finally { location.reload(); }

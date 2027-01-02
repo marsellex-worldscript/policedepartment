@@ -10,7 +10,6 @@
   const api = 'https://police-api-bqyk.onrender.com';
   let revision = 0;
   let before = null;
-  let inlineImagesAvailable = false;
 
   async function refresh() {
     const run = ++revision;
@@ -77,12 +76,6 @@
     const editor = PoliceRichText.bind(toolbar,body,{
       markDirty(){},message(value){status.textContent=value;},escapeTarget:()=>form.elements.title,
       async uploadImage(file) {
-        if (!inlineImagesAvailable) {
-          const response = await fetch(api+'/health',{cache:'no-store',signal:AbortSignal.timeout(15000)});
-          if (!response.ok || (await response.json())?.features?.suggestion_inline_images !== true)
-            throw Error('Вставка изображений в предложения пока недоступна');
-          inlineImagesAvailable = true;
-        }
         return 'data:image/webp;base64,' + await PoliceNewsCover(file,{maxBytes:40_000,maxSide:1280});
       },
       setUploading(value) {
