@@ -19,9 +19,9 @@
   const tileArt = {
     registry: ["#fc718b", "png_police_site/01_registry.webp", "png_police_site/registry.png"],
     exams: ["#64baff", "png_police_site/02_exams.webp", "png_police_site/exams.png"],
-    thefts: ["#ff637e", "png_police_site/03_car_thefts.webp", "png_police_site/car_thefts.png"],
+    thefts: ["#64baff", "png_police_site/03_car_thefts.webp", "png_police_site/car_thefts.png"],
     handbook: ["#b494ff", "png_police_site/04_guide.webp", "png_police_site/guide.png"],
-    news: ["#56e2bc", "png_police_site/05_news.webp", "png_police_site/news.png"],
+    news: ["#61d98d", "png_police_site/05_news.webp", "png_police_site/news.png"],
     leadership: ["#f1bd67", "png_police_site/06_staff.webp?v=command-cover-2", "png_police_site/staff.png"],
     chiefs: ["#ff9a64", "png_police_site/07_chief_activity.webp", "png_police_site/chief_activity.png"],
     employees: ["#ad8cff", "png_police_site/08_top_employees.webp", "png_police_site/top_employees.png"],
