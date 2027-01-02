@@ -668,7 +668,7 @@
   function shield(){return `<svg viewBox="0 0 160 160" aria-hidden="true"><circle class="ring" cx="80" cy="80" r="70"/><circle class="ring" cx="80" cy="80" r="58"/><path class="line" d="M46 110h68M60 100 80 56l20 44M80 56v54M55 42h50M44 50c12-9 25-14 36-14 16 0 29 6 36 14M52 119c17 9 39 9 56 0M31 80h16M113 80h16"/></svg>`}
   function termCard(person){
     const {describe,days}=window.PoliceChiefTerms;
-    const term=describe(person.second_appointed_on||person.appointed_on);
+    const term=describe(person.appointed_on);
     if(!term)return '';
     const label=person.second_appointed_on?'2 срок на посту':'Срок на посту';
     return `<section class="chief-term" data-stage="${term.stage}" aria-label="${label}">
