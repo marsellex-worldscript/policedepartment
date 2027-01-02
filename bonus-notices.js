@@ -83,12 +83,12 @@
       avatar.alt = '';
       avatar.src = item.avatar_url || fallback;
       avatar.addEventListener('error',() => { avatar.src = fallback; },{once:true});
-      const label = node('strong',item.nickname.replaceAll('_',' '),'site-notice-author');
+      const label = node('strong',item.nickname || 'Police Department','site-notice-author');
       const identity = node('div',null,'site-notice-identity');
       identity.append(label);
-      if (item.link.startsWith('gatherings.html?') && window.PoliceRoleUI) {
+      if ((item.has_actor || item.role) && window.PoliceRoleUI) {
         const badges = node('span');
-        PoliceRoleUI.renderBadges(badges,item);
+        PoliceRoleUI.renderBadges(badges,{...item,role:item.role || 'user'});
         identity.append(badges);
       }
       copy.append(identity,node('span',item.message));

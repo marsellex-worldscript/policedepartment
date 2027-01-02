@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Профиль</title>
   <link rel="icon" href="pd_favicon.png">
-  <link rel="stylesheet" href="profile.css?v=dossier-2">
+  <link rel="stylesheet" href="profile.css?v=prize-history-1">
   <link rel="stylesheet" href="player.css?v=dossier-1">
-  <script src="public-data.js?v=prime-api-1" defer></script>
+  <script src="public-data.js?v=prize-history-1" defer></script>
   <script src="site-session.js?v=prime-api-1" defer></script>
   <script src="role-ui.js?v=prime-api-1" defer></script>
   <link rel="stylesheet" href="profile-chips.css?v=3">
   <script src="profile-chips.js?v=2" defer></script>
-  <script src="player.js?v=chips-1" defer></script>
+  <script src="bonus-client.js?v=prize-history-1" defer></script>
+  <script src="bonus-profile.js?v=prize-history-1" defer></script>
+  <script src="player.js?v=prize-history-1" defer></script>
   <link rel="stylesheet" href="portal-online.css?v=2">
   <script src="portal-online.js?v=2" defer></script>
 </head>
@@ -48,6 +50,15 @@
         <section class="personal-panel" aria-labelledby="playerPunishmentsTitle">
           <h2 id="playerPunishmentsTitle"><span class="personal-icon" aria-hidden="true">&#xf543;</span> Активные наказания</h2>
           <ul id="playerPunishments"></ul>
+        </section>
+        <section class="personal-panel personal-bonus-panel player-prize-panel" aria-labelledby="playerBonusTitle" hidden>
+          <h2 id="playerBonusTitle"><span class="personal-icon" aria-hidden="true">&#xf06b;</span> Кейсы и тир</h2>
+          <div id="personalBonusRewards" data-player-history>
+            <div class="personal-prize-tools"><p data-case-count></p></div>
+            <ul class="personal-prize-list"></ul>
+            <p role="status"></p>
+            <button type="button" class="personal-button" hidden>Ещё призы</button>
+          </div>
         </section>
       </div>
     </div>

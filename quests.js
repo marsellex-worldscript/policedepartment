@@ -75,9 +75,11 @@ let weeklyFocus=null;
 function renderFocus(host){
  const fallback=window.PoliceQuestGuide.jobs.find(job=>job.reference&&job.title.startsWith('Фокус недели'));
  const focus=weeklyFocus||{title:'Фокус недели',description:fallback?.requirements||''};
- host.innerHTML=`<summary>Фокус недели</summary><div class="rules-copy">
-  <h3>${h(focus.title)}</h3><p class="quest-focus-copy">${h(focus.description)}</p>
-  ${canManageChiefs()&&weeklyFocus?`<details class="quest-edit"><summary>Редактировать фокус</summary>
+ host.innerHTML=`<div class="weekly-focus-content">
+  <div class="weekly-focus-label"><img src="quest_cyber_assets/icon_activity.png" alt="">Фокус недели</div>
+  <h3 id="questWeeklyFocusTitle">${h(focus.title)}</h3>
+  <div class="weekly-focus-body"><img src="quest_cyber_assets/icon_info.png" alt=""><p class="quest-focus-copy">${h(focus.description)}</p></div>
+  ${canManageChiefs()&&weeklyFocus?`<details class="weekly-focus-edit"><summary>Редактировать фокус</summary>
     <form class="quest-catalog-form" data-focus-editor>
       <label>Заголовок<input name="title" required maxlength="160" value="${h(focus.title)}"></label>
       <label>Описание<textarea name="description" maxlength="4000" rows="4">${h(focus.description)}</textarea></label>
@@ -85,13 +87,14 @@ function renderFocus(host){
     </form></details>`:''}</div>`;
 }
 async function loadFocus(){
- try{weeklyFocus=await PolicePublicData.questFocus();renderRules();}
+ try{weeklyFocus=await PolicePublicData.questFocus();renderFocus($('questWeeklyFocus'));}
  catch(error){if(canManageChiefs())announce(error.message,true);}
 }
 function renderRules(){
  const guide=window.PoliceQuestGuide;
  const sections=guide.sections.filter(section=>section.title==='Правила и отчётность');
- $('rulesContent').innerHTML=sections.map((section,i)=>`<details class="rules-section" ${i===0?'open':''}><summary>${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('')+'<details class="rules-section" id="questWeeklyFocus"></details>';
+ $('rulesContent').innerHTML='<section class="weekly-focus" id="questWeeklyFocus" aria-labelledby="questWeeklyFocusTitle"></section>'+
+  sections.map(section=>`<details class="rules-section"><summary><img src="quest_cyber_assets/icon_info.png" alt="">${h(section.title)}</summary><div class="rules-copy">${section.lines.map(line=>`<p class="${/^[▶✡💫🕎🈚]/u.test(line)?'rule-item':''}">${h(line)}</p>`).join('')}</div></details>`).join('');
  renderFocus($('questWeeklyFocus'));
 }
 
@@ -114,18 +117,37 @@ function renderJobs(){
  const query=$('jobSearch').value.trim().toLocaleLowerCase('ru');
  let rows=source.filter(x=>x.active!==false&&!/временно неактуально/i.test(x.title+' '+(x.requirements||''))).filter(x=>(state.jobFilter==='all'||x.audience===(state.jobFilter==='leader'?'leader':'all'))&&(!query||(x.title+' '+(x.requirements||'')).toLocaleLowerCase('ru').includes(query)));
  if($('jobSort').value==='title')rows.sort((a,b)=>a.title.localeCompare(b.title,'ru'));
- $('jobsCards').innerHTML=rows.length?rows.map(j=>{
-  const limits=[j.daily_limit?'Не более '+fmt(j.daily_limit)+' в день':'',j.weekly_limit?'Не более '+fmt(j.weekly_limit)+' в неделю':''].filter(Boolean);
-  const points=j.calc_type==='online'?'Онлайн × '+fmt(Number(j.points_min)||0.2):j.calc_type==='premium'?fmt(Number(j.points_min)||4)+' балл. за 50 000 $':price(j)+' балл.';
-  return `<article class="quest-row" data-audience="${j.audience==='leader'?'leader':'all'}"><div class="quest-card-top"><span class="quest-symbol" aria-hidden="true">${j.audience==='leader'?'★':'✓'}</span><span class="tiny-tag">${j.audience==='leader'?'Только шефам · 10 ранг':'Старшему составу и шефам · 8–10 ранги'}</span></div><h3 class="quest-name">${h(j.title)}</h3>${points?`<div class="points-chip">+ ${h(points)}</div>`:''}<details class="quest-details"><summary>Условия и доказательства</summary><p>${h(j.requirements||'Смотрите раздел «Правила и отчётность».')}</p></details>${limits.length?`<p class="quest-limits">${h(limits.join(' · '))}</p>`:''}${canManageChiefs()?jobEditor(j):''}</article>`;
+ $('jobsCards').innerHTML=rows.length?rows.map((job,index)=>{
+  const chief=job.audience==='leader';
+  const limits=[job.daily_limit?'До '+fmt(job.daily_limit)+' в день':'',job.weekly_limit?'До '+fmt(job.weekly_limit)+' в неделю':''].filter(Boolean);
+  const formula=job.calc_type==='online'||job.calc_type==='premium';
+  const points=job.calc_type==='online'?'× '+fmt(Number(job.points_min)||0.2):
+    job.calc_type==='premium'?fmt(Number(job.points_min)||4):price(job);
+  const pointLabel=job.calc_type==='online'?'за сотрудника в сети':job.calc_type==='premium'?'за 50 000 $':job.calc_type==='per_unit'?'баллов за единицу':'баллов';
+  const icon=chief?'rank':/патрул|ликвид|кпз/i.test(job.title)?'shield':
+    /лекци|мероприят|собесед/i.test(job.title)?'staff':'quests';
+  return `<article class="job-card" data-audience="${chief?'leader':'all'}" style="--job-delay:${Math.min(index,8)*28}ms">
+   <div class="job-card-main">
+    <div class="job-card-identity"><span class="job-card-icon"><img src="quest_cyber_assets/icon_${icon}.png" alt=""></span>
+      <div><span class="job-audience">${chief?'Только шефам · 10 ранг':'Старший состав и шефы · 8–10 ранги'}</span>
+      <h3>${h(job.title)}</h3></div>
+    </div>
+    <div class="job-card-score"><strong>${formula?'':'+'}${h(points)}</strong><small>${h(pointLabel)}</small></div>
+   </div>
+   ${limits.length?`<div class="job-limits">${limits.map(limit=>`<span>${h(limit)}</span>`).join('')}</div>`:''}
+   <details class="job-disclosure"><summary><img src="quest_cyber_assets/icon_info.png" alt="">Условия и доказательства<span aria-hidden="true"></span></summary>
+    <div class="job-disclosure-body"><p>${h(job.requirements||'Смотрите раздел «Правила и отчётность».')}</p></div></details>
+   ${canManageChiefs()?jobEditor(job):''}
+  </article>`;
  }).join(''):'<div class="empty-state">Задания не найдены. Попробуйте другой запрос или категорию.</div>';
- $('jobsCount').textContent='Найдено: '+rows.length+' · Постоянные задания, доступные для повторного выполнения по правилам';
+ $('jobsCount').textContent='Заданий: '+rows.length;
 }
+
 function jobEditor(job){
  const ranged=job.calc_type==='range';
  const units=({online:'Баллы за одного сотрудника в сети',premium:'Баллы за 50 000 $',per_unit:'Баллы за единицу'})[job.calc_type];
  const rate=Number(job.points_min)||({online:0.2,premium:4})[job.calc_type]||0;
- return `<details class="quest-edit"><summary>Редактировать задание</summary>
+ return `<details class="job-disclosure job-edit"><summary><img src="quest_cyber_assets/icon_settings.png" alt="">Редактировать задание<span aria-hidden="true"></span></summary>
   <form class="quest-catalog-form" data-job-editor="${h(job.id)}">
    <label>Название<input name="title" value="${h(job.title)}" required maxlength="160"></label>
    <div class="quest-points-fields">
@@ -148,7 +170,7 @@ async function saveCatalog(event){
    weeklyFocus=await PolicePublicData.saveQuestFocus(data.title,data.description,weeklyFocus.version);
    const focus=$('questWeeklyFocus');
    renderFocus(focus);
-   focus.open=true;
+
   }else{
    if('points_min' in data){
     data.points_min=Number(data.points_min);
@@ -207,7 +229,7 @@ function bind(){
  document.querySelectorAll('.side-nav [data-tab]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.tab)));
  document.querySelectorAll('[data-job-filter]').forEach(button=>button.addEventListener('click',()=>{
   state.jobFilter=button.dataset.jobFilter;
-  document.querySelectorAll('[data-job-filter]').forEach(item=>item.classList.toggle('selected',item===button));
+  document.querySelectorAll('[data-job-filter]').forEach(item=>{item.classList.toggle('selected',item===button);item.setAttribute('aria-pressed',String(item===button));});
   renderJobs();
  }));
  $('jobsCards').addEventListener('submit',saveCatalog);

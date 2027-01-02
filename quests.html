@@ -7,7 +7,7 @@
 <title>Квесты</title>
 <link rel="icon" type="image/png" href="pd_favicon.png?v=20261107">
 <link rel="preconnect" href="https://pbwgvyhchpzmgqjyqxzv.supabase.co" crossorigin>
-<link rel="stylesheet" href="quests.css?v=four-site-items-1">
+<link rel="stylesheet" href="quests.css?v=quest-cards-2">
 <link rel="stylesheet" href="quest-workspace.css?v=priority-fixes-1">
 <link rel="stylesheet" href="leadership-scenes.css?v=1">
 <script src="api-fetch-retry.js?v=prime-api-1"></script>
@@ -17,7 +17,7 @@
 <script src="role-ui.js?v=prime-api-1" defer></script>
 <script src="quests-guide.js?v=four-site-items-1" defer></script>
 <script src="quest-workspace.js?v=reward-catalog-edit-1" defer></script>
-<script src="quests.js?v=four-site-items-1" defer></script>
+<script src="quests.js?v=quest-cards-2" defer></script>
 <link rel="stylesheet" href="page-titles.css?v=2">
   <link rel="stylesheet" href="section-access.css?v=1">
   <script src="section-access.js?v=portal-role-polish-1" defer></script>
@@ -57,7 +57,7 @@
   <div class="workspace">
    <div class="content-grid">
     <section class="content-area">
-     <div class="game-panel main-panel" id="panel-jobs" data-panel="jobs" hidden><div class="content-head"><h2 class="content-title"><img src="quest_cyber_assets/icon_quests.png" alt="">Каталог заданий</h2><div class="head-controls"><div class="segment" aria-label="Категория"><button type="button" data-job-filter="all" class="selected">Все</button><button type="button" data-job-filter="common">8–10 ранги</button><button type="button" data-job-filter="leader">Только шефам</button></div></div></div><div class="content-body"><div class="catalog-tools"><label class="search-field"><span>Поиск задания</span><input id="jobSearch" type="search" placeholder="Название или условие" maxlength="120"></label><label class="sort-field"><span>Порядок</span><select id="jobSort"><option value="default">По каталогу</option><option value="title">По названию</option></select></label></div><div id="rulesContent"></div><div class="quest-list" id="jobsCards"><div class="empty-state loading">Загружаем задания</div></div><p class="info-line" id="jobsCount"></p></div></div>
+     <div class="game-panel main-panel" id="panel-jobs" data-panel="jobs" hidden><div class="content-head"><h2 class="content-title"><img src="quest_cyber_assets/icon_quests.png" alt="">Каталог заданий</h2><div class="head-controls"><div class="segment" aria-label="Категория"><button type="button" data-job-filter="all" class="selected" aria-pressed="true">Все</button><button type="button" data-job-filter="common" aria-pressed="false">8–10 ранги</button><button type="button" data-job-filter="leader" aria-pressed="false">Только шефам</button></div></div></div><div class="content-body"><div class="catalog-tools"><label class="search-field"><span>Поиск задания</span><input id="jobSearch" type="search" placeholder="Название или условие" maxlength="120"></label><label class="sort-field"><span>Порядок</span><select id="jobSort"><option value="default">По каталогу</option><option value="title">По названию</option></select></label></div><div id="rulesContent"></div><div class="quest-list" id="jobsCards"><div class="empty-state loading">Загружаем задания</div></div><p class="info-line" id="jobsCount" role="status"></p></div></div>
      <section class="game-panel main-panel" id="panel-shop" data-panel="shop"><div class="content-head"><h2 class="content-title">Обмен баллов старшего состава и шефов</h2></div><div class="content-body" id="shopCards"><p class="empty-state loading">Загружаем данные</p></div></section>
      <section class="game-panel main-panel" id="panel-chiefs" data-panel="chiefs" hidden><div class="content-head"><h2 class="content-title">Баллы и наказания шефов</h2></div><div class="content-body" id="questChiefs"><p class="empty-state loading">Загружаем данные</p></div></section>
      <section class="game-panel main-panel" id="panel-seniors" data-panel="seniors" hidden><div class="content-head"><h2 class="content-title">Баллы и наказания старшего состава</h2></div><div class="content-body" id="questSeniors"><p class="empty-state loading">Загружаем данные</p></div></section>

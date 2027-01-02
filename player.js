@@ -53,6 +53,7 @@
         .map(text => element('li',text)));
       details.hidden = false;
       status.hidden = true;
+      if (profile.login) void window.PoliceBonusProfile?.loadPlayer(profile.login);
     } catch (error) {
       status.textContent = error.status === 404 ? 'Профиль не найден' : 'Не удалось загрузить профиль';
     }

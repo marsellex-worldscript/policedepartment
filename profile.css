@@ -598,3 +598,19 @@
   .personal-grid { view-transition-name: none; }
   .personal-nav a,.personal-tab-dot { transition: none; }
 }
+
+.player-grid .player-prize-panel { grid-column: 1 / -1; }
+.personal-prize-status {
+  align-self: start;
+  display: inline-flex;
+  border-radius: 6px;
+  padding: 3px 8px;
+  border: 1px solid #6f8ca7;
+  background: #25405b;
+  color: #e6f4ff;
+  font-size: .73rem;
+  font-weight: 750;
+}
+.personal-prize-status[data-status=issued] { background: #174737; border-color: #3a8b6a; color: #a7f6ce; }
+.personal-prize-status[data-status=pending] { background: #493919; border-color: #9c7537; color: #ffe2a5; }
+.personal-prize-status[data-status=void] { background: #492939; border-color: #8e5069; color: #ffc4d8; }

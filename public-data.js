@@ -189,6 +189,9 @@
       p_token:['cases','scratch'].includes(view) ? (window.PoliceSession?.get() || '') : requireSession(),
       p_view:view, p_status:status, p_before:before
     }),
+    playerBonusHistory: (login,status,before) => callRpc('pd_player_bonus_history',{
+      p_token:requireSession(),p_login:login,p_status:status,p_before:before??null
+    }),
     setBonusQueueStatus: (id,version,status) => callRpc('pd_set_bonus_queue_status',{
       p_token:requireSession(),p_id:id,p_version:version,p_status:status
     }),

@@ -39,15 +39,102 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .quest-catalog-form textarea { resize: vertical; }
 .quest-points-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .quest-catalog-form button { justify-self: start; }
-#jobsCards > .quest-row {
-  --job-accent: #73c9ff;
-  border-inline-start: 3px solid var(--job-accent);
-  background: linear-gradient(125deg, #132d43, #0b1c2e 75%);
+#panel-jobs .catalog-tools { margin-bottom: 18px; }
+#panel-jobs #rulesContent { display: grid; gap: 12px; margin-bottom: 22px; }
+.weekly-focus {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #e6ba6866;
+  border-radius: 20px;
+  min-height: 205px;
+  color: #fff3dc;
+  background: linear-gradient(90deg, #132235 0%, #142236ed 43%, #1422364d 100%),
+    url('quests_assets/command-room.webp') center 53% / cover;
+  box-shadow: inset 0 1px #ffdc9140, 0 14px 36px #0108177d;
 }
-#jobsCards > .quest-row[data-audience="leader"] {
-  --job-accent: #d9b578;
-  background: linear-gradient(125deg, #302a2d, #111e30 75%);
+.weekly-focus::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg,#d9af66,#ebcb8877,transparent 70%);
+  pointer-events: none;
 }
-#jobsCards .quest-name { margin-block: 10px; line-height: 1.35; }
-#jobsCards .quest-details { margin-block: 12px 8px; }
-#jobsCards .quest-details summary { color: var(--job-accent); }
+.weekly-focus-content { padding: clamp(20px,4vw,36px); max-width: 860px; min-width: 0; }
+.weekly-focus-label {
+  display: inline-flex; gap: 8px; align-items: center;
+  font-size: .79rem; font-weight: 800; letter-spacing: .035em; color: #f0c87f;
+}
+.weekly-focus-label img { width: 30px; height: 30px; object-fit: contain; }
+.weekly-focus h3 { margin: 8px 0 14px; font-size: clamp(1.35rem,3vw,2.25rem); color: #fff4e2; overflow-wrap: anywhere; }
+.weekly-focus-body { display: flex; align-items: flex-start; gap: 10px; }
+.weekly-focus-body img, #rulesContent .rules-section summary img { width: 22px; height: 22px; object-fit: contain; }
+.weekly-focus-body p { margin: 0; color: #e3eaf3; line-height: 1.65; }
+.weekly-focus-edit { margin-top: 16px; }
+.weekly-focus-edit summary { color: #f2ce90; cursor: pointer; }
+#rulesContent .rules-section summary img { vertical-align: middle; margin-right: 7px; }
+#jobsCards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,360px),1fr)); gap: 15px; align-items: start; }
+.job-card {
+  --job-accent: #65d6f1;
+  --job-border: #426d89;
+  background: radial-gradient(ellipse at 0% 0%,#1e456165,transparent 65%), #101e30f7;
+  border: 1px solid #34516a;
+  border-radius: 16px;
+  padding: clamp(14px,2.5vw,19px);
+  min-width: 0;
+  box-shadow: 0 9px 24px #020b1a59;
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  animation: job-arrive 360ms cubic-bezier(.2,.8,.2,1) var(--job-delay,0ms) both;
+}
+.job-card[data-audience=leader] {
+  --job-accent: #edbe79;
+  --job-border: #795c46;
+  background: radial-gradient(ellipse at 0% 0%,#7b573a4d,transparent 70%), #171d2d;
+}
+.job-card:is(:hover,:focus-within) { border-color: var(--job-accent); box-shadow: 0 11px 26px #030a18b8; }
+@media (hover:hover) { .job-card:hover { transform: translateY(-2px); } }
+.job-card-main, .job-card-identity { display: flex; align-items: center; gap: 12px; }
+.job-card-main { justify-content: space-between; align-items: flex-start; padding-bottom: 12px; }
+.job-card-identity { flex: 1 1 auto; min-width: 0; }
+.job-card-icon {
+  display: grid; place-items: center; flex: 0 0 44px; height: 44px;
+  border: 1px solid var(--job-border); border-radius: 13px; background: #101c2a;
+}
+.job-card-icon img { height: 30px; width: 30px; object-fit: contain; }
+.job-audience { display: block; color: #a7bfd2; font-size: .71rem; line-height: 1.3; }
+.job-card h3 { font-size: clamp(.98rem,2vw,1.12rem); margin: 4px 0 0; color: #eef6ff; line-height: 1.35; overflow-wrap: anywhere; }
+.job-card-score {
+  display: grid; gap: 2px; justify-items: end;
+  flex: 0 0 auto; max-width: 105px; border-radius: 10px;
+  padding: 5px 8px; background: #091626b5; border: 1px solid var(--job-border);
+}
+.job-card-score strong { font-size: clamp(1rem,2.4vw,1.23rem); color: var(--job-accent); white-space: nowrap; }
+.job-card-score small { color: #c1d4e5; text-align: end; line-height: 1.2; font-size: .68rem; }
+.job-limits { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.job-limits span { background: #25384b; color: #d3e2ef; font-size: .73rem; border-radius: 6px; padding: 4px 7px; }
+.job-disclosure { border-top: 1px solid #6e99bb39; }
+.job-disclosure > summary {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 10px 0 2px; color: #d5eaff; font-size: .82rem; font-weight: 650;
+}
+.job-disclosure > summary::-webkit-details-marker { display:none; }
+.job-disclosure > summary img { width: 18px; height: 18px; object-fit: contain; }
+.job-disclosure > summary span { margin-inline-start: auto; width: 7px; height: 7px; border: solid var(--job-accent); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 180ms; }
+.job-disclosure[open] > summary span { transform: rotate(225deg); }
+.job-disclosure[open] > :is(.job-disclosure-body,.quest-catalog-form) { animation: job-arrive 200ms ease both; }
+.job-disclosure-body p { color: #d3e0ee; white-space: pre-wrap; overflow-wrap: anywhere; margin: 9px 0 3px; line-height: 1.55; }
+.job-edit { margin-top: 8px; }
+.job-edit > summary { color: #a9c5df; }
+@keyframes job-arrive { from { opacity: 0; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width:380px) {
+  .job-card-main, .job-card-identity { gap: 7px; }
+  .job-card-icon { flex-basis: 31px; height: 31px; border-radius: 8px; }
+  .job-card-icon img { width: 23px; height: 23px; }
+  .job-card-score { max-width: 83px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .job-card, .job-disclosure[open] > :is(.job-disclosure-body,.quest-catalog-form) { animation: none; }
+  .job-card, .job-disclosure > summary span { transition: none; transform: none; }
+}
