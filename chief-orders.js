@@ -73,10 +73,22 @@
     const details=node('button','chief-order-details',order.title);
     details.type='button';
     details.addEventListener('click',()=>showDialog('details',order,details));
+    if(archived(order)){
+      let hoverTimer;
+      details.addEventListener('pointerenter',event=>{
+        if(event.pointerType==='mouse')hoverTimer=setTimeout(()=>{
+          if(!dialog.open&&filter==='archive')showDialog('details',order,details);
+        },450);
+      });
+      details.addEventListener('pointerleave',()=>clearTimeout(hoverTimer));
+    }
     title.append(details);
     const footer=node('footer');
     footer.append(node('span','chief-order-deadline',dayText(order.starts_on)+' – '+dayText(order.ends_on)));
-    if(canReport(order)){
+    if(!archived(order)&&data.manage){
+      const review=button('Проверить поручение',()=>showDialog('details',order,review));
+      footer.append(review);
+    }else if(!archived(order)&&canReport(order)){
       const submit=button('Сдать отчёт',()=>showDialog('report',order,submit));
       footer.append(submit);
     }
@@ -370,10 +382,12 @@
         if(order.decision_note)fields.append(node('p','chief-order-description',order.decision_note));
       }
       if(order.state==='exempt')fields.append(node('p','','Освобождён по системе квестов.'));
-      if(data.manage)actions.append(actionIcon('Изменить поручение','edit',()=>showDialog('edit',order)),
-        actionIcon('Изменить решение','decision',()=>showDialog('decide',order)));
-      if(canReport(order))actions.append(actionIcon('Сдать отчёт','report',()=>showDialog('report',order)));
-      if(data.developer)actions.append(actionIcon('Удалить поручение','delete',()=>showDialog('delete',order)));
+      if(!archived(order)){
+        if(data.manage)actions.append(actionIcon('Изменить поручение','edit',()=>showDialog('edit',order)),
+          actionIcon('Проверить поручение','decision',()=>showDialog('decide',order)));
+        else if(canReport(order))actions.append(actionIcon('Сдать отчёт','report',()=>showDialog('report',order)));
+        if(data.developer)actions.append(actionIcon('Удалить поручение','delete',()=>showDialog('delete',order)));
+      }
     }
     if(!dialog.open)dialog.showModal();
     else if(mode==='delete')actions.querySelector('button[type=button]')?.focus();

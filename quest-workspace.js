@@ -144,7 +144,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
         ${field('Номер аккаунта','account_number',row.account_number,'maxlength="30"')}
         ${black?field('Причина','warnings',row.warnings,'required maxlength="180"'):
           field('Выговоры',chief?'reprimands':'warnings',chief?row.reprimands:row.warnings,'maxlength="180" placeholder="Например, 0/3"')}
-        ${chief&&managing()?field('Санкции (0–3)','sanctions',row.sanctions??0,'type="number" min="0" max="3" required'):''}
+        ${chief&&managing()?field('Количество санкций','sanctions',row.sanctions??0,'type="number" min="0" max="3" required'):''}
         ${chief?field('Предупреждения','warnings',row.warnings,'maxlength="180"'):''}
         ${`<fieldset class="quest-proof-fields"><legend>${black?'Ссылки на основание ЧС':'Ссылки на наказания'}</legend><div data-proof-list>
           ${(proofEntries(row.proof).length?proofEntries(row.proof):[{}]).map(proofRow).join('')}</div>
@@ -176,7 +176,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
         const list=render=>chief?render(chief):'—';
         return `<tr><td><span class="tiny-tag quest-dept-badge" data-department="${dept}">${dept}</span></td><td>${list(accountRow)}</td>
         <td class="quest-score">${list(row=>fmt(row.balance))}</td>
-        <td>${list(row=>Number(row.sanctions)>0?`<span class="quest-tag quest-tag-sanction">0/${h(row.sanctions)}</span>`:punishment('нет'))}</td>
+        <td>${list(row=>`<span class="quest-tag ${Number(row.sanctions)>0?'quest-tag-sanction':'quest-tag-clear'}">${h(row.sanctions??0)}/2</span>`)}</td>
         <td>${list(row=>punishment(row.reprimands))}</td>
         <td>${list(row=>punishment(row.warnings))}</td><td>${list(row=>proof(row.proof))}</td>
         ${editors?`<td>${list(edit)}</td>`:''}</tr>`;
@@ -238,10 +238,12 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
 
   function thaw(row) {
     if(!row.freeze)return '—';
-    if(row.thawed)return '<span class="quest-tag quest-tag-clear">Разморожено</span>';
-    if(row.registered)return '<a class="quest-tag quest-tag-frozen" href="frozen-points.html">Заморожено ↗</a>';
-    if(!row.editable)return '<span class="quest-tag quest-tag-frozen">Заморожено</span>';
-    return `<label class="quest-thaw quest-tag quest-tag-frozen" title="Отметить разморозку"><input type="checkbox" data-thaw="${h(row.id)}" aria-label="Отметить разморозку"> Заморожено</label>`;
+    const text=row.thawed?'Разморожено':'Заморожено';
+    const classes='quest-tag quest-freeze-state '+(row.thawed?'quest-tag-clear':'quest-tag-frozen');
+    if(row.registered&&!row.thawed)return `<a class="${classes}" href="frozen-points.html">${text} ↗</a>`;
+    if(!row.editable||row.registered)return `<span class="${classes}">${text}</span>`;
+    const title=row.thawed?'Заморозить обратно':'Отметить разморозку';
+    return `<label class="quest-thaw ${classes}" title="${title}"><input type="checkbox" data-thaw="${h(row.id)}" aria-label="${title}" ${row.thawed?'checked':''}> ${text}</label>`;
   }
 
   function chiefWorkForm() {
@@ -269,12 +271,14 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     return `<details class="quest-edit quest-work-form"><summary>Добавить запись обмена</summary>
       <form class="quest-editor" data-action="exchange-entry" data-track="${track}">
         <label class="field">${track==='leader'?'Шеф':'Сотрудник'}<select required name="member_id">
+          ${track==='leader'?'<option value="" selected disabled>Выберите шефа</option>':''}
           ${rows.map(row=>`<option value="${h(row.id)}">${h(row.department)} · ${h(row.nickname)}</option>`).join('')}</select></label>
         ${field('Дата','event_date',today,`type="date" max="${today}" required`)}
-        ${field('Баллы до обмена','before_points','','type="number" step="0.01" min="0" max="1000000000" required')}
-        ${field('Изменение баллов (+/−)','amount','','type="number" step="0.01" min="-1000000" max="1000000" required')}
+        ${track==='leader'?field('Сколько баллов списать?','amount','','type="number" step="0.01" min="0.01" max="100000" required'):
+          field('Баллы до обмена','before_points','','type="number" step="0.01" min="0" max="1000000000" required')+
+          field('Изменение баллов (+/−)','amount','','type="number" step="0.01" min="-1000000" max="1000000" required')}
         ${field('Операция','description','','required maxlength="500"')}
-        <p class="quest-muted">Баланс после обмена рассчитывается для записи.</p>
+        <p class="quest-muted" ${track==='leader'?'data-exchange-balance aria-live="polite"':''}>${track==='leader'?'Выберите шефа, чтобы увидеть его баланс.':'Баланс после обмена рассчитывается для записи.'}</p>
         ${save('Добавить запись')}
       </form></details>`;
   }
@@ -344,7 +348,7 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
     try{
       await write();
     }catch(error){
-      if(control.type==='checkbox')control.checked=false;
+      if(control.type==='checkbox')control.checked=!control.checked;
       control.disabled=false;
       announce(error.message,true);
       return;
@@ -388,8 +392,13 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       Object.assign(filters.get(active),{department:control.value,page:1});
       render(active,true);
     }
-    if(control.matches('[data-thaw]')&&control.checked)
-      change(control,()=>auth(base+'exchange/'+encodeURIComponent(control.dataset.thaw)+'/thaw-marker','POST'),[active]);
+    if(control.matches('[data-thaw]'))
+      change(control,()=>PolicePublicData.setQuestExchangeThawed(control.dataset.thaw,control.checked),[active]);
+    const chiefExchange=control.closest('[data-action="exchange-entry"][data-track="leader"]');
+    if(chiefExchange&&control.name==='member_id'){
+      const chief=leadership().find(row=>String(row.id)===control.value);
+      chiefExchange.querySelector('[data-exchange-balance]').textContent=chief?'Доступно: '+fmt(chief.balance)+' балл.':'Выберите шефа, чтобы увидеть его баланс.';
+    }
   });
 
   document.querySelector('.content-area').addEventListener('submit',event=>{
@@ -450,9 +459,11 @@ window.PoliceQuestWorkspace = function ({me,auth,announce,h,fmt,niceDate,canAppl
       }else{
         const view=form.dataset.track==='leader'?'leader-exchange':'senior-exchange';
         change(submit,async()=>{
-          await auth(base+'exchange','POST',{...data,id:form.dataset.recordId,track:form.dataset.track});
+          const entry={...data,id:form.dataset.recordId};
+          if(view==='leader-exchange')await PolicePublicData.recordChiefExchange(entry);
+          else await auth(base+'exchange','POST',{...entry,track:form.dataset.track});
           filters.delete(view);
-        },[view]);
+        },view==='leader-exchange'?[view,'rankings']:[view]);
       }
     }
   });

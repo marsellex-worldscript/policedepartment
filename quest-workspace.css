@@ -68,8 +68,8 @@
 .quest-work-form .quest-editor{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px}
 .quest-log-table{min-width:590px!important}
 .quest-thawed-row{background:#52324d52}
-.quest-thaw{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;font-size:.82rem}
-.quest-thaw input{accent-color:#77d4ff}
+.quest-thaw{gap:5px;cursor:pointer}
+.quest-thaw input{accent-color:#77d4ff;width:13px;height:13px;margin:0;flex:none}
 .quest-toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;max-width:calc(100% - 24px);width:max-content;margin:0;padding:10px 15px;border:1px solid #436984;border-radius:10px;background:#102739;box-shadow:0 10px 50px #0009}
 @media(max-width:950px){.quest-exchange-grid{grid-template-columns:1fr}}
 @media(max-width:680px){
@@ -101,7 +101,7 @@
 .quest-thaw.quest-tag-frozen input { accent-color: #efc46d; }
 
 .quest-tag-clear, .quest-tag-frozen, .quest-tag-sanction { display: inline-flex; min-height: 24px; align-items: center; padding: 3px 8px; font-size: .75rem; line-height: 1.25; }
-.quest-thaw.quest-tag-frozen input { width: 13px; height: 13px; margin: 0; }
+.quest-tag.quest-freeze-state { box-sizing:border-box; inline-size:124px; block-size:28px; justify-content:center; white-space:nowrap; }
 .quest-proof-fields { min-width: 0; margin: 0; padding: 8px; border: 1px solid #335575; border-radius: 8px; }
 .quest-proof-row { display: grid; grid-template-columns: minmax(55px,.7fr) minmax(84px,1.3fr) auto; gap: 5px; padding-block: 4px; }
 .quest-proof-row input { min-width: 0; width: 100%; }
