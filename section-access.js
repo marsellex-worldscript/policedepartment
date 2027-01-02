@@ -121,6 +121,12 @@
       const to = link.pathname.split('/').pop();
       if (!Object.hasOwn(names,to)) return;
       const token = window.PoliceSession.get();
+      if (to === 'exams.html' && !token) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        location.assign('entrance.html?from=exams#login');
+        return;
+      }
       if (accountReady && allowed(to) && session === token) return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -131,6 +137,10 @@
       void (async () => {
         try {
           await loadAccount();
+          if (to === 'exams.html' && !window.PoliceSession.get()) {
+            location.assign('entrance.html?from=exams#login');
+            return;
+          }
           if (!accountReady || session !== window.PoliceSession.get() || !allowed(to)) toast(denial(to));
           else if (event.type === 'auxclick' || event.ctrlKey || event.metaKey || event.shiftKey) {
             window.open(link.href,'_blank','noopener');

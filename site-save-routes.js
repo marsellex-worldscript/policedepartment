@@ -5,7 +5,6 @@
   const savePaths = [
     /^\/api\/punishments(?:\/[a-f0-9-]+)?$/i,
     /^\/api\/roles\/(?:assign|revoke)$/,
-    /^\/api\/exams\/(?:private|captain|attestation)\/(?:start|step|submit)$/,
     /^\/api\/exams\/admin\/(?:private|captain|attestation|questions(?:\/[a-f0-9-]+)?|attempts\/[a-f0-9-]+)$/i,
     /^\/api\/portal\/(?:quests|battle-pass)\/[^?#]+$/,
     /^\/api\/portal\/suggestions$/,
