@@ -180,6 +180,7 @@
     formatting.reset();
     if(post?.body_html)description.innerHTML=post.body_html;
     else description.textContent=post?.body||'';
+    description.scrollTop=0;
     for (const name of contentFields) fields[name].value = post?.[name] || '';
     fields.category_color.value = post?.category_color || '#155795';
     fields.mirror_to_vk.checked = post?.mirror_to_vk === true;

@@ -1,8 +1,121 @@
 (() => {
   'use strict';
+  const presetColors = [
+    '#17283d', '#ffffff', '#64748b', '#a855f7', '#2563eb',
+    '#0e7490', '#15803d', '#eab308', '#ea580c', '#dc2626'
+  ];
+  const recentColorsKey = 'pd_rich_text_recent_colors';
+  let recentColors = [];
+
+  function readRecentColors() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(recentColorsKey));
+      if (Array.isArray(saved)) {
+        recentColors = saved.filter(color => typeof color === 'string' && /^#[0-9a-f]{6}$/.test(color)).slice(0,10);
+      }
+    } catch { /* Keep the in-memory history when storage is disabled. */ }
+    return recentColors;
+  }
+
+  function mountColors(toolbar, apply) {
+    const palette = document.createElement('div');
+    palette.className = 'rich-color-palette';
+    palette.hidden = true;
+    palette.innerHTML = `
+      <div class="rich-color-row">
+        <span>Готовая палитра</span><div class="rich-color-swatches" data-presets role="group" aria-label="Готовая палитра"></div>
+      </div>
+      <div class="rich-color-row">
+        <span>Последние цвета</span><div class="rich-color-swatches" data-recent role="group" aria-label="Последние цвета"></div>
+      </div>
+      <label class="rich-color-custom">Свой цвет <input type="color" aria-label="Свой цвет"></label>`;
+    const custom = palette.querySelector('input');
+    const recent = palette.querySelector('[data-recent]');
+    let active;
+
+    function swatch(color) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'rich-color-swatch';
+      button.style.setProperty('--swatch',color);
+      button.title = color;
+      button.setAttribute('aria-label',color);
+      button.onclick = () => choose(color);
+      return button;
+    }
+
+    function renderRecent() {
+      const colors = readRecentColors();
+      recent.replaceChildren(...colors.map(swatch));
+      if (!colors.length) {
+        const empty = document.createElement('span');
+        empty.textContent = 'Пока нет выбранных цветов';
+        recent.append(empty);
+      }
+    }
+
+    function close() {
+      if (!active) return false;
+      active.button.setAttribute('aria-expanded','false');
+      palette.hidden = true;
+      active = null;
+      return true;
+    }
+
+    function choose(color) {
+      if (!active || !apply(active.command,color)) return;
+      active.color = color;
+      active.button.style.setProperty('--swatch',color);
+      recentColors = [color,...readRecentColors().filter(previous => previous !== color)].slice(0,10);
+      try { localStorage.setItem(recentColorsKey,JSON.stringify(recentColors)); } catch {}
+      close();
+    }
+
+    for (const input of toolbar.querySelectorAll('input[type=color][data-command]')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'rich-color-toggle';
+      button.textContent = input.getAttribute('aria-label');
+      button.setAttribute('aria-expanded','false');
+      button.style.setProperty('--swatch',input.value);
+      const control = {button,command:input.dataset.command,color:input.value};
+      input.replaceWith(button);
+      button.onclick = () => {
+        const wasOpen = active === control;
+        close();
+        if (wasOpen) return;
+        active = control;
+        custom.value = control.color;
+        renderRecent();
+        button.setAttribute('aria-expanded','true');
+        palette.hidden = false;
+        palette.scrollIntoView({block:'nearest',behavior:'instant'});
+      };
+    }
+    palette.querySelector('[data-presets]').append(...presetColors.map(swatch));
+    custom.onchange = () => choose(custom.value);
+    toolbar.append(palette);
+    toolbar.addEventListener('keydown',event => {
+      if (event.key !== 'Escape' || !active) return;
+      event.preventDefault();
+      active.button.focus({preventScroll:true});
+      close();
+    });
+    document.addEventListener('pointerdown',event => {
+      if (!toolbar.contains(event.target)) close();
+    });
+    return {close};
+  }
+
   function bindFormatting(toolbar, editor, {markDirty, message, escapeTarget, uploadImage, setUploading, imageInserted}) {
     let savedRange;
     let imageUpload = false;
+    editor.classList.add('rich-text-scroll');
+    const colors = mountColors(toolbar,(command,color) => {
+      if (editor.contentEditable !== 'true') return false;
+      tool(command,color);
+      return true;
+    });
     function rememberSelection() {
       const selection = window.getSelection();
       if (selection.rangeCount && editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
@@ -178,7 +291,7 @@
     editor.addEventListener('keydown',event => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        escapeTarget()?.focus();
+        if (!colors.close()) escapeTarget()?.focus();
         return;
       }
       if (event.key === 'Tab' && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
@@ -203,7 +316,7 @@
     });
     editor.addEventListener('drop',event => event.preventDefault());
     editor.addEventListener('input',markDirty);
-    return {insertionPoint, insertImages, reset(){savedRange=null;}};
+    return {insertionPoint, insertImages, reset(){savedRange=null;colors.close();}};
   }
 
   async function uploadPublishedImage(request, file) {
@@ -264,11 +377,13 @@
 
     function applyRow(row, preserveDetails = false) {
       const open = preserveDetails ? [...editor.querySelectorAll('details')].map(node => node.open) : [];
+      const scrollTop = preserveDetails ? editor.scrollTop : 0;
       current = row;
       title.value = row.title;
       important.checked = row.is_important === true;
       editor.innerHTML = row.body_html;
       if (open.length) editor.querySelectorAll('details').forEach((node, i) => { node.open = Boolean(open[i]); });
+      editor.scrollTop = scrollTop;
       formatting.reset();
       dirty = false;
     }

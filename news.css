@@ -170,9 +170,8 @@
 
 #newsRichText { display: grid; gap: 0; min-width: 0; }
 #newsRichTextLabel { margin: 0 0 6px; font-size: 14px; }
-#newsRichText .handbook-toolbar { position: static; margin-top: 0; }
+#newsRichText .handbook-toolbar { margin-top: 0; }
 #newsRichText .handbook-toolbar select { width: auto; }
-#newsRichText .handbook-toolbar input[type=color] { width: 38px; padding: 3px; cursor: pointer; }
 #newsRichText [data-handbook-editor] {
   min-height: 220px;
   padding: 14px;
@@ -197,7 +196,7 @@
 #newsRichText [data-handbook-keys] { margin-top: 6px; }
 @media (max-width: 650px) {
   #newsRichText .handbook-toolbar { gap: 4px; padding: 5px; }
-  #newsRichText .handbook-toolbar :is(button, select) { padding-inline: 5px; font-size: .75rem; }
+  #newsRichText .handbook-toolbar :is(button:not(.rich-color-swatch), select) { padding-inline: 5px; font-size: .75rem; }
 }
 .news-post-body > .handbook-prose { white-space: normal; }
 
